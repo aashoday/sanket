@@ -1,6 +1,23 @@
+[project]
+name = "sanket"
+version = "0.0.0"
+description = "Continuous Indian Sign Language (ISL) recognition and translation."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15",
+]
+
+[tool.uv]
+# No importable package exists yet. Flip to true when src/sanket/ is added.
+package = false
+
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+# target-version is inferred from project.requires-python
 
 [tool.ruff.lint]
 select = [
