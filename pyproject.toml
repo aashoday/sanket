@@ -8,12 +8,29 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
     "ruff>=0.15",
 ]
 
-[tool.uv]
-# No importable package exists yet. Flip to true when src/sanket/ is added.
-package = false
+[build-system]
+requires = ["uv_build>=0.9,<0.12"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "slow: long-running tests (deselect with -m 'not slow')",
+    "integration: tests that exercise several components together",
+]
+
+[tool.coverage.run]
+source = ["sanket"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
 
 [tool.ruff]
 line-length = 100
