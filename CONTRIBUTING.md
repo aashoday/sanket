@@ -1,0 +1,84 @@
+# Contributing to Sanket
+
+## Setup
+
+You need [uv](https://docs.astral.sh/uv/) and Git. uv installs the pinned Python version
+(`.python-version`) and all dependencies from `uv.lock`, so everyone gets the same environment.
+
+```bash
+git clone https://github.com/aashoday/sanket.git
+cd sanket
+uv sync                        # create .venv and install locked dependencies
+uv run pre-commit install      # run checks automatically on every commit
+```
+
+## Everyday commands
+
+```bash
+uv run pytest                          # tests
+uv run pytest --cov                    # tests with coverage
+uv run pytest -m "not slow"            # skip slow tests
+uv run ruff check . --fix              # lint
+uv run ruff format .                   # format
+uv run pre-commit run --all-files      # everything pre-commit runs
+```
+
+CI runs the same lint and test commands on Python 3.11 and 3.12. Pre-commit can be skipped
+with `--no-verify`, CI cannot.
+
+## Workflow
+
+1. **Open an issue first.** Every change starts as an issue with a tagged title (see below).
+2. **Branch from an up-to-date `main`.**
+   ```bash
+   git switch main && git pull
+   git switch -c <type>/<issue-number>-<short-name>   # e.g. chr/12-dependabot
+   ```
+   `<type>` is the lowercase tag: `enh`, `bug`, `doc`, `mnt`, `tst` or `chr`.
+3. **One issue per pull request.** Keep the PR to what the issue describes. Anything else
+   gets its own issue.
+4. **Open a PR** and fill in the template. Put `Closes #<issue number>` under
+   "Reference Issues/PRs".
+5. **CI must pass.** `main` is protected: no direct pushes, and the `lint` and `test` checks
+   must succeed and be up to date before merging.
+6. **Squash and merge.** The PR title becomes the commit message on `main`, and the branch is
+   deleted automatically.
+7. Then `git switch main && git pull`, and delete your local branch with `git branch -d <branch>`.
+
+## Titles
+
+Issue and PR titles start with a tag:
+
+| Tag | Use for |
+|---|---|
+| `[ENH]` | New feature or improvement |
+| `[BUG]` | Fix for something broken |
+| `[DOC]` | Documentation only |
+| `[MNT]` | Upkeep of existing code (refactors, cleanups) |
+| `[TST]` | Work that is only about tests |
+| `[CHR]` | Tooling, CI, repo settings, dependencies |
+
+## Dependencies
+
+Add them through uv so `pyproject.toml` and `uv.lock` change together, and commit both:
+
+```bash
+uv add <package>             # runtime dependency
+uv add --dev <package>       # development-only dependency
+```
+
+Keep the dependency list small, and say in the PR why a new one is needed.
+CI fails if `uv.lock` is out of date.
+
+## Tests
+
+- Put tests in `tests/`, named `test_*.py`.
+- Tests must run on a laptop CPU with no network access. They must not need private datasets,
+  model downloads, external APIs or a GPU. Use small synthetic data.
+- Mark slow tests with `@pytest.mark.slow` and multi-component tests with
+  `@pytest.mark.integration`. Unregistered markers fail the run.
+
+## Data, models and secrets
+
+Never commit datasets, model checkpoints or credentials. Do not paste tokens or private data
+into issues, PRs or logs.
