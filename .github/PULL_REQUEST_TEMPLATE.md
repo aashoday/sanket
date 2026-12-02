@@ -1,0 +1,25 @@
+<!--
+PR title must start with a tag: [ENH] [BUG] [DOC] [MNT] [TST] [CHR]
+One PR closes one issue. Keep the template headings; delete only the comments.
+-->
+
+#### Reference Issues/PRs
+<!-- Closes #<issue number> -->
+
+#### What does this implement/fix?
+<!-- What changed and why, in a few sentences. -->
+
+#### Does your contribution introduce a new dependency?
+<!-- No, or name it and say why it is needed (runtime or dev only). -->
+
+#### How was this tested?
+<!-- Commands you ran, or the tests you added. -->
+
+#### Any other comments?
+<!-- Behavior changes, trade-offs, follow-ups. Delete if none. -->
+
+#### PR checklist
+- [ ] Title has a tag and the PR links one issue
+- [ ] `uv run pre-commit run --all-files` and `uv run pytest` pass locally
+- [ ] `uv.lock` is updated if dependencies changed
+- [ ] Docs updated if behavior or setup changed
