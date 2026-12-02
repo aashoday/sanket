@@ -1,0 +1,28 @@
+version: 2
+
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      timezone: "Asia/Kolkata"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "[CHR]"
+    groups:
+      python-dependencies:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      timezone: "Asia/Kolkata"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "[CHR]"
+    groups:
+      github-actions:
+        patterns: ["*"]
