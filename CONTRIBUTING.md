@@ -39,8 +39,9 @@ with `--no-verify`, CI cannot.
    gets its own issue.
 4. **Open a PR** and fill in the template. Put `Closes #<issue number>` under
    "Reference Issues/PRs".
-5. **CI must pass.** `main` is protected: no direct pushes, and the `lint` and `test` checks
-   must succeed and be up to date before merging.
+5. **CI and review must pass.** `main` is protected: no direct pushes, the `lint` and `test`
+   checks must succeed and be up to date, and a code owner other than the author must approve
+   (see `.github/CODEOWNERS`).
 6. **Squash and merge.** The PR title becomes the commit message on `main`, and the branch is
    deleted automatically.
 7. Then `git switch main && git pull`, and delete your local branch with `git branch -d <branch>`.
@@ -71,7 +72,8 @@ Keep the dependency list small, and say in the PR why a new one is needed.
 CI fails if `uv.lock` is out of date.
 
 Dependabot opens weekly PRs for Python dependencies and GitHub Actions. These are the one
-exception to "open an issue first". Review them like any other PR and merge once CI passes.
+exception to "open an issue first". Review them like any other PR and merge once CI passes
+and a code owner has approved.
 
 ## Tests
 
