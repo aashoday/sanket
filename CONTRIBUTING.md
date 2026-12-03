@@ -70,6 +70,9 @@ uv add --dev <package>       # development-only dependency
 Keep the dependency list small, and say in the PR why a new one is needed.
 CI fails if `uv.lock` is out of date.
 
+Dependabot opens weekly PRs for Python dependencies and GitHub Actions. These are the one
+exception to "open an issue first". Review them like any other PR and merge once CI passes.
+
 ## Tests
 
 - Put tests in `tests/`, named `test_*.py`.
