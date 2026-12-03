@@ -1,3 +1,5 @@
+![Sanket Banner](assets/readme-banner.svg)
+
 # Sanket
 
 Continuous Indian Sign Language (ISL) recognition and translation.
