@@ -16,6 +16,24 @@ class SignGRU(nn.Module):
         self.head = nn.Linear(hidden_size, num_classes)
 
     def forward(self, landmarks: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
+        """Score each padded sequence.
+
+        Parameters
+        ----------
+        landmarks : torch.Tensor
+            ``float32`` tensor of shape ``(batch, max_frames, 75, 3)``, zero-padded
+            after each sequence's last frame. This is ``Batch.landmarks``.
+        lengths : torch.Tensor
+            ``int64`` tensor of shape ``(batch,)`` with the number of real frames
+            of each sequence, each between 1 and ``max_frames``. It may be on any
+            device. This is ``Batch.lengths``.
+
+        Returns
+        -------
+        torch.Tensor
+            ``float32`` tensor of shape ``(batch, num_classes)`` with one raw score
+            per class. Padding does not change a sequence's scores.
+        """
         features = landmarks.flatten(start_dim=2)
         packed = pack_padded_sequence(
             features, lengths.cpu(), batch_first=True, enforce_sorted=False
