@@ -29,3 +29,13 @@ def test_output_shape_and_finite(model: SignGRU, batch: list[LandmarkSample]) ->
         scores = model(landmarks, lengths)
 
     assert_finite_array(scores, (len(batch), NUM_CLASSES), np.float32)
+
+
+def test_padding_does_not_change_output(model: SignGRU, batch: list[LandmarkSample]) -> None:
+    landmarks, lengths = _tensors(batch)
+
+    with torch.no_grad():
+        together = model(landmarks, lengths)
+        for index, sample in enumerate(batch):
+            alone = model(*_tensors([sample]))
+            torch.testing.assert_close(together[index], alone[0])
