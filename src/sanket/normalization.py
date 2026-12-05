@@ -4,16 +4,22 @@ import numpy as np
 
 from sanket.landmarks import LEFT_SHOULDER, RIGHT_SHOULDER, LandmarkSample
 
-# Shoulders closer than this (in input units) are treated as not measurable.
+# Shoulders closer than this (in input units) cannot give a usable scale.
 _MIN_SHOULDER_WIDTH = 1e-6
 
 
 def normalize(sample: LandmarkSample) -> LandmarkSample:
-    """Centre each frame on the shoulder midpoint and scale by shoulder width.
+    """Centre a video on its shoulders and scale it by shoulder width.
 
-    Shoulder width is the x-y distance between the shoulders. A frame whose
-    shoulders are not both detected, or are too close together to measure, cannot
-    be normalised. All of its points are marked missing and set to zero.
+    One centre and one scale are used for the whole video, so movement of the
+    body between frames is kept. They are the median shoulder midpoint (x, y)
+    and the median shoulder width (x-y distance) over the frames where both
+    shoulders are detected. A frame with a missing shoulder is still
+    normalised with them.
+
+    x and y are centred and then divided by the scale. z is only divided by the
+    scale, because pose and hand depth have different origins. Missing points
+    stay zero and the mask is unchanged.
 
     Parameters
     ----------
@@ -23,23 +29,28 @@ def normalize(sample: LandmarkSample) -> LandmarkSample:
     Returns
     -------
     LandmarkSample
-        A new sample with the same label and shape. Missing points stay zero.
+        A new sample with the same label, shape and mask.
+
+    Raises
+    ------
+    ValueError
+        If no frame has both shoulders detected, or the shoulder width is too
+        small to use as a scale.
     """
     points = sample.landmarks
-    left = points[:, LEFT_SHOULDER]
-    right = points[:, RIGHT_SHOULDER]
+    both = sample.mask[:, LEFT_SHOULDER] & sample.mask[:, RIGHT_SHOULDER]
+    if not both.any():
+        raise ValueError("cannot normalise: no frame has both shoulders detected")
 
-    centre = (left + right) / 2
-    width = np.linalg.norm((left - right)[:, :2], axis=1)
-    usable = (
-        sample.mask[:, LEFT_SHOULDER]
-        & sample.mask[:, RIGHT_SHOULDER]
-        & (width > _MIN_SHOULDER_WIDTH)
-    )
+    left = points[both, LEFT_SHOULDER, :2]
+    right = points[both, RIGHT_SHOULDER, :2]
+    centre = np.median((left + right) / 2, axis=0)
+    scale = np.median(np.linalg.norm(left - right, axis=1))
+    if scale <= _MIN_SHOULDER_WIDTH:
+        raise ValueError(f"cannot normalise: shoulder width {scale:g} is too small")
 
-    safe_width = np.where(usable, width, 1.0)  # never divide by zero
-    scaled = (points - centre[:, None, :]) / safe_width[:, None, None]
-
-    mask = sample.mask & usable[:, None]
-    scaled[~mask] = 0
-    return LandmarkSample(scaled.astype(np.float32, copy=False), mask, sample.label)
+    shifted = points.copy()
+    shifted[..., :2] -= centre
+    scaled = shifted / scale
+    scaled[~sample.mask] = 0
+    return LandmarkSample(scaled.astype(np.float32, copy=False), sample.mask.copy(), sample.label)
