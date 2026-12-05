@@ -228,3 +228,4 @@ __marimo__/
 *.pth
 *.ckpt
 *.safetensors
+.offline-markdown-preview

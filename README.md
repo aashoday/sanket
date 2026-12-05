@@ -1,22 +1,99 @@
-![Sanket Banner](assets/readme-banner.svg)
+<p align="center">
+  <img src="assets/readme-banner.svg" alt="Sanket: Indian Sign Language recognition and translation" width="100%">
+</p>
 
-# Sanket
+<p align="center">
+  <a href="https://github.com/aashoday/sanket/actions/workflows/ci.yml"><img src="https://github.com/aashoday/sanket/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/aashoday/sanket/releases/latest"><img src="https://img.shields.io/github/v/release/aashoday/sanket?sort=semver" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/aashoday/sanket" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/aashoday/sanket/discussions"><img src="https://img.shields.io/github/discussions/aashoday/sanket" alt="Discussions"></a>
+</p>
 
-Continuous Indian Sign Language (ISL) recognition and translation.
+**Sanket** is an open source project for Indian Sign Language (ISL) recognition and translation.
+The goal is to recognize continuous ISL and translate it into Marathi text, and later to support
+more languages and spoken output.
 
-Initial target: recognize continuous ISL and translate it into Marathi text.
-Longer term: support additional languages and spoken-language output.
+> **Early stage:** Sanket cannot recognize any sign yet. `v0.1.0` is a runnable skeleton with an
+> untrained model that works on synthetic data only.
 
-Status: early stage. The repository currently holds project tooling and CI only; there is no model or data code yet.
+## Quick start
 
-## Development setup
-
-Sanket uses [uv](https://docs.astral.sh/uv/) for the environment.
+You need [uv](https://docs.astral.sh/uv/) and Git.
 
 ```bash
+git clone https://github.com/aashoday/sanket.git
+cd sanket
 uv sync
-uv run pre-commit install
 uv run pytest
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, commands and conventions.
+## Usage
+
+This runs random data through the untrained model. The scores have no meaning.
+
+```python
+import numpy as np
+import torch
+
+from sanket.batching import collate
+from sanket.landmarks import LandmarkSample
+from sanket.model import SignGRU
+
+classes = ["sign_0", "sign_1"]
+rng = np.random.default_rng(0)
+
+samples = [
+    LandmarkSample(
+        landmarks=rng.random((frames, 75, 3), dtype=np.float32),
+        mask=np.ones((frames, 75), dtype=bool),
+        label=label,
+    )
+    for frames, label in zip((8, 12), classes)
+]
+batch = collate(samples, classes)
+
+model = SignGRU(num_classes=len(classes)).eval()
+with torch.no_grad():
+    scores = model(torch.from_numpy(batch.landmarks), torch.from_numpy(batch.lengths))
+
+print(scores.shape)  # torch.Size([2, 2])
+```
+
+## What works today
+
+- **Landmark format:** pose and hand landmarks with validation (`sanket.landmarks`)
+- **Batching:** padding for signs of different lengths (`sanket.batching`)
+- **Baseline model:** a GRU classifier (`sanket.model`)
+
+## Roadmap
+
+The first demo narrows the goal to **isolated** signs (one word at a time), using pose landmarks
+and the INCLUDE-50 dataset. Continuous recognition comes later.
+
+| Version | Plan |
+|---|---|
+| `v0.1.0` | Runnable skeleton on synthetic data |
+| `v0.2.0` | INCLUDE-50 data, training and evaluation |
+| `v0.3.0` | Recorded-video demo with Marathi output |
+
+Later versions are plans and may change.
+
+## Documentation
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
+[Releases](https://github.com/aashoday/sanket/releases) · [License](LICENSE)
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and the
+workflow. For questions and ideas, open a
+[discussion](https://github.com/aashoday/sanket/discussions).
+
+## Security
+
+Please do **not** report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) for how
+to report one privately.
+
+## License
+
+Sanket is licensed under the [Apache License 2.0](LICENSE).
