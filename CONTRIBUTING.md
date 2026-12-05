@@ -87,3 +87,13 @@ and a code owner has approved.
 
 Never commit datasets, model checkpoints or credentials. Do not paste tokens or private data
 into issues, PRs or logs.
+
+## Releases
+
+The version lives only in `pyproject.toml`. Each release has a milestone.
+
+1. Open a release issue and PR that sets the version, runs `uv lock` and updates `CHANGELOG.md`.
+2. After the merge, check that CI is green on `main`.
+3. On GitHub, draft a new release with a new tag `v<version>` on `main`, paste the changelog
+   section as the notes and publish.
+4. Close the milestone.

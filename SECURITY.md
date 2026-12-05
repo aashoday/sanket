@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Sanket is in early development and has no releases. Only the latest commit on `main` is
-supported; fixes land there.
+Sanket is in early development. Only the latest release and the latest commit on `main` are
+supported; fixes land on `main` first.
 
 ## Reporting a vulnerability
 
