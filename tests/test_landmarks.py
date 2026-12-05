@@ -1,7 +1,15 @@
 import numpy as np
 import pytest
 
-from sanket.landmarks import LEFT_HAND, NUM_LANDMARKS, POSE, RIGHT_HAND, LandmarkSample
+from sanket.landmarks import (
+    LEFT_HAND,
+    LEFT_SHOULDER,
+    NUM_LANDMARKS,
+    POSE,
+    RIGHT_HAND,
+    RIGHT_SHOULDER,
+    LandmarkSample,
+)
 
 
 def _arrays(frames: int = 4) -> tuple[np.ndarray, np.ndarray]:
@@ -86,3 +94,11 @@ def test_empty_label(label: str) -> None:
 
     with pytest.raises(ValueError, match="label must not be empty"):
         LandmarkSample(landmarks, mask, label)
+
+
+def test_shoulders_are_inside_pose_region() -> None:
+    indices = np.arange(NUM_LANDMARKS)[POSE]
+
+    assert LEFT_SHOULDER in indices
+    assert RIGHT_SHOULDER in indices
+    assert LEFT_SHOULDER != RIGHT_SHOULDER

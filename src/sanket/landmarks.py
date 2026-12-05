@@ -14,6 +14,10 @@ POSE = slice(0, NUM_POSE)
 LEFT_HAND = slice(NUM_POSE, NUM_POSE + NUM_HAND)
 RIGHT_HAND = slice(NUM_POSE + NUM_HAND, NUM_LANDMARKS)
 
+# Pose landmark indices of the shoulders (MediaPipe Pose numbering).
+LEFT_SHOULDER = 11
+RIGHT_SHOULDER = 12
+
 
 @dataclass(frozen=True, eq=False)
 class LandmarkSample:
