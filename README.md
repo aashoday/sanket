@@ -64,6 +64,7 @@ print(scores.shape)  # torch.Size([2, 2])
 - **Landmark format:** pose and hand landmarks with validation (`sanket.landmarks`)
 - **Batching:** padding for signs of different lengths (`sanket.batching`)
 - **Baseline model:** a GRU classifier (`sanket.model`)
+- **Repeatable runs:** seeding and a typed configuration (`sanket.seeding`, `sanket.config`)
 
 ## Roadmap
 
@@ -81,7 +82,7 @@ Later versions are plans and may change.
 ## Documentation
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
-[Releases](https://github.com/aashoday/sanket/releases) · [License](LICENSE)
+[Changelog](CHANGELOG.md) · [Releases](https://github.com/aashoday/sanket/releases) · [License](LICENSE)
 
 ## Contributing
 
