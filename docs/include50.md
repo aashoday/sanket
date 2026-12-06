@@ -3,9 +3,14 @@
 ## What INCLUDE-50 is
 
 INCLUDE is a dataset of Indian Sign Language (ISL) videos made by AI4Bharat and
-IIT Madras. It has about 4,300 videos of 263 signs in 15 categories (for
-example Adjectives, Animals, Greetings). The videos were recorded with students
-of the St. Louis School for the Deaf in Chennai.
+IIT Madras. The Zenodo record lists 4,292 videos (the paper reports 4,287, and
+five were added later). They show 263 signs in 15 categories (for example
+Adjectives, Animals, Greetings). Each video is one sign, signed by deaf
+students of the St. Louis School for the Deaf, Adyar, Chennai.
+
+Sources: the [Zenodo record](https://zenodo.org/records/4010759) for the video
+count and the school, and the paper (cited below) for the 263 signs and 15
+categories.
 
 INCLUDE-50 is a 50-sign subset of INCLUDE. It covers all 15 categories and is
 the dataset Sanket trains on first.
@@ -52,9 +57,12 @@ has videos in all 15 categories, so you need every zip file.
 
    ```bash
    for zip in data/include50/zips/*.zip; do
-       unzip -q "$zip" -d data/include50/videos
+       unzip -q -n "$zip" -d data/include50/videos
    done
    ```
+
+The `-n` option makes `unzip` skip files that already exist, so it is safe to
+run the loop again after an interrupted unzip.
 
 Keep the zip files until you have checked that the videos are complete. You
 can delete them afterwards to free disk space.
@@ -129,7 +137,8 @@ cases:
   metadata row is wrong;
 - the same `(video_path, label, split)` appears more than once.
 
-TODO(metadata): how many of the 15 rows fall under each case.
+Of the 15 removed rows, 14 had a label that did not match the folder and 1
+was a repeated row.
 
 ## Known limits
 
