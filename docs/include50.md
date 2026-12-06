@@ -82,17 +82,22 @@ data/
 
 `data/` is ignored by git. Nothing in it is ever committed.
 
-TODO(zip-listing): confirm that every zip unzips to `<Category>/<label>/<file>`
-with no extra top-level folder.
+Every one of the 44 zip files unpacks directly into `<Category>/<label>/<file>`
+with no extra top-level folder. (A few archives contain occasional deeper
+subfolders in the full dataset, but all 943 INCLUDE-50 manifest paths sit at
+`<Category>/<label>/<file>`.)
 
 ## Disk space
 
-The zip files alone are 56.8 GB (the total shown on the Zenodo record).
-Unzipped videos need extra room on top of that. Video files compress very
-little, so expect a similar amount again. Delete the zip files after checking
-the videos to get that space back.
+Measured across all 44 zip files:
 
-TODO(zip-listing): exact zipped and unzipped sizes.
+- **All 44 zip files (full INCLUDE dataset):** 56.75 GB zipped, 57.81 GB
+  unzipped (114.56 GB peak while both are on disk; delete the zip files after
+  checking the videos to free 56.75 GB).
+
+- **INCLUDE-50 subset (943 videos):** 12.54 GB zipped, 12.78 GB unzipped.
+  Because those videos are spread across all 44 archives, you still need to
+  download the full set first.
 
 ## Manifest and splits
 
@@ -119,10 +124,9 @@ A class id is the position of its label in the sorted list of labels. See
 The splits come from the Hugging Face metadata. They are not the same as the
 original train/test split published with the paper, which has no validation set.
 
-Of the 943 paths, 857 end in `.MOV` and 86 end in `.MP4`.
-
-TODO(zip-listing): confirm that every path exists exactly as written in the
-zip files, including the case and extension of the file name.
+Of the 943 paths, 857 end in `.MOV` and 86 end in `.MP4`. Every path in
+`src/sanket/include50.csv` exists verbatim in the 44 zip files—including exact
+case and `.MOV`/`.MP4` extension—and each appears in only one zip file.
 
 To rebuild the manifest, see `scripts/make_include50_manifest.py`. The source
 revision is in `src/sanket/include50.SOURCE.md`.
