@@ -65,6 +65,47 @@ can delete them afterwards to free disk space.
 
 ## Manifest and splits
 
+Sanket reads the list of videos from `src/sanket/include50.csv`. It has one row
+per video and three columns:
+
+| Column | Meaning |
+|---|---|
+| `video_path` | Path under `data/include50/videos/`, as `<Category>/<label>/<file>` |
+| `label` | The sign, for example `1. loud`. It matches the folder name. |
+| `split` | `train`, `val` or `test` |
+
+The manifest has 943 videos, 50 classes and 15 categories:
+
+| Split | Videos |
+|---|---|
+| train | 675 |
+| val | 77 |
+| test | 191 |
+
+A class id is the position of its label in the sorted list of labels. See
+`class_list` in `src/sanket/include50.py`.
+
+The splits come from the Hugging Face metadata. They are not the same as the
+original train/test split published with the paper, which has no validation set.
+
+Of the 943 paths, 857 end in `.MOV` and 86 end in `.MP4`.
+
+TODO(zip-listing): confirm that every path exists exactly as written in the
+zip files, including the case and extension of the file name.
+
+To rebuild the manifest, see `scripts/make_include50_manifest.py`. The source
+revision is in `src/sanket/include50.SOURCE.md`.
+
 ## The 15 removed rows
+
+The original INCLUDE-50 split lists 958 videos (766 train and 192 test), and
+the manifest has 943. The script that builds the manifest removes rows in two
+cases:
+
+- the `label` does not match the folder in `video_path`, which means the
+  metadata row is wrong;
+- the same `(video_path, label, split)` appears more than once.
+
+TODO(metadata): how many of the 15 rows fall under each case.
 
 ## Known limits
