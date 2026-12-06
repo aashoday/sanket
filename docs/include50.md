@@ -61,7 +61,30 @@ can delete them afterwards to free disk space.
 
 ## Folder layout
 
+After downloading and unzipping, the videos should sit at the paths listed in
+the manifest:
+
+```text
+data/
+  include50/
+    zips/        the downloaded zip files
+    videos/
+      <Category>/<label>/<file>     for example Adjectives/1. loud/MVI_0001.MOV
+```
+
+`data/` is ignored by git. Nothing in it is ever committed.
+
+TODO(zip-listing): confirm that every zip unzips to `<Category>/<label>/<file>`
+with no extra top-level folder.
+
 ## Disk space
+
+The zip files alone are 56.8 GB (the total shown on the Zenodo record).
+Unzipped videos need extra room on top of that. Video files compress very
+little, so expect a similar amount again. Delete the zip files after checking
+the videos to get that space back.
+
+TODO(zip-listing): exact zipped and unzipped sizes.
 
 ## Manifest and splits
 
@@ -109,3 +132,19 @@ cases:
 TODO(metadata): how many of the 15 rows fall under each case.
 
 ## Known limits
+
+- **Small.** INCLUDE-50 has 943 usable videos for 50 signs, so only a few
+  videos per sign are available, and most of the 15 categories have just 2 to 4
+  signs.
+- **Isolated signs.** Each video shows a single sign. It is not continuous
+  signing, so it cannot teach a model sentence-level recognition by itself.
+- **No signer information.** The metadata does not say who signed each video,
+  so a split by signer is not possible.
+- **One place.** The videos were recorded in Chennai. ISL varies by region, so
+  a model trained on this data may not work as well elsewhere.
+- **Noisy metadata.** Some metadata rows had labels that did not match their
+  video folder. The manifest drops those it could detect, but this does not
+  prove that every remaining row is correct.
+- **Real people.** The videos show real signers. Follow the licence and the
+  terms on the Zenodo record and the dataset card, and use them only for sign
+  recognition work.
