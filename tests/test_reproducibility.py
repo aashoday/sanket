@@ -17,7 +17,11 @@ def _run(config: Config, samples: list[LandmarkSample]) -> torch.Tensor:
     model = SignGRU(config.num_classes, config.hidden_size).eval()
     batch = collate(samples, classes)
     with torch.no_grad():
-        return model(torch.from_numpy(batch.landmarks), torch.from_numpy(batch.lengths))
+        return model(
+            torch.from_numpy(batch.landmarks),
+            torch.from_numpy(batch.mask),
+            torch.from_numpy(batch.lengths),
+        )
 
 
 def test_same_seed_and_config_give_identical_scores(batch: list[LandmarkSample]) -> None:
