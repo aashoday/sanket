@@ -13,8 +13,9 @@
 The goal is to recognize continuous ISL and translate it into Marathi text, and later to support
 more languages and spoken output.
 
-> **Early stage:** Sanket cannot recognize any sign yet. `v0.1.0` is a runnable skeleton with an
-> untrained model that works on synthetic data only.
+> **Early stage:** `v0.2.0` is a research baseline. It recognizes 50 isolated signs from the
+> INCLUDE-50 dataset (test top-1 0.885) and is not a translator. The results are not signer
+> independent. See the [model card](docs/model-card.md).
 
 ## Quick start
 
@@ -54,16 +55,33 @@ batch = collate(samples, classes)
 
 model = SignGRU(num_classes=len(classes)).eval()
 with torch.no_grad():
-    scores = model(torch.from_numpy(batch.landmarks), torch.from_numpy(batch.lengths))
+    scores = model(
+        torch.from_numpy(batch.landmarks),
+        torch.from_numpy(batch.mask),
+        torch.from_numpy(batch.lengths),
+    )
 
 print(scores.shape)  # torch.Size([2, 2])
+```
+## Train and evaluate
+
+This needs the INCLUDE-50 videos and their extracted landmarks. See
+[docs/include50.md](docs/include50.md) for the data and [docs/model-card.md](docs/model-card.md)
+for the full steps and results.
+
+```bash
+uv run python scripts/train_include50.py
+uv run python scripts/evaluate_include50.py --split val
 ```
 
 ## What works today
 
 - **Landmark format:** pose and hand landmarks with validation (`sanket.landmarks`)
-- **Batching:** padding for signs of different lengths (`sanket.batching`)
-- **Baseline model:** a GRU classifier (`sanket.model`)
+- **Data:** INCLUDE-50 manifest, landmark extraction and normalization
+  (`sanket.include50`, `sanket.extraction`, `sanket.normalization`)
+- **Baseline model:** a GRU classifier that uses the detection mask (`sanket.model`)
+- **Training and evaluation:** dataset loader, training loop, metrics and an evaluation script
+  (`sanket.dataset`, `sanket.training`, `sanket.metrics`, `sanket.evaluation`)
 - **Repeatable runs:** seeding and a typed configuration (`sanket.seeding`, `sanket.config`)
 
 ## Roadmap
@@ -81,6 +99,7 @@ Later versions are plans and may change.
 
 ## Documentation
 
+[Model card](docs/model-card.md)
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
 [Changelog](CHANGELOG.md) · [Releases](https://github.com/aashoday/sanket/releases) · [License](LICENSE)
 

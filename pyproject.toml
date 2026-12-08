@@ -1,6 +1,6 @@
 [project]
 name = "sanket"
-version = "0.1.0"
+version = "0.2.0"
 description = "Continuous Indian Sign Language (ISL) recognition and translation."
 readme = "README.md"
 license = "Apache-2.0"
