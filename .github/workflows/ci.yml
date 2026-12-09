@@ -74,3 +74,78 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked
       - run: uv run pytest --cov --cov-report=term-missing --cov-fail-under=92 --durations=10
+
+  test-extra:
+    name: test (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked
+      - run: uv run pytest --durations=10
+
+  package:
+    name: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Check archives for stray data or checkpoint files
+        run: |
+          python3 - <<'EOF'
+          import pathlib, tarfile, zipfile
+
+          forbidden_suffixes = (".pt", ".pth", ".ckpt", ".npz", ".mp4", ".mov", ".task")
+          bad = []
+
+          for whl in pathlib.Path("dist").glob("*.whl"):
+              with zipfile.ZipFile(whl) as zf:
+                  for name in zf.namelist():
+                      if name.lower().endswith(forbidden_suffixes) or "/data/" in f"/{name}":
+                          bad.append(f"{whl.name}: {name}")
+
+          for sdist in pathlib.Path("dist").glob("*.tar.gz"):
+              with tarfile.open(sdist, "r:gz") as tf:
+                  for name in tf.getnames():
+                      if name.lower().endswith(forbidden_suffixes) or "/data/" in f"/{name}":
+                          bad.append(f"{sdist.name}: {name}")
+
+          assert not bad, f"forbidden files in dist archives: {bad}"
+          print("Archive contents verified: no data or checkpoint files found.")
+          EOF
+      - name: Install and verify wheel in clean environment
+        run: |
+          uv venv /tmp/venv-wheel
+          uv pip install --python /tmp/venv-wheel/bin/python --torch-backend=cpu dist/*.whl
+          /tmp/venv-wheel/bin/python -c "import sanket; print(sanket.__version__)"
+          /tmp/venv-wheel/bin/python -c "from sanket.include50 import load_manifest; assert len(load_manifest()) > 0"
+      - name: Install and verify sdist in clean environment
+        run: |
+          uv venv /tmp/venv-sdist
+          uv pip install --python /tmp/venv-sdist/bin/python --torch-backend=cpu dist/*.tar.gz
+          /tmp/venv-sdist/bin/python -c "import sanket; print(sanket.__version__)"
+          /tmp/venv-sdist/bin/python -c "from sanket.include50 import load_manifest; assert len(load_manifest()) > 0"
