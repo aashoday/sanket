@@ -9,5 +9,5 @@ def test_build_gru() -> None:
 
 
 def test_unknown_name_lists_known_names() -> None:
-    with pytest.raises(ValueError, match="unknown model 'nope'.*gru"):
+    with pytest.raises(ValueError, match=r"unknown model 'nope'.*gru"):
         build_model("nope", num_classes=3, hidden_size=8)
