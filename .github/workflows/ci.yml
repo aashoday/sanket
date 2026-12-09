@@ -162,3 +162,22 @@ jobs:
           uv pip install --python /tmp/venv-sdist/bin/python --torch-backend=cpu dist/*.tar.gz
           /tmp/venv-sdist/bin/python -c "import sanket; print(sanket.__version__)"
           /tmp/venv-sdist/bin/python -c "from sanket.include50 import load_manifest; assert len(load_manifest()) > 0"
+
+  ci-ok:
+    name: ci-ok
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs: [lint, pre-commit, typecheck, workflows, test, test-extra, package]
+    steps:
+      - name: Check all CI jobs succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [[ "$result" != "success" ]]; then
+              echo "::error::One or more CI jobs did not succeed (results: $RESULTS)"
+              exit 1
+            fi
+          done
+          echo "All CI jobs succeeded."
