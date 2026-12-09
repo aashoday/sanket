@@ -7,11 +7,12 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from torch import nn
 
 from sanket.config import Config
 from sanket.landmarks import LandmarkSample
 from sanket.metrics import Metrics, classification_metrics
-from sanket.model import SignGRU
+from sanket.registry import build_model
 from sanket.training import TrainConfig, make_batches
 
 _CHECKPOINT_KEYS = ("model_state", "config", "train_config", "classes", "epoch", "val_accuracy")
@@ -21,7 +22,7 @@ _CHECKPOINT_KEYS = ("model_state", "config", "train_config", "classes", "epoch",
 class Checkpoint:
     """A model read back from a file written by :func:`sanket.training.train`."""
 
-    model: SignGRU
+    model: nn.Module
     classes: list[str]
     config: Config
     train_config: TrainConfig
@@ -58,7 +59,7 @@ def load_checkpoint(path: Path) -> Checkpoint:
         raise ValueError(
             f"checkpoint has {len(classes)} classes, its config says {config.num_classes}"
         )
-    model = SignGRU(config.num_classes, config.hidden_size)
+    model = build_model(config.model, config.num_classes, config.hidden_size)
     model.load_state_dict(saved["model_state"])
     model.eval()
     return Checkpoint(
@@ -72,7 +73,7 @@ def load_checkpoint(path: Path) -> Checkpoint:
 
 
 def evaluate(
-    model: SignGRU,
+    model: nn.Module,
     samples: Sequence[LandmarkSample],
     classes: Sequence[str],
     batch_size: int,

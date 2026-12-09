@@ -50,3 +50,17 @@ def test_invalid_values(kwargs: dict[str, int], match: str) -> None:
 def test_invalid_types(kwargs: dict[str, object], match: str) -> None:
     with pytest.raises(TypeError, match=match):
         Config(**kwargs)  # type: ignore[arg-type]
+
+
+def test_model_defaults_to_gru() -> None:
+    assert Config(num_classes=4).model == "gru"
+
+
+def test_unknown_model_is_rejected() -> None:
+    with pytest.raises(ValueError, match=r"unknown model 'nope'.*gru"):
+        Config(num_classes=4, model="nope")
+
+
+def test_model_must_be_a_str() -> None:
+    with pytest.raises(TypeError, match="model must be a str, got NoneType"):
+        Config(num_classes=4, model=None)  # type: ignore[arg-type]
