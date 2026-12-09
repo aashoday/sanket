@@ -84,7 +84,7 @@ def extract_video(video: Path, model: Path, label: str) -> LandmarkSample:
     )
     capture = cv2.VideoCapture(str(video))
     fps = capture.get(cv2.CAP_PROP_FPS) or 25
-    frames = []
+    frames: list[tuple[np.ndarray, np.ndarray]] = []
     # A new landmarker per video, so tracking does not carry over between videos.
     with vision.HolisticLandmarker.create_from_options(options) as landmarker:
         while True:

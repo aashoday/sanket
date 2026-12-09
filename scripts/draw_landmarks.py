@@ -40,7 +40,7 @@ def main() -> int:
             break
         height, width = frame.shape[:2]
         if writer is None:
-            fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+            fourcc = cv2.VideoWriter.fourcc(*"mp4v")
             writer = cv2.VideoWriter(str(target), fourcc, fps, (width, height))
         for row, (name, region, colour) in enumerate(PARTS):
             if not sample.mask[index, region].any():

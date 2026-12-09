@@ -7,7 +7,7 @@ Usage:
 import sys
 from pathlib import Path
 
-import pandas as pd
+import pandas as pd  # type: ignore # one-off script run via uv run --with pandas
 
 PACKAGE = Path(__file__).parent.parent / "src" / "sanket"
 
