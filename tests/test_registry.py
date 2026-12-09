@@ -1,7 +1,13 @@
-import pytest
+from dataclasses import asdict
+from pathlib import Path
 
+import pytest
+import torch
+
+from sanket.evaluation import load_checkpoint
 from sanket.model import SignGRU
 from sanket.registry import build_model
+from sanket.training import TrainConfig
 
 
 def test_build_gru() -> None:
@@ -11,3 +17,23 @@ def test_build_gru() -> None:
 def test_unknown_name_lists_known_names() -> None:
     with pytest.raises(ValueError, match=r"unknown model 'nope'.*gru"):
         build_model("nope", num_classes=3, hidden_size=8)
+
+
+def test_checkpoint_without_model_entry_loads_as_gru(tmp_path: Path) -> None:
+    path = tmp_path / "v020.pt"
+    torch.save(
+        {
+            "model_state": SignGRU(3, 8).state_dict(),
+            "config": {"num_classes": 3, "seed": 0, "hidden_size": 8},  # no "model" entry
+            "train_config": asdict(TrainConfig()),
+            "classes": ["a", "b", "c"],
+            "epoch": 1,
+            "val_accuracy": 0.5,
+        },
+        path,
+    )
+
+    checkpoint = load_checkpoint(path)
+
+    assert checkpoint.config.model == "gru"
+    assert isinstance(checkpoint.model, SignGRU)
