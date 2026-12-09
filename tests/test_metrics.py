@@ -37,15 +37,15 @@ def test_class_with_no_samples() -> None:
 
 
 @pytest.mark.parametrize(
-    ("scores", "targets"),
+    ("scores", "targets", "match"),
     [
-        (np.zeros((2, 3)), np.array([0])),
-        (np.zeros(3), np.array([0, 1, 2])),
-        (np.zeros((2, 3)), np.array([0, 3])),
-        (np.zeros((2, 3)), np.array([0, -1])),
-        (np.zeros((0, 3)), np.array([], dtype=int)),
+        (np.zeros((2, 3)), np.array([0]), "expected scores"),
+        (np.zeros(3), np.array([0, 1, 2]), "expected scores"),
+        (np.zeros((2, 3)), np.array([0, 3]), "targets must be between"),
+        (np.zeros((2, 3)), np.array([0, -1]), "targets must be between"),
+        (np.zeros((0, 3)), np.array([], dtype=int), "at least one sample"),
     ],
 )
-def test_invalid_input_raises(scores: np.ndarray, targets: np.ndarray) -> None:
-    with pytest.raises(ValueError):
+def test_invalid_input_raises(scores: np.ndarray, targets: np.ndarray, match: str) -> None:
+    with pytest.raises(ValueError, match=match):
         classification_metrics(scores, targets)

@@ -18,5 +18,5 @@ def seed_everything(seed: int) -> None:
         Seed shared by all three generators.
     """
     random.seed(seed)
-    np.random.seed(seed)
+    np.random.seed(seed)  # noqa: NPY002 # seed legacy global RNG for third-party libraries
     torch.manual_seed(seed)

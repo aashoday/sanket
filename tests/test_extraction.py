@@ -31,7 +31,8 @@ def test_aspect_scales_x_and_z_only() -> None:
 def test_missing_region_is_zero_and_masked() -> None:
     points, mask = extraction.frame_arrays(_result(left=0), aspect=1.0)
 
-    assert mask[POSE].all() and mask[RIGHT_HAND].all()
+    assert mask[POSE].all()
+    assert mask[RIGHT_HAND].all()
     assert not mask[LEFT_HAND].any()
     assert not points[LEFT_HAND].any()
 

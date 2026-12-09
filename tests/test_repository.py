@@ -30,7 +30,7 @@ def test_script_help_exits_zero(script: Path) -> None:
         if importlib.util.find_spec(module) is None:
             pytest.skip(f"{script.name} requires optional package {module!r}")
 
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603  # runs committed repo scripts with --help
         [sys.executable, str(script), "--help"],
         capture_output=True,
         text=True,
@@ -44,7 +44,8 @@ def test_script_help_exits_zero(script: Path) -> None:
 def test_version_matches_pyproject_and_changelog() -> None:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     version = pyproject["project"]["version"]
-    assert isinstance(version, str) and version
+    assert isinstance(version, str)
+    assert version
 
     assert sanket.__version__ == version
 
