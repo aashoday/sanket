@@ -72,7 +72,16 @@ select = [
     "UP",   # pyupgrade
     "SIM",  # simplifications
     "RUF",  # ruff-specific rules
+    "S",    # flake8-bandit: security
+    "PT",   # flake8-pytest-style
+    "NPY",  # NumPy-specific rules
+    "C4",   # flake8-comprehensions
+    "PERF", # Perflint
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Pytest uses bare assert statements throughout tests.
+"tests/**" = ["S101"]
 
 [tool.ruff.format]
 quote-style = "double"

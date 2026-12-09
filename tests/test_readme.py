@@ -16,4 +16,5 @@ def _usage_example() -> str:
 
 def test_readme_usage_example_runs() -> None:
     # Runs the README code as it is, so the README stays the only copy of the example.
-    exec(compile(_usage_example(), str(README), "exec"), {"__name__": "__readme__"})
+    # runs the committed README usage example
+    exec(compile(_usage_example(), str(README), "exec"), {"__name__": "__readme__"})  # noqa: S102
