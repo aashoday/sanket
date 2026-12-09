@@ -85,8 +85,13 @@ and a code owner has approved.
 
 ## Data, models and secrets
 
-Never commit datasets, model checkpoints or credentials. Do not paste tokens or private data
-into issues, PRs or logs.
+Never commit datasets, landmarks, model checkpoints, videos or credentials. Do not paste tokens
+or private data into issues, PRs or logs.
+
+The `block-data-files` pre-commit hook enforces this. It fails for any file under `data/` and
+for files named `*.npz`, `*.pt`, `*.pth`, `*.ckpt`, `*.safetensors`, `*.mov`, `*.mp4` or `*.zip`
+(any letter case). CI runs it on every PR. Small result files, such as the JSON summaries in
+`docs/results/`, are allowed.
 
 ## Releases
 

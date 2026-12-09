@@ -34,3 +34,8 @@ repos:
         language: system
         types_or: [python, pyi]
         require_serial: true
+      - id: block-data-files
+        name: block data, checkpoints and videos
+        entry: Do not commit data, landmarks, checkpoints or videos (see CONTRIBUTING.md).
+        language: fail
+        files: (?i)^data/|\.(npz|pt|pth|ckpt|safetensors|mov|mp4|zip)$
