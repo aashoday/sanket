@@ -94,5 +94,10 @@ def test_report_is_valid_json_and_marks_a_class_without_videos(
     assert loaded["videos"] == 3
     assert loaded["per_class"][3] == {"label": "sign_3", "videos": 0, "accuracy": None}
     assert loaded["checkpoint"]["epoch"] == 1
-    assert loaded["checkpoint"]["config"] == {"num_classes": 4, "seed": 0, "hidden_size": 8}
+    assert loaded["checkpoint"]["config"] == {
+        "num_classes": 4,
+        "seed": 0,
+        "hidden_size": 8,
+        "model": "gru",
+    }
     assert 0.0 <= loaded["top1"] <= 1.0

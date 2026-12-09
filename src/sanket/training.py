@@ -11,7 +11,7 @@ from torch import nn
 from sanket.batching import Batch, collate
 from sanket.config import Config
 from sanket.landmarks import LandmarkSample
-from sanket.model import SignGRU
+from sanket.registry import build_model
 from sanket.seeding import seed_everything
 
 
@@ -79,7 +79,7 @@ def make_batches(
 
 
 def evaluate_accuracy(
-    model: SignGRU,
+    model: nn.Module,
     samples: Sequence[LandmarkSample],
     classes: Sequence[str],
     batch_size: int,
@@ -148,7 +148,7 @@ def train(
     device = device or torch.device("cpu")
 
     seed_everything(config.seed)
-    model = SignGRU(config.num_classes, config.hidden_size).to(device)
+    model = build_model(config.model, config.num_classes, config.hidden_size).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=train_config.learning_rate)
     loss_function = nn.CrossEntropyLoss()
     rng = np.random.default_rng(config.seed)
@@ -193,7 +193,7 @@ def _to_tensors(
 
 def _save_checkpoint(
     path: Path,
-    model: SignGRU,
+    model: nn.Module,
     config: Config,
     train_config: TrainConfig,
     classes: Sequence[str],
