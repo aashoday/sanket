@@ -1,7 +1,7 @@
 """Train SignGRU on INCLUDE-50 landmarks and keep the best validation checkpoint.
 
 Usage:
-    uv run python scripts/train_include50.py [--epochs N] [--device cpu|mps]
+    uv run python scripts/train_include50.py [--model NAME] [--epochs N] [--device cpu|mps]
 
 Only the train and val splits are read. The test split is never loaded here.
 """
@@ -26,6 +26,7 @@ def main() -> int:
     parser.add_argument("--batch-size", type=int, default=TrainConfig.batch_size)
     parser.add_argument("--learning-rate", type=float, default=TrainConfig.learning_rate)
     parser.add_argument("--hidden-size", type=int, default=Config.hidden_size)
+    parser.add_argument("--model", default=Config.model, help="model name (default: gru)")
     parser.add_argument("--seed", type=int, default=Config.seed)
     parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
     args = parser.parse_args()
@@ -41,7 +42,9 @@ def main() -> int:
     for path in skipped:
         print(f"skipped: {path}")
 
-    config = Config(num_classes=len(classes), seed=args.seed, hidden_size=args.hidden_size)
+    config = Config(
+        num_classes=len(classes), seed=args.seed, hidden_size=args.hidden_size, model=args.model
+    )
     train_config = TrainConfig(args.epochs, args.batch_size, args.learning_rate)
     checkpoint = args.checkpoint or args.data / "checkpoints" / "best.pt"
 
