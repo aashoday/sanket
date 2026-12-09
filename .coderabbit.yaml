@@ -1,0 +1,99 @@
+
+# yaml-language-server: $schema=https://storage.googleapis.com/coderabbit_public_assets/schema.v2.json
+
+language: "en-US"
+
+tone_instructions: >
+  Be concise, direct, and technically rigorous. Prioritize correctness,
+  data integrity, reproducibility, security, and regressions.
+  Report only actionable findings. Avoid stylistic nitpicks,
+  praise, and suggestions already enforced by Ruff or CI.
+
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  review_status: true
+  poem: false
+  collapse_walkthrough: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+
+  path_instructions:
+    - path: "**/*.py"
+      instructions: >
+        Review Python code for correctness, edge cases, numerical
+        stability, maintainability, and unintended regressions.
+        For PyTorch code, inspect tensor shapes, dimensions, dtype,
+        device placement, gradient flow, train/eval mode, masking,
+        padding, and checkpoint compatibility.
+        Check random seed handling and reproducibility.
+        Do not report formatting or lint issues already handled by Ruff.
+
+    - path: "**/models/**"
+      instructions: >
+        Review model architecture and implementation carefully.
+        Check input and output shapes, temporal dimensions, pooling,
+        normalization, initialization, loss functions, and class
+        dimension handling. Verify that training and inference use
+        compatible model definitions and configurations.
+        Flag architectural changes that silently alter model behavior.
+
+    - path: "**/data/**"
+      instructions: >
+        Prioritize dataset integrity and data leakage.
+        Check sample-to-label alignment, landmark ordering,
+        missing or malformed samples, preprocessing consistency,
+        and split integrity.
+        Ensure preprocessing statistics are fitted only on training
+        data. Check that validation and test samples cannot
+        inadvertently influence training.
+
+    - path: "**/tests/**"
+      instructions: >
+        Check whether tests actually exercise the behavior changed.
+        Look for missing edge cases, weak assertions, mocked behavior
+        that hides bugs, and tests that pass without validating
+        the intended outcome. Do not demand tests for trivial changes.
+
+    - path: "**/*train*.py"
+      instructions: >
+        Review training loops for correct optimizer and scheduler
+        behavior, gradient handling, checkpoint selection, loss
+        calculation, validation isolation, and seed handling.
+        Check that reported metrics correspond to the correct split.
+        Flag accidental test-set usage during training or tuning.
+
+    - path: "**/*eval*.py"
+      instructions: >
+        Check metric calculations, class mappings, aggregation,
+        empty-class handling, and split selection.
+        Ensure test results are not used to select models,
+        tune hyperparameters, or make iterative decisions.
+        Check that reported metrics match the actual evaluated
+        checkpoint and dataset.
+
+    - path: ".github/workflows/**"
+      instructions: >
+        Review workflow triggers, permissions, secrets handling,
+        dependency installation, caching, and failure conditions.
+        Ensure workflows do not silently skip required checks.
+
+    - path: "docs/**"
+      instructions: >
+        Check technical claims against the implementation.
+        Pay special attention to model architecture descriptions,
+        dataset details, evaluation protocols, metrics, limitations,
+        and reproducibility instructions. Flag unsupported claims.
+
+chat:
+  auto_reply: false
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
