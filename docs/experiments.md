@@ -120,5 +120,6 @@ differ) or different manifest checksums.
 A comparison run loads only the `train` and `val` videos. `run_experiment.py` never opens a
 test video, and the test split must not be used to pick a model. It does read the labels of
 all manifest rows, including test rows, to build the class list. The class list therefore
-comes from the whole manifest. The test split is kept for the final evaluation of the
+comes from the whole manifest. 
+The test split is kept for the final evaluation of the
 chosen model.
