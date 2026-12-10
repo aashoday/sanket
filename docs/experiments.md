@@ -5,8 +5,9 @@ result. Follow it exactly. A run that uses other settings cannot be compared wit
 
 ## Before you start
 
-You need the INCLUDE-50 landmarks in `data/include50`. See [landmarks.md](landmarks.md) and
-[include50.md](include50.md). The `data/` folder is never committed.
+You need the INCLUDE-50 landmarks in `data/include50` (the default for `--data`). See
+[landmarks.md](landmarks.md) and [include50.md](include50.md). The `data/` folder is never
+committed.
 
 ## The model contract
 
@@ -70,11 +71,12 @@ seed is the one of its best-validation checkpoint, not of the last epoch.
 
 | File | Location |
 |---|---|
-| Checkpoint | `data/include50/checkpoints/<name>/seed<N>.pt` (never committed) |
+| Checkpoint | `<data>/checkpoints/<name>/seed<N>.pt` (never committed) |
 | Summary | the path given by `--output` |
 
-Without `--output`, the summary goes to `data/include50/results/<name>_experiment.json`.
-That folder is ignored by Git and `compare_models.py` does not read that name. Always pass
+`<data>` is the `--data` option, `data/include50` by default. Without `--output`, the summary
+goes to `<data>/results/<name>_experiment.json`. That folder is ignored by Git when it is
+under `data/`, and `compare_models.py` does not read that name. Always pass
 `--output docs/results/<name>-summary.json`.
 
 The summary has the model name, parameter count, protocol, manifest SHA-256, per-seed results,
@@ -100,6 +102,8 @@ differ) or different manifest checksums.
 
 ## The test split
 
-A comparison run reads only the `train` and `val` splits. The test split is never loaded
-by `run_experiment.py`, and it must not be used to pick a model. It is kept for the final
-evaluation of the chosen model.
+A comparison run loads only the `train` and `val` videos. `run_experiment.py` never opens a
+test video, and the test split must not be used to pick a model. It does read the labels of
+all manifest rows, including test rows, to build the class list. The class list therefore
+comes from the whole manifest. The test split is kept for the final evaluation of the
+chosen model.
