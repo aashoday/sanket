@@ -1,3 +1,4 @@
+import json
 import math
 from pathlib import Path
 
@@ -6,8 +7,17 @@ import pytest
 from helpers import make_sample
 
 from sanket.evaluation import load_checkpoint
-from sanket.experiment import ExperimentProtocol, mean_and_std, run_seed
+from sanket.experiment import (
+    ExperimentProtocol,
+    SeedResult,
+    mean_and_std,
+    run_experiment,
+    run_seed,
+    sha256_file,
+    summarize,
+)
 from sanket.landmarks import LandmarkSample
+from sanket.registry import build_model
 
 CLASSES = [f"sign_{i}" for i in range(4)]
 PROTOCOL = ExperimentProtocol(
@@ -79,3 +89,63 @@ def test_same_seed_gives_same_result(tmp_path: Path, rng: np.random.Generator) -
         second.top1,
         second.macro_f1,
     )
+
+
+def test_sha256_of_known_bytes(tmp_path: Path) -> None:
+    path = tmp_path / "file"
+    path.write_bytes(b"abc")
+
+    assert sha256_file(path) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+
+
+def _result(seed: int, top1: float) -> SeedResult:
+    return SeedResult(seed, 5, top1, 0.9, 0.5, 2.0)
+
+
+def test_summary_mean_and_std() -> None:
+    # top1 0.8 and 1.0: mean 0.9, std = sqrt((0.01 + 0.01) / 1)
+    summary = summarize("gru", PROTOCOL, "abc", 4, 123, [_result(0, 0.8), _result(1, 1.0)])
+
+    assert summary["mean"]["top1"] == pytest.approx(0.9)  # type: ignore[index]
+    assert summary["std"]["top1"] == pytest.approx(math.sqrt(0.02))  # type: ignore[index]
+    assert summary["std"]["top5"] == pytest.approx(0.0)  # type: ignore[index]
+    assert [seed["seed"] for seed in summary["seeds"]] == [0, 1]  # type: ignore[attr-defined]
+    assert summary["parameters"] == 123
+    assert summary["manifest_sha256"] == "abc"
+
+
+def test_summary_with_one_seed_is_json_safe() -> None:
+    summary = summarize("gru", PROTOCOL, "abc", 4, 123, [_result(0, 0.8)])
+
+    assert summary["std"]["top1"] is None  # type: ignore[index]
+    json.dumps(summary, allow_nan=False)
+
+
+def test_test_split_is_never_loaded(
+    tmp_path: Path, rng: np.random.Generator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest = tmp_path / "manifest.csv"
+    rows = ["video_path,label,split"]
+    rows += [f"{s}/{c}.mp4,{c},{s}" for s in ("train", "val", "test") for c in CLASSES]
+    manifest.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    loaded = []
+
+    def fake_load_split(
+        root: Path, videos: object, split: str
+    ) -> tuple[list[LandmarkSample], list[str]]:
+        loaded.append(split)
+        return _samples(rng, 2), []
+
+    monkeypatch.setattr("sanket.experiment.load_split", fake_load_split)
+
+    summary = run_experiment("gru", PROTOCOL, manifest, tmp_path)
+
+    assert sorted(loaded) == ["train", "val"]
+    assert summary["manifest_sha256"] == sha256_file(manifest)
+    assert summary["classes"] == len(CLASSES)
+    assert summary["parameters"] == sum(
+        p.numel() for p in build_model("gru", len(CLASSES), PROTOCOL.hidden_size).parameters()
+    )
+    assert len(summary["seeds"]) == len(PROTOCOL.seeds)  # type: ignore[arg-type]
+    for seed in PROTOCOL.seeds:
+        assert (tmp_path / "checkpoints" / "gru" / f"seed{seed}.pt").is_file()

@@ -1,16 +1,20 @@
 """Run one model over several seeds with one protocol and summarise the results."""
 
+import hashlib
 import time
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Sequence
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
 import torch
 
 from sanket.config import Config
+from sanket.dataset import load_split
 from sanket.evaluation import evaluate, load_checkpoint
+from sanket.include50 import MANIFEST, class_list, load_manifest
 from sanket.landmarks import LandmarkSample
+from sanket.registry import build_model, check_model_name
 from sanket.training import TrainConfig, train
 
 
@@ -112,3 +116,75 @@ def run_seed(
         macro_f1=float(metrics.macro_f1),
         seconds_per_epoch=seconds / len(trained.history),
     )
+
+
+_SUMMARISED = ("top1", "top5", "macro_f1", "seconds_per_epoch")
+
+
+def sha256_file(path: Path) -> str:
+    """SHA-256 of a file, as hex."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def summarize(
+    model: str,
+    protocol: ExperimentProtocol,
+    manifest_sha256: str,
+    num_classes: int,
+    parameters: int,
+    results: Sequence[SeedResult],
+) -> dict[str, object]:
+    """Put the per-seed results, mean and sample std in one JSON-ready dictionary.
+
+    The std is ``None`` (JSON ``null``) when there is only one seed.
+    """
+    stats = {
+        name: mean_and_std([getattr(result, name) for result in results]) for name in _SUMMARISED
+    }
+    return {
+        "model": model,
+        "parameters": parameters,
+        "protocol": asdict(protocol),
+        "manifest_sha256": manifest_sha256,
+        "classes": num_classes,
+        "seeds": [asdict(result) for result in results],
+        "mean": {name: stats[name][0] for name in _SUMMARISED},
+        "std": {name: stats[name][1] for name in _SUMMARISED},
+    }
+
+
+def run_experiment(
+    model: str,
+    protocol: ExperimentProtocol,
+    manifest: Path = MANIFEST,
+    data_root: Path = Path("data/include50"),
+    device: torch.device | None = None,
+    log: Callable[[SeedResult], None] | None = None,
+) -> dict[str, object]:
+    """Run every seed of the protocol and return the summary. Only train and val are loaded."""
+    check_model_name(model)
+    videos = load_manifest(manifest)
+    classes = class_list(videos)
+    train_samples, _ = load_split(data_root, videos, "train")
+    val_samples, _ = load_split(data_root, videos, "val")
+
+    results = []
+    for seed in protocol.seeds:
+        result = run_seed(
+            model,
+            seed,
+            protocol,
+            train_samples,
+            val_samples,
+            classes,
+            data_root / "checkpoints",
+            device,
+        )
+        if log is not None:
+            log(result)
+        results.append(result)
+
+    parameters = sum(
+        p.numel() for p in build_model(model, len(classes), protocol.hidden_size).parameters()
+    )
+    return summarize(model, protocol, sha256_file(manifest), len(classes), parameters, results)
