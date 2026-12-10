@@ -33,14 +33,14 @@ for split in SPLITS:
         # One video at a time, so one bad file does not stop the check.
         try:
             samples, left_out = load_split(Path("data/include50"), [video], split)
-        except (ValueError, FileNotFoundError) as error:
-            failed.append(str(error))
+        except Exception as error:  # report every bad file
+            failed.append(f"{video.path}: {error}")
             continue
         count += len(samples)
         skipped += left_out
     print(split, count, "skipped:", len(skipped), "failed:", len(failed))
     for line in skipped + failed:
-        print(" ", line)int(split, len(samples), "skipped:", len(skipped), skipped)
+        print(" ", line)
 ```
 
 Run `uv run python data/check_splits.py`. It computes no scores.
