@@ -23,6 +23,12 @@ A model is a `torch.nn.Module` with this interface:
 
 Call it as `model(landmarks, mask, lengths)`.
 
+**Devices.** The runner can use `--device mps`. It moves `landmarks` and `mask` to that device
+and keeps `lengths` on the CPU. If your model combines `lengths` with a tensor on the device
+(for example to build a padding mask), move it first with `lengths.to(landmarks.device)`
+inside `forward`. If you pass `lengths` to `pack_padded_sequence`, it must stay on the CPU.
+The tests run on the CPU, so they do not catch this.
+
 **The padding rule.** Shorter videos in a batch are padded with extra frames. `lengths` tells
 you which frames are real. `mask` is a different thing: it tells you which landmarks were
 missed inside a real frame. Do not mix them up. The padding must not change the output: the
