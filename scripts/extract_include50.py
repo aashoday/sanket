@@ -1,7 +1,9 @@
-"""Extract landmarks for every INCLUDE-50 video. Finished files are skipped.
+"""Extract landmarks for every video in a manifest. Finished files are skipped.
 
 Usage:
-    uv run --extra extract python scripts/extract_include50.py [--limit N]
+    uv run --extra extract python scripts/extract_include50.py [--manifest FILE] [--limit N]
+
+The default manifest is INCLUDE-50. For the full dataset, use src/sanket/include.csv.
 """
 
 import argparse
@@ -16,12 +18,13 @@ from sanket.extraction import (
     resolve_video,
     save_sample,
 )
-from sanket.include50 import load_manifest
+from sanket.include50 import MANIFEST, load_manifest
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/include50"))
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--limit", type=int, help="process only the first N videos")
     args = parser.parse_args()
 
@@ -33,7 +36,7 @@ def main() -> int:
         f"mediapipe {version('mediapipe')}\nmodel sha256 {MODEL_SHA256}\n"
     )
 
-    videos = load_manifest()[: args.limit]
+    videos = load_manifest(args.manifest)[: args.limit]
     failed = []
     for number, video in enumerate(videos, start=1):
         target = (output / video.path).with_suffix(".npz")
