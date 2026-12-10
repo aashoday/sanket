@@ -99,8 +99,8 @@ Later versions are plans and may change.
 
 ## Documentation
 
-[Model card](docs/model-card.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
-[Changelog](CHANGELOG.md) · [Releases](https://github.com/aashoday/sanket/releases) · [License](LICENSE)
+[Model card](docs/model-card.md) · [Full dataset](docs/include.md) · [Contributing](CONTRIBUTING.md) ·
+[Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/aashoday/sanket/releases) · [License](LICENSE)
 
 ## Contributing
 
