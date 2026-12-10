@@ -24,12 +24,24 @@ Save this as `data/check_splits.py`:
 from pathlib import Path
 
 from sanket.dataset import load_split
-from sanket.include50 import FULL_MANIFEST, load_manifest
+from sanket.include50 import FULL_MANIFEST, SPLITS, load_manifest
 
 videos = load_manifest(FULL_MANIFEST)
-for split in ("train", "val", "test"):
-    samples, skipped = load_split(Path("data/include50"), videos, split)
-    print(split, len(samples), "skipped:", len(skipped), skipped)
+for split in SPLITS:
+    count, skipped, failed = 0, [], []
+    for video in (v for v in videos if v.split == split):
+        # One video at a time, so one bad file does not stop the check.
+        try:
+            samples, left_out = load_split(Path("data/include50"), [video], split)
+        except (ValueError, FileNotFoundError) as error:
+            failed.append(str(error))
+            continue
+        count += len(samples)
+        skipped += left_out
+    print(split, count, "skipped:", len(skipped), "failed:", len(failed))
+    for line in skipped + failed:
+        print(" ", line)int(split, len(samples), "skipped:", len(skipped), skipped)
 ```
 
 Run `uv run python data/check_splits.py`. It computes no scores.
+The expected counts are train 3101, val 340 and test 816, with no skipped or failed videos.
