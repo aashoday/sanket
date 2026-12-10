@@ -55,19 +55,23 @@ Use only this registry. `Config.model` stores the name, and checkpoints depend o
 
 ## Run an experiment
 
-Replace `<model-name-you-registered>` with the name from MODELS, for example `tcn`. The `<name>` placeholders in prose and tables are fine, since they are not commands.
+Set `NAME` to the name you added to `MODELS`, for example `gru`, and run:
 
 ```bash
-NAME=<model-name-you-registered>
+NAME=gru
 uv run python scripts/run_experiment.py --model "$NAME" --output "docs/results/$NAME-summary.json"
 ```
 
 The defaults are the shared protocol (`ExperimentProtocol` in `src/sanket/experiment.py`):
-seeds `0 1 2`, and the epochs, batch size, learning rate and hidden size of v0.3.0. Do not
-change them for a comparison run. Other options: `--manifest`, `--data`, `--seeds`,
-`--device {cpu,mps}`. Run with `--help` to see all of them.
+seeds `0 1 2`, and the epochs, batch size and hidden size set there. Do not change them for a
+comparison run. `compare_models.py` refuses a summary with fewer than 3 seeds.
 
-Use at least 3 seeds. A summary with fewer is written, but `compare_models.py` refuses it.
+The learning rate has two allowed values, `1e-3` (the default) and `3e-4`. Run your model
+with one of them, using `--learning-rate`, and write the value in your pull request.
+`compare_models.py` ignores the learning rate, because each model can need its own.
+
+Other options: `--manifest`, `--data`, `--device {cpu,mps}`. Run with `--help` to see all of
+them.
 
 Each seed trains one model and prints its best epoch and validation scores. The score of a
 seed is the one of its best-validation checkpoint, not of the last epoch.
