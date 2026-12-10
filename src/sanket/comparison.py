@@ -66,3 +66,40 @@ def _read(path: Path) -> ModelSummary:
         )
     except KeyError as error:
         raise ValueError(f"{path.name} lacks the entry {error}") from error
+
+
+def tied_models(summaries: list[ModelSummary]) -> list[ModelSummary]:
+    """Models whose mean val top-1 is within one standard deviation of the best model's mean."""
+    best = max(summaries, key=lambda summary: summary.mean["top1"])
+    threshold = best.mean["top1"] - best.std["top1"]
+    return [summary for summary in summaries if summary.mean["top1"] >= threshold]
+
+
+def select_model(summaries: list[ModelSummary]) -> ModelSummary:
+    """Apply the selection rule.
+
+    The model with the highest mean val top-1 is the best. Every model within one
+    standard deviation of the best model's mean is a tie, and among the tied models
+    the one with the fewest parameters wins. If parameters are equal, the higher
+    mean top-1 wins.
+    """
+    tied = tied_models(summaries)
+    return min(tied, key=lambda summary: (summary.parameters, -summary.mean["top1"]))
+
+
+def format_table(summaries: list[ModelSummary]) -> str:
+    """Markdown table with one row per model."""
+
+    def cell(summary: ModelSummary, name: str) -> str:
+        return f"{summary.mean[name]:.3f} ± {summary.std[name]:.3f}"
+
+    lines = [
+        "| model | parameters | val top-1 | val top-5 | val macro-F1 | seconds/epoch |",
+        "|---|---:|---|---|---|---:|",
+    ]
+    lines += [
+        f"| {s.model} | {s.parameters:,} | {cell(s, 'top1')} | {cell(s, 'top5')} "
+        f"| {cell(s, 'macro_f1')} | {s.mean['seconds_per_epoch']:.1f} |"
+        for s in summaries
+    ]
+    return "\n".join(lines)

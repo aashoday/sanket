@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from sanket.comparison import load_summaries
+from sanket.comparison import ModelSummary, format_table, load_summaries, select_model, tied_models
 
 
 def _write(
@@ -78,3 +78,48 @@ def test_different_manifest_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="manifest"):
         load_summaries(tmp_path)
+
+
+def _model(
+    name: str, top1: float, std: float, parameters: int, *, top5: float = 0.5
+) -> ModelSummary:
+    mean = {"top1": top1, "top5": top5, "macro_f1": 0.25, "seconds_per_epoch": 2.5}
+    spread = {"top1": std, "top5": 0.25, "macro_f1": 0.5, "seconds_per_epoch": 1.0}
+    return ModelSummary(name, parameters, {}, "abc", mean, spread)
+
+
+def test_best_model_wins_when_nobody_is_close() -> None:
+    # threshold = 0.75 - 0.125 = 0.625, and 0.5 is below it
+    models = [_model("gru", 0.75, 0.125, 300), _model("tcn", 0.5, 0.1, 100)]
+
+    assert [m.model for m in tied_models(models)] == ["gru"]
+    assert select_model(models).model == "gru"
+
+
+def test_tie_goes_to_the_fewest_parameters() -> None:
+    # threshold 0.625, tcn has 0.65, so it is tied and it is smaller
+    models = [_model("gru", 0.75, 0.125, 300), _model("tcn", 0.65, 0.1, 100)]
+
+    assert [m.model for m in tied_models(models)] == ["gru", "tcn"]
+    assert select_model(models).model == "tcn"
+
+
+def test_exactly_one_std_below_is_a_tie() -> None:
+    # 0.75 - 0.125 = 0.625 exactly
+    models = [_model("gru", 0.75, 0.125, 300), _model("tcn", 0.625, 0.1, 100)]
+
+    assert select_model(models).model == "tcn"
+
+
+def test_equal_parameters_go_to_the_higher_top1() -> None:
+    models = [_model("a", 0.7, 0.125, 100), _model("b", 0.75, 0.125, 100)]
+
+    assert select_model(models).model == "b"
+
+
+def test_table_row_format() -> None:
+    table = format_table([_model("gru", 0.75, 0.125, 171570)])
+
+    assert table.splitlines()[2] == (
+        "| gru | 171,570 | 0.750 ± 0.125 | 0.500 ± 0.250 | 0.250 ± 0.500 | 2.5 |"
+    )
