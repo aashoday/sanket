@@ -17,6 +17,13 @@ from sanket.landmarks import LandmarkSample
 from sanket.registry import build_model, check_model_name
 from sanket.training import TrainConfig, train
 
+# The shared v0.3.0 budget, chosen from two long GRU runs on the full manifest (issue #85).
+# Do not change it during v0.3.0 without a team decision.
+EPOCHS = 200
+BATCH_SIZE = 16
+# The two candidate learning rates for every model. Each model runs with one of them.
+LEARNING_RATES = (1e-3, 3e-4)
+
 
 def mean_and_std(values: Sequence[float]) -> tuple[float, float | None]:
     """Return the mean and the sample standard deviation (``ddof=1``) of ``values``.
@@ -40,12 +47,13 @@ def mean_and_std(values: Sequence[float]) -> tuple[float, float | None]:
 class ExperimentProtocol:
     """Everything that must be the same for every model that is compared.
 
-    The defaults are the v0.2.0 values.
+    The defaults are the shared v0.3.0 budget: ``EPOCHS``, ``BATCH_SIZE`` and the
+    first of ``LEARNING_RATES``.
     """
 
-    epochs: int = TrainConfig.epochs
-    batch_size: int = TrainConfig.batch_size
-    learning_rate: float = TrainConfig.learning_rate
+    epochs: int = EPOCHS
+    batch_size: int = BATCH_SIZE
+    learning_rate: float = LEARNING_RATES[0]
     hidden_size: int = Config.hidden_size
     seeds: tuple[int, ...] = (0, 1, 2)
 
