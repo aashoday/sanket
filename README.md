@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/aashoday/sanket/actions/workflows/ci.yml"><img src="https://github.com/aashoday/sanket/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/aashoday/sanket/releases/latest"><img src="https://img.shields.io/github/v/release/aashoday/sanket?sort=semver" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/aashoday/sanket" alt="License: Apache-2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/aashoday/sanket" alt="License: AGPL-3.0"></a>
   <a href="https://github.com/aashoday/sanket/discussions"><img src="https://img.shields.io/github/discussions/aashoday/sanket" alt="Discussions"></a>
 </p>
 
@@ -115,4 +115,8 @@ to report one privately.
 
 ## License
 
-Sanket is licensed under the [Apache License 2.0](LICENSE).
+From v0.3.0, Sanket is licensed under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0-only). Version v0.2.0 and earlier stay under Apache License 2.0.
+
+The INCLUDE dataset, the manifests made from it and the shared landmarks are not covered by
+this license. They stay under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

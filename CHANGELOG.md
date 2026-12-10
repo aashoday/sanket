@@ -3,6 +3,13 @@
 Notable changes to Sanket are listed here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+
+- The license changes from Apache-2.0 to AGPL-3.0-only. It applies to v0.3.0 and later.
+  v0.2.0 and earlier stay under Apache-2.0.
+
 ## [0.2.0] - 2026-12-08
 
 First trained baseline: it recognizes 50 isolated Indian Sign Language signs from pose
