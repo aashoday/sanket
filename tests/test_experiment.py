@@ -8,6 +8,9 @@ from helpers import make_sample
 
 from sanket.evaluation import load_checkpoint
 from sanket.experiment import (
+    BATCH_SIZE,
+    EPOCHS,
+    LEARNING_RATES,
     ExperimentProtocol,
     SeedResult,
     mean_and_std,
@@ -55,6 +58,16 @@ def test_empty_values_raise() -> None:
 
 def _samples(rng: np.random.Generator, per_class: int) -> list[LandmarkSample]:
     return [make_sample(rng, frames=6, label=label) for label in CLASSES for _ in range(per_class)]
+
+
+def test_default_protocol_is_the_shared_budget() -> None:
+    # Changing these numbers changes every model's result: it needs a team decision (#85).
+    assert (EPOCHS, BATCH_SIZE, LEARNING_RATES) == (200, 16, (1e-3, 3e-4))
+
+    protocol = ExperimentProtocol()
+
+    assert (protocol.epochs, protocol.batch_size) == (EPOCHS, BATCH_SIZE)
+    assert protocol.learning_rate in LEARNING_RATES
 
 
 @pytest.mark.parametrize("seeds", [(), (1, 1)])
