@@ -83,6 +83,11 @@ and a code owner has approved.
 - Mark slow tests with `@pytest.mark.slow` and multi-component tests with
   `@pytest.mark.integration`. Unregistered markers fail the run.
 
+## License
+
+By contributing, you agree that your contribution is licensed under AGPL-3.0-only, the
+license of the project (see `LICENSE`).
+
 ## Data, models and secrets
 
 Never commit datasets, landmarks, model checkpoints, videos or credentials. Do not paste tokens
