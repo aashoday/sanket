@@ -13,7 +13,7 @@ from pathlib import Path
 
 import torch
 
-from sanket.experiment import ExperimentProtocol, SeedResult, run_experiment
+from sanket.experiment import LEARNING_RATES, ExperimentProtocol, SeedResult, run_experiment
 from sanket.include50 import MANIFEST
 
 
@@ -26,7 +26,12 @@ def main() -> int:
     parser.add_argument("--seeds", type=int, nargs="+", default=list(defaults.seeds))
     parser.add_argument("--epochs", type=int, default=defaults.epochs)
     parser.add_argument("--batch-size", type=int, default=defaults.batch_size)
-    parser.add_argument("--learning-rate", type=float, default=defaults.learning_rate)
+    parser.add_argument(
+        "--learning-rate",
+        type=float,
+        default=defaults.learning_rate,
+        help=f"one of {', '.join(f'{rate:g}' for rate in LEARNING_RATES)} (default: %(default)g)",
+    )
     parser.add_argument("--hidden-size", type=int, default=defaults.hidden_size)
     parser.add_argument(
         "--output", type=Path, help="default: <data>/results/<model>_experiment.json"
