@@ -1,6 +1,7 @@
-"""INCLUDE-50 split manifest and class list.
+"""Split manifests and class lists for INCLUDE-50 and for the full INCLUDE dataset.
 
-See ``include50.SOURCE.md`` for the source and licence of the manifest.
+``MANIFEST`` lists the INCLUDE-50 videos and ``FULL_MANIFEST`` lists all INCLUDE videos.
+See ``include50.SOURCE.md`` and ``include.SOURCE.md`` for the source and licence.
 """
 
 import csv
@@ -8,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 MANIFEST = Path(__file__).with_name("include50.csv")
+FULL_MANIFEST = Path(__file__).with_name("include.csv")
 SPLITS = ("train", "val", "test")
 _COLUMNS = ["video_path", "label", "split"]
 
