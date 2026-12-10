@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 MIN_SEEDS = 3
+METRICS = ("top1", "top5", "macro_f1", "seconds_per_epoch")
 
 
 @dataclass(frozen=True)
@@ -56,13 +57,19 @@ def _read(path: Path) -> ModelSummary:
         seeds = len(data["seeds"])
         if seeds < MIN_SEEDS:
             raise ValueError(f"{path.name} has {seeds} seeds, at least {MIN_SEEDS} are required")
+        mean = {name: float(value) for name, value in data["mean"].items()}
+        std = {name: float(value) for name, value in data["std"].items()}
+        for kind, values in (("mean", mean), ("std", std)):
+            missing = [name for name in METRICS if name not in values]
+            if missing:
+                raise ValueError(f"{path.name} lacks {missing} in {kind!r}")
         return ModelSummary(
             model=data["model"],
             parameters=int(data["parameters"]),
             protocol=data["protocol"],
             manifest_sha256=data["manifest_sha256"],
-            mean={name: float(value) for name, value in data["mean"].items()},
-            std={name: float(value) for name, value in data["std"].items()},
+            mean=mean,
+            std=std,
         )
     except KeyError as error:
         raise ValueError(f"{path.name} lacks the entry {error}") from error

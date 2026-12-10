@@ -28,8 +28,8 @@ def _write(
         "manifest_sha256": sha,
         "classes": 50,
         "seeds": [{"seed": index} for index in range(seeds)],
-        "mean": {"top1": 0.9},
-        "std": {"top1": 0.01},
+        "mean": {"top1": 0.9, "top5": 0.95, "macro_f1": 0.85, "seconds_per_epoch": 2.0},
+        "std": {"top1": 0.01, "top5": 0.01, "macro_f1": 0.01, "seconds_per_epoch": 0.5},
     }
     (directory / f"{model}-summary.json").write_text(json.dumps(summary), encoding="utf-8")
 
@@ -123,3 +123,14 @@ def test_table_row_format() -> None:
     assert table.splitlines()[2] == (
         "| gru | 171,570 | 0.750 ± 0.125 | 0.500 ± 0.250 | 0.250 ± 0.500 | 2.5 |"
     )
+
+
+def test_missing_metric_is_refused(tmp_path: Path) -> None:
+    _write(tmp_path, "gru")
+    path = tmp_path / "gru-summary.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    del data["mean"]["top5"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="top5"):
+        load_summaries(tmp_path)
