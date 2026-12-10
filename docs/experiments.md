@@ -55,14 +55,19 @@ Use only this registry. `Config.model` stores the name, and checkpoints depend o
 
 ## Run an experiment
 
+Replace `<model-name-you-registered>` with the name from MODELS, for example `tcn`. The `<name>` placeholders in prose and tables are fine, since they are not commands.
+
 ```bash
-uv run python scripts/run_experiment.py --model <name> --output docs/results/<name>-summary.json
+NAME=<model-name-you-registered>
+uv run python scripts/run_experiment.py --model "$NAME" --output "docs/results/$NAME-summary.json"
 ```
 
 The defaults are the shared protocol (`ExperimentProtocol` in `src/sanket/experiment.py`):
-seeds `0 1 2`, and the epochs, batch size, learning rate and hidden size of v0.2.0. Do not
+seeds `0 1 2`, and the epochs, batch size, learning rate and hidden size of v0.3.0. Do not
 change them for a comparison run. Other options: `--manifest`, `--data`, `--seeds`,
 `--device {cpu,mps}`. Run with `--help` to see all of them.
+
+Use at least 3 seeds. A summary with fewer is written, but `compare_models.py` refuses it.
 
 Each seed trains one model and prints its best epoch and validation scores. The score of a
 seed is the one of its best-validation checkpoint, not of the last epoch.
@@ -86,8 +91,8 @@ seconds per epoch.
 ## Send the result
 
 1. Open an issue, then a branch `enh/<issue>-<short-name>`.
-2. Commit the code, the test and `docs/results/<name>-summary.json`. Do not commit
-   checkpoints or any file from `data/`.
+2. Commit the code, the test and `docs/results/<name>-summary.json` (run with `--output` as
+   shown above). Do not commit checkpoints or any file from `data/`.
 3. Run `uv run pytest -q` and `uv run pre-commit run --all-files`.
 4. Open a pull request with the title `[ENH] Add the <name> model` and `Closes #N`.
 
