@@ -163,6 +163,7 @@ def run_experiment(
 ) -> dict[str, object]:
     """Run every seed of the protocol and return the summary. Only train and val are loaded."""
     check_model_name(model)
+    manifest_sha256 = sha256_file(manifest)
     videos = load_manifest(manifest)
     classes = class_list(videos)
     train_samples, _ = load_split(data_root, videos, "train")
@@ -187,4 +188,4 @@ def run_experiment(
     parameters = sum(
         p.numel() for p in build_model(model, len(classes), protocol.hidden_size).parameters()
     )
-    return summarize(model, protocol, sha256_file(manifest), len(classes), parameters, results)
+    return summarize(model, protocol, manifest_sha256, len(classes), parameters, results)
