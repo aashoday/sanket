@@ -1,7 +1,7 @@
 [project]
 name = "sanket"
 version = "0.2.0"
-description = "Continuous Indian Sign Language (ISL) recognition and translation."
+description = "Indian Sign Language (ISL) recognition, first for people who learn ISL."
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
