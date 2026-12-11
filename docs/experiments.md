@@ -23,7 +23,7 @@ A model is a `torch.nn.Module` with this interface:
 
 Call it as `model(landmarks, mask, lengths)`.
 
-**Devices.** The runner can use `--device mps`. It moves `landmarks` and `mask` to that device
+**Devices.** The runner can use `--device mps` or `--device cuda`. It moves `landmarks` and `mask` to that device
 and keeps `lengths` on the CPU. If your model combines `lengths` with a tensor on the device
 (for example to build a padding mask), move it first with `lengths.to(landmarks.device)`
 inside `forward`. If you pass `lengths` to `pack_padded_sequence`, it must stay on the CPU.
@@ -76,7 +76,7 @@ The learning rate has two allowed values, `1e-3` (the default) and `3e-4`. Run y
 with one of them, using `--learning-rate`, and write the value in your pull request.
 `compare_models.py` ignores the learning rate, because each model can need its own.
 
-Other options: `--manifest`, `--data`, `--device {cpu,mps}`. Run with `--help` to see all of
+Other options: `--manifest`, `--data`, `--device {cpu,mps,cuda}`. Run with `--help` to see all of
 them.
 
 Each seed trains one model and prints its best epoch and validation scores. The score of a
