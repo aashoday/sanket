@@ -119,7 +119,7 @@ a label is not a class ID: the numbers repeat across categories (for example `78
 - **Small data.** There are about 14 training videos for each class.
 - **No review by signers.** No fluent ISL signer has checked the signs, the labels or this
   evaluation.
-- **No Marathi output yet.** This version has no translation.
+- **No translation.** The model outputs a sign label, not text in another language.
 
 ## Attribution
 
