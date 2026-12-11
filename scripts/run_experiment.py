@@ -36,8 +36,10 @@ def main() -> int:
     parser.add_argument(
         "--output", type=Path, help="default: <data>/results/<model>_experiment.json"
     )
-    parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
+    parser.add_argument("--device", choices=("cpu", "mps", "cuda"), default="cpu")
     args = parser.parse_args()
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("--device cuda was requested, but CUDA is not available on this machine")
 
     protocol = ExperimentProtocol(
         epochs=args.epochs,
