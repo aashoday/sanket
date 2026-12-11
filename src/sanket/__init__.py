@@ -1,4 +1,4 @@
-"""Sanket: continuous Indian Sign Language (ISL) recognition and translation."""
+"""Sanket: Indian Sign Language (ISL) recognition."""
 
 from importlib.metadata import version
 
