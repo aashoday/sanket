@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use Sanket, please cite it as below."
+title: "Sanket"
+type: software
+authors:
+  - family-names: "Surwade"
+    given-names: "Aashoday"
+  - family-names: "Wargad"
+    given-names: "Harish"
+  - family-names: "Shinde"
+    given-names: "Sanskar"
+repository-code: "https://github.com/aashoday/sanket"
+abstract: >-
+  Sanket is an open source project for Indian Sign Language (ISL) recognition. It classifies
+  isolated signs from pose and hand landmarks.
+keywords:
+  - Indian Sign Language
+  - sign language recognition
+  - MediaPipe
+  - PyTorch
+references:
+  - type: conference-paper
+    title: "INCLUDE: A Large Scale Dataset for Indian Sign Language Recognition"
+    authors:
+      - family-names: "Sridhar"
+        given-names: "Advaith"
+      - family-names: "Ganesan"
+        given-names: "Rohith Gandhi"
+      - family-names: "Kumar"
+        given-names: "Pratyush"
+      - family-names: "Khapra"
+        given-names: "Mitesh"
+    collection-title: "Proceedings of the 28th ACM International Conference on Multimedia"
+    year: 2020
+    doi: "10.1145/3394171.3413528"
