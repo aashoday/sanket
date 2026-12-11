@@ -39,8 +39,10 @@ Every PR runs these jobs. The `ci-ok` job passes only when all the others pass.
 | `package` | Builds the sdist and wheel, rejects data or checkpoint files, installs both | `uv build` |
 | `ci-ok` | All the jobs above succeeded | none |
 
-Two more checks run beside CI: `pr-title` (see "Titles") and a `Security` workflow that audits
-the locked dependencies. Pre-commit can be skipped with `--no-verify`, CI cannot.
+Two more checks run beside CI. `pr-title` runs on every PR (see "Titles"). The `Security`
+workflow audits the locked dependencies. On a PR it runs only when the PR changes `uv.lock`,
+`pyproject.toml` or the workflow itself, so a docs-only PR will not show it. It also runs every
+Monday. Pre-commit can be skipped with `--no-verify`, CI cannot.
 
 ## Workflow
 
