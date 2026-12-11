@@ -20,11 +20,27 @@ uv run pytest --cov                    # tests with coverage
 uv run pytest -m "not slow"            # skip slow tests
 uv run ruff check . --fix              # lint
 uv run ruff format .                   # format
+uv run mypy                            # type check
 uv run pre-commit run --all-files      # everything pre-commit runs
 ```
 
-CI runs the same lint and test commands on Python 3.11 and 3.12. Pre-commit can be skipped
-with `--no-verify`, CI cannot.
+## CI checks
+
+Every PR runs these jobs. The `ci-ok` job passes only when all the others pass.
+
+| Job | What it checks | Run it locally |
+|---|---|---|
+| `lint` | Ruff lint and format | `uv run ruff check .` and `uv run ruff format --check .` |
+| `pre-commit` | All pre-commit hooks | `uv run pre-commit run --all-files` |
+| `typecheck` | mypy | `uv run mypy` |
+| `workflows` | zizmor audit of the workflow files | `uvx zizmor .github/workflows/` |
+| `test` | pytest on Python 3.11 and 3.12, coverage of at least 92% | `uv run pytest --cov --cov-fail-under=92` |
+| `test-extra` | pytest on macOS and Windows (Python 3.12) and Ubuntu (Python 3.13) | `uv run pytest` |
+| `package` | Builds the sdist and wheel, rejects data or checkpoint files, installs both | `uv build` |
+| `ci-ok` | All the jobs above succeeded | none |
+
+Two more checks run beside CI: `pr-title` (see "Titles") and a `Security` workflow that audits
+the locked dependencies. Pre-commit can be skipped with `--no-verify`, CI cannot.
 
 ## Workflow
 
@@ -39,8 +55,8 @@ with `--no-verify`, CI cannot.
    gets its own issue.
 4. **Open a PR** and fill in the template. Put `Closes #<issue number>` under
    "Reference Issues/PRs".
-5. **CI and review must pass.** `main` is protected: no direct pushes, the `lint` and `test`
-   checks must succeed and be up to date, and a code owner other than the author must approve
+5. **CI and review must pass.** `main` is protected: no direct pushes, the `ci-ok`
+   check must succeed and be up to date, and a code owner other than the author must approve
    (see `.github/CODEOWNERS`).
 6. **Squash and merge.** The PR title becomes the commit message on `main`, and the branch is
    deleted automatically.
@@ -48,7 +64,8 @@ with `--no-verify`, CI cannot.
 
 ## Titles
 
-Issue and PR titles start with a tag:
+Issue and PR titles start with a tag. The `pr-title` check fails a PR whose title does not
+start with one of them, followed by a space and a summary (for example `[DOC] Fix a typo`):
 
 | Tag | Use for |
 |---|---|
