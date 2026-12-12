@@ -6,6 +6,7 @@ import torch
 
 from sanket.evaluation import load_checkpoint
 from sanket.model import SignGRU
+from sanket.model_tcn import SignTCN
 from sanket.model_transformer import SignTransformer
 from sanket.registry import build_model
 from sanket.training import TrainConfig
@@ -42,3 +43,7 @@ def test_checkpoint_without_model_entry_loads_as_gru(tmp_path: Path) -> None:
 
     assert checkpoint.config.model == "gru"
     assert isinstance(checkpoint.model, SignGRU)
+
+
+def test_build_tcn() -> None:
+    assert isinstance(build_model("tcn", num_classes=3, hidden_size=8), SignTCN)
