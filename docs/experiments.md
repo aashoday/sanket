@@ -5,7 +5,9 @@ result. Follow it exactly. A run that uses other settings cannot be compared wit
 
 ## Before you start
 
-You need the INCLUDE-50 landmarks in `data/include50` (the default for `--data`). See
+You need the landmarks in `data/include50` (the default for `--data`). INCLUDE-50 runs need the
+INCLUDE-50 landmarks. v0.3.0 runs with `--manifest src/sanket/include.csv` need the full
+landmarks, because the full manifest lists videos outside INCLUDE-50. See
 [landmarks.md](landmarks.md) and [include50.md](include50.md). The `data/` folder is never
 committed.
 
