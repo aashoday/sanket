@@ -75,7 +75,7 @@ seeds `0 1 2`, and the epochs, batch size and hidden size set there. Do not chan
 comparison run. `compare_models.py` refuses a summary with fewer than 3 seeds.
 
 For v0.3.0, pass `--manifest src/sanket/include.csv` (the full INCLUDE dataset). Summaries
-made with another manifest are refused by `compare_models.py`.
+made with different manifests are refused by `compare_models.py`.
 
 The learning rate has two allowed values, `1e-3` (the default) and `3e-4`. Run your model
 with one of them, using `--learning-rate`, and write the value in your pull request.
