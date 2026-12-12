@@ -5,10 +5,12 @@ from collections.abc import Callable
 from torch import nn
 
 from sanket.model import SignGRU
+from sanket.model_transformer import SignTransformer
 
 # Each new model adds one line here.
 MODELS: dict[str, Callable[[int, int], nn.Module]] = {
     "gru": SignGRU,
+    "transformer": SignTransformer,
 }
 
 
