@@ -6,6 +6,7 @@ import torch
 
 from sanket.evaluation import load_checkpoint
 from sanket.model import SignGRU
+from sanket.model_stgcn import SignSTGCN
 from sanket.model_transformer import SignTransformer
 from sanket.registry import build_model
 from sanket.training import TrainConfig
@@ -17,6 +18,10 @@ def test_build_gru() -> None:
 
 def test_build_transformer() -> None:
     assert isinstance(build_model("transformer", num_classes=3, hidden_size=8), SignTransformer)
+
+
+def test_build_stgcn() -> None:
+    assert isinstance(build_model("stgcn", num_classes=3, hidden_size=8), SignSTGCN)
 
 
 def test_unknown_name_lists_known_names() -> None:
