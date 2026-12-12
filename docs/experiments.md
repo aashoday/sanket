@@ -65,7 +65,7 @@ Set `NAME` to the name you added to `MODELS`, for example `gru`, and run:
 
 ```bash
 NAME=gru
-uv run python scripts/run_experiment.py --model "$NAME" --output "docs/results/v0.3.0/$NAME-summary.json"
+uv run python scripts/run_experiment.py --model "$NAME" --manifest src/sanket/include.csv --output "docs/results/v0.3.0/$NAME-summary.json"
 ```
 
 The defaults are the shared protocol (`ExperimentProtocol` in `src/sanket/experiment.py`):
