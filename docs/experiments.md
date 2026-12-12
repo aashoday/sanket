@@ -65,12 +65,15 @@ Set `NAME` to the name you added to `MODELS`, for example `gru`, and run:
 
 ```bash
 NAME=gru
-uv run python scripts/run_experiment.py --model "$NAME" --output "docs/results/$NAME-summary.json"
+uv run python scripts/run_experiment.py --model "$NAME" --output "docs/results/v0.3.0/$NAME-summary.json"
 ```
 
 The defaults are the shared protocol (`ExperimentProtocol` in `src/sanket/experiment.py`):
 seeds `0 1 2`, and the epochs, batch size and hidden size set there. Do not change them for a
 comparison run. `compare_models.py` refuses a summary with fewer than 3 seeds.
+
+For v0.3.0, pass `--manifest src/sanket/include.csv` (the full INCLUDE dataset). Summaries
+made with another manifest are refused by `compare_models.py`.
 
 The learning rate has two allowed values, `1e-3` (the default) and `3e-4`. Run your model
 with one of them, using `--learning-rate`, and write the value in your pull request.
@@ -92,7 +95,9 @@ seed is the one of its best-validation checkpoint, not of the last epoch.
 `<data>` is the `--data` option, `data/include50` by default. Without `--output`, the summary
 goes to `<data>/results/<name>_experiment.json`. That folder is ignored by Git when it is
 under `data/`, and `compare_models.py` does not read that name. Always pass
-`--output docs/results/<name>-summary.json`.
+`--output docs/results/v0.3.0/<name>-summary.json`. The folder `v0.3.0` holds the
+summaries of one version. Do not mix versions in one folder, because they use different
+manifests.
 
 The summary has the model name, parameter count, protocol, manifest SHA-256, per-seed results,
 and the mean and sample standard deviation (`ddof=1`) of top-1, top-5, macro-F1 and
@@ -101,15 +106,15 @@ seconds per epoch.
 ## Send the result
 
 1. Open an issue, then a branch `enh/<issue>-<short-name>`.
-2. Commit the code, the test and `docs/results/<name>-summary.json` (run with `--output` as
-   shown above). Do not commit checkpoints or any file from `data/`.
+2. Commit the code, the test and `docs/results/v0.3.0/<name>-summary.json` (run with `--output`
+   as shown above). Do not commit checkpoints or any file from `data/`.
 3. Run `uv run pytest -q` and `uv run pre-commit run --all-files`.
 4. Open a pull request with the title `[ENH] Add the <name> model` and `Closes #N`.
 
 To compare the summaries of several models:
 
 ```bash
-uv run python scripts/compare_models.py docs/results
+uv run python scripts/compare_models.py docs/results/v0.3.0
 ```
 
 It refuses to compare fewer than 3 seeds, different protocols (the learning rate may
