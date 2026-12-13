@@ -1,7 +1,10 @@
-"""Evaluate a SignGRU checkpoint on one split of INCLUDE-50 and write the results.
+"""Evaluate a checkpoint on one split of INCLUDE-50 or full INCLUDE and write the results.
 
 Usage:
-    uv run python scripts/evaluate_include50.py [--split val|test] [--output FILE]
+    uv run python scripts/evaluate_include50.py [--manifest FILE] [--split val|test] [--output FILE]
+
+The default manifest is INCLUDE-50. Use ``--manifest src/sanket/include.csv`` for a
+checkpoint trained on full INCLUDE.
 
 The default split is test. Look at the test results only when the model is final.
 """
@@ -14,12 +17,13 @@ import torch
 
 from sanket.dataset import load_split
 from sanket.evaluation import evaluate, load_checkpoint, make_report, write_report
-from sanket.include50 import class_list, load_manifest
+from sanket.include50 import MANIFEST, class_list, load_manifest
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/include50"))
+    parser.add_argument("--manifest", type=Path, default=MANIFEST, help="default: INCLUDE-50")
     parser.add_argument("--checkpoint", type=Path, help="default: <data>/checkpoints/best.pt")
     parser.add_argument("--split", choices=("val", "test"), default="test")
     parser.add_argument("--output", type=Path, help="default: <data>/results/<split>.json")
@@ -28,7 +32,7 @@ def main() -> int:
     args = parser.parse_args()
 
     checkpoint = load_checkpoint(args.checkpoint or args.data / "checkpoints" / "best.pt")
-    videos = load_manifest()
+    videos = load_manifest(args.manifest)
     if class_list(videos) != checkpoint.classes:
         print("error: the class list of the checkpoint differs from the manifest")
         return 1
