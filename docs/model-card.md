@@ -12,7 +12,7 @@ translator and it is not a finished product.
 | Input | Landmark sequence of one video (MediaPipe pose and hands) |
 | Model | `SignTransformer`: 2 encoder layers, 4 heads, hidden size 128, 468,870 parameters |
 | Data | Full INCLUDE (4,257 videos), CC BY 4.0 |
-| Test result | Top-1 0.922 ± 0.008, top-5 0.984 ± 0.001, macro-F1 0.927 ± 0.007 (816 videos, 3 seeds) |
+| Test result | Top-1 0.922 ± 0.007, top-5 0.984 ± 0.001, macro-F1 0.927 ± 0.007 (816 videos, 3 seeds) |
 | Released checkpoint | Seed 2, chosen on validation. Test top-1 0.930 |
 | Not signer independent | See "Limits" |
 
@@ -81,15 +81,14 @@ All four models used the same protocol.
 | Checkpoint | Epoch with the best validation accuracy |
 | Device | GPU (T4) |
 
-The Transformer used 3e-4. On seed 0, a run with 1e-3 gave val top-1 0.826 (on a Mac CPU,
-not on the T4). GPU runs are not exactly repeatable. Seed 0 gave 0.921 on a T4 and 0.929 on a
-CPU with the same settings.
+The Transformer used 3e-4. The learning-rate comparison on seed 0 is in the text of
+pull request #134. GPU runs are not exactly repeatable, so a rerun can differ a little.
 
 ## Model choice
 
 Four models were compared on the validation split only. The rule was fixed before the runs:
 the highest mean validation top-1 wins, models within one standard deviation of it tie, and a
-tie goes to the smaller and faster model.
+tie goes to the model with the fewest parameters.
 
 | Model | Parameters | Val top-1 | Val top-5 | Val macro-F1 | Seconds per epoch |
 |---|---:|---|---|---|---:|
@@ -99,11 +98,11 @@ tie goes to the smaller and faster model.
 | `SignSTGCN` | 346,118 | 0.760 ± 0.024 | 0.939 ± 0.004 | 0.727 ± 0.023 | 14.9 |
 
 The Transformer won, with no tie. The values are mean ± standard deviation over 3 seeds. The
-times come from GPU runs on different T4 notebooks, so compare them only roughly. The files are in
-`docs/results/v0.3.0/`.
+times come from GPU runs on different T4 notebooks, so compare them only roughly. The files
+are in `docs/results/v0.3.0/`.
 
 The ST-GCN style model did poorly with this shared budget. This does not show that the
-architecture is bad. We did not tune it.
+architecture is bad. Beyond the shared learning-rate choice, we did not tune it.
 
 ## Results on the test split
 
@@ -115,11 +114,11 @@ was run on it. No setting was changed after the test results.
 | 0 | 0.921 | 0.915 | 0.984 | 0.920 |
 | 1 | 0.918 | 0.920 | 0.983 | 0.927 |
 | 2 (released) | 0.950 | 0.930 | 0.985 | 0.934 |
-| Mean ± std | 0.929 ± 0.018 | **0.922 ± 0.008** | 0.984 ± 0.001 | 0.927 ± 0.007 |
+| Mean ± std | 0.929 ± 0.018 | **0.922 ± 0.007** | 0.984 ± 0.001 | 0.927 ± 0.007 |
 
-Random guessing gives top-1 0.004 (1 of 262). One test video is 0.12 points of top-1. Quote
-the mean of the three seeds. The released checkpoint was chosen on validation, and its test
-score is the highest of the three by chance.
+Random guessing gives top-1 0.004 (1 of 262). One test video is 0.0012 of top-1 (0.12
+percentage points). Quote the mean of the three seeds. The released checkpoint was chosen on
+validation, and its test score is the highest of the three by chance.
 
 The files are in `docs/results/v0.3.0/test/`.
 
@@ -144,6 +143,27 @@ Other classes can have the same score. Each class has 1 to 7 test videos, so one
 changes a class result by a large step. In 181 of the 262 classes, all test videos were
 right for all three seeds. We did not look into why the weak classes fail. The number in a
 label is not a class ID: the numbers repeat across categories.
+
+### Weakest classes of the released checkpoint (seed 2)
+
+Seed 2 has 12 classes with accuracy of 0.50 or lower. Each class has 3 or 4 test videos.
+
+| Class | Test videos | Accuracy |
+|---|---|---|
+| 72. Wife | 4 | 0.25 |
+| 5. Bill | 3 | 0.33 |
+| 53. Fan | 3 | 0.33 |
+| 38. Dress | 4 | 0.50 |
+| 40. I | 4 | 0.50 |
+| 42. he | 4 | 0.50 |
+| 46. Clothing | 4 | 0.50 |
+| 82. narrow | 4 | 0.50 |
+| 84. small little | 4 | 0.50 |
+| 85. slow | 4 | 0.50 |
+| 88. cold | 4 | 0.50 |
+| 89. warm | 4 | 0.50 |
+
+In seed 2, 219 of the 262 classes have all test videos right.
 
 ## Limits
 
@@ -201,14 +221,24 @@ different. The v0.2.0 card is in the Git history at the tag `v0.2.0`.
 | Run a model | [experiments.md](experiments.md) |
 | Original code | https://github.com/AI4Bharat/INCLUDE |
 
-From the repository root, with the landmarks in `data/include50`:
+From the repository root, with the landmarks in `data/include50`. Use `--device cuda` on a
+GPU. The committed runs used a T4. A rerun writes its summary outside `docs/results`, so the
+committed result stays as it is, and the numbers can differ a little.
 
 ```bash
 uv sync
-uv run python scripts/run_experiment.py --model transformer --manifest src/sanket/include.csv --learning-rate 0.0003 --output docs/results/v0.3.0/transformer-summary.json
+uv run python scripts/run_experiment.py --model transformer --manifest src/sanket/include.csv --learning-rate 0.0003 --device cuda --output data/include50/results/transformer-summary.json
+```
+
+To see the model choice from the committed summaries:
+
+```bash
 uv run python scripts/compare_models.py docs/results/v0.3.0
 ```
 
-The test split is not part of these commands. It was read once, by
-`scripts/evaluate_include50.py --split test --manifest src/sanket/include.csv`, and must not be
-read again to choose a model.
+The test split was read once, with this command for each seed N (0, 1 and 2). Do not use it
+to choose a model. The checkpoints are not in the repository.
+
+```bash
+uv run python scripts/evaluate_include50.py --split test --manifest src/sanket/include.csv --checkpoint data/include50/checkpoints/transformer/seedN.pt --output data/include50/results/test-seedN.json
+```
