@@ -1,0 +1,1334 @@
+{
+  "split": "test",
+  "videos": 816,
+  "top1": 0.9301470588235294,
+  "top5": 0.9852941176470589,
+  "macro_f1": 0.9343905246577002,
+  "per_class": [
+    {
+      "label": "1. Dog",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "1. Religion",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "1. loud",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "10. Energy",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "10. Mean",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "10. Plane",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "11. Car",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "11. War",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "11. rich",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "12. Peace",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "12. Truck",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "12. poor",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "13. Attack",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "13. Bicycle",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "13. thick",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "14. Bus",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "14. Election",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "14. thin",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "15. Boat",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "15. Newspaper",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "15. expensive",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "16. Gun",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "16. cheap",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "16. train ticket",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "17. Sport",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "17. Transportation",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "17. flat",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "18. City",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "18. Exercise",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "18. curved",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "19. Ball",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "19. House",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "19. male",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "2. Cat",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "2. Death",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "2. quiet",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "20. Price",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "20. Street or Road",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "20. female",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "21. Sign",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "21. Train Station",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "21. tight",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "22. Restaurant",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "22. Science",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "22. loose",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "23. Court",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "23. God",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "23. high",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "24. School",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "24. Table",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "24. low",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "25. Chair",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "25. Office",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "25. soft",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "26. Bed",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "26. University",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "26. hard",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "27. Dream",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "27. Park",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "27. deep",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "28. Store or Shop",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "28. Window",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "28. shallow",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "29. Door",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "29. Library",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "29. clean",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "3. Fish",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "3. Medicine",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "3. happy",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "30. Bedroom",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "30. Hospital",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "30. dirty",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "31. Kitchen",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "31. Temple",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "31. strong",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "32. Bathroom",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "32. Market",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "32. weak",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "33. India",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "33. Pencil",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "33. dead",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "34. Ground",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "34. Pen",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "34. alive",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "35. Bank",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "35. Photograph",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "35. heavy",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "36. Location",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "36. Soap",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "36. light",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "37. Book",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "37. Hat",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "38. Dress",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "38. Page",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "39. Key",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "39. Suit",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "39. famous",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "4. Bird",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "4. Money",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "4. sad",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "40. I",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "40. Paint",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "40. Skirt",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "41. Letter",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "41. Shirt",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "41. you",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "42. Paper",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "42. T-Shirt",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "42. he",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "43. Lock",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "43. Pant",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "43. she",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "44. Shoes",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "44. Telephone",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "44. it",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "45. Bag",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "45. Pocket",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "45. we",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "46. Box",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "46. Clothing",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "46. you (plural)",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "47. Gift",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "47. Red",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "47. they",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "48. Card",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "48. Green",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "48. Hello",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "49. Blue",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "49. How are you",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "49. Ring",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "5. Beautiful",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "5. Bill",
+      "videos": 3,
+      "accuracy": 0.3333333333333333
+    },
+    {
+      "label": "5. Cow",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "50. Alright",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "50. Tool",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "50. Yellow",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "51. Brown",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "51. Clock",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "51. Good Morning",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "52. Good afternoon",
+      "videos": 6,
+      "accuracy": 1.0
+    },
+    {
+      "label": "52. Lamp",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "52. Pink",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "53. Fan",
+      "videos": 3,
+      "accuracy": 0.3333333333333333
+    },
+    {
+      "label": "53. Good evening",
+      "videos": 7,
+      "accuracy": 0.7142857142857143
+    },
+    {
+      "label": "53. Orange",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "54. Black",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "54. Cell phone",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "54. Good night",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "55. Computer",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "55. Thank you",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "55. White",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "56. Grey",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "56. Laptop",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "56. Pleased",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "57. Colour",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "57. Screen",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "58. Camera",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "58. Son",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "59. Daughter",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "59. Television",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "6. Marriage",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "6. Mouse",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "6. Ugly",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "60. Mother",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "60. Radio",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "61. Father",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "61. Summer",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "62. Parent",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "62. Spring",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "63. Baby",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "63. Winter",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "64. Fall",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "64. Man",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "65. Season",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "65. Woman",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "66. Brother",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "66. Sunday",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "67. Monday",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "67. Sister",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "68. Family",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "68. Tuesday",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "69. Grandfather",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "69. Wednesday",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "7. Deaf",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "7. Horse",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "7. Team",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "70. Grandmother",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "70. Thursday",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "71. Friday",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "71. Husband",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "72. Saturday",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "72. Wife",
+      "videos": 4,
+      "accuracy": 0.25
+    },
+    {
+      "label": "73. King",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "73. Today",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "74. Queen",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "74. Tomorrow",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "75. President",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "75. Yesterday",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "76. Neighbour",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "76. Week",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "77. Boy",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "77. Month",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "78. Girl",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "78. Year",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "78. long",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "79. Child",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "79. Hour",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "79. short",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "8. Animal",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "8. Blind",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "8. Race (ethnicity)",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "80. Adult",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "80. Minute",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "80. tall",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "81. Friend",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "81. Second",
+      "videos": 2,
+      "accuracy": 1.0
+    },
+    {
+      "label": "81. wide",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "82. Morning",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "82. Player",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "82. narrow",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "83. Afternoon",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "83. Crowd",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "83. big large",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "84. Evening",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "84. Teacher",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "84. small little",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "85. Night",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "85. Student",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "85. slow",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "86. Lawyer",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "86. Time",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "86. fast",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "87. Doctor",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "87. hot",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "88. Patient",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "88. cold",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "89. Waiter",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "89. warm",
+      "videos": 4,
+      "accuracy": 0.5
+    },
+    {
+      "label": "9. Nice",
+      "videos": 1,
+      "accuracy": 1.0
+    },
+    {
+      "label": "9. Technology",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "9. Train",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "90. Secretary",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "90. cool",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "91. Priest",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "91. new",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "92. Police",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "92. old",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "93. Soldier",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "93. young",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "94. Artist",
+      "videos": 3,
+      "accuracy": 0.6666666666666666
+    },
+    {
+      "label": "94. good",
+      "videos": 4,
+      "accuracy": 0.75
+    },
+    {
+      "label": "95. Author",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "95. bad",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "96. Manager",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "96. wet",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "97. Reporter",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "97. dry",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "98. Actor",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "98. sick",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "99. Job",
+      "videos": 3,
+      "accuracy": 1.0
+    },
+    {
+      "label": "99. healthy",
+      "videos": 4,
+      "accuracy": 1.0
+    },
+    {
+      "label": "Ex. Monsoon",
+      "videos": 3,
+      "accuracy": 1.0
+    }
+  ],
+  "checkpoint": {
+    "epoch": 134,
+    "val_accuracy": 0.95,
+    "config": {
+      "num_classes": 262,
+      "seed": 2,
+      "hidden_size": 128,
+      "model": "transformer"
+    },
+    "train_config": {
+      "epochs": 200,
+      "batch_size": 16,
+      "learning_rate": 0.0003
+    }
+  }
+}
