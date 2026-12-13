@@ -1,18 +1,19 @@
-# Model card: Sanket baseline (v0.2.0)
+# Model card: Sanket Transformer (v0.3.0)
 
-This card describes the first trained model of Sanket. It is a **research baseline**. It
-recognises 50 isolated Indian Sign Language (ISL) signs from pose landmarks. It is not a
+This card describes the model released with v0.3.0. It is a **research model**. It
+recognises 262 isolated Indian Sign Language (ISL) signs from pose landmarks. It is not a
 translator and it is not a finished product.
 
 ## Summary
 
 | | |
 |---|---|
-| Task | Isolated sign classification, 50 classes |
+| Task | Isolated sign classification, 262 classes |
 | Input | Landmark sequence of one video (MediaPipe pose and hands) |
-| Model | `SignGRU`: one GRU layer (hidden size 128) and one linear layer, about 172,000 parameters |
-| Data | INCLUDE-50 (943 videos), CC BY 4.0 |
-| Test result | Top-1 0.885, top-5 0.984, macro-F1 0.863 (191 videos) |
+| Model | `SignTransformer`: 2 encoder layers, 4 heads, hidden size 128, 468,870 parameters |
+| Data | Full INCLUDE (4,257 videos), CC BY 4.0 |
+| Test result | Top-1 0.922 ± 0.008, top-5 0.984 ± 0.001, macro-F1 0.927 ± 0.007 (816 videos, 3 seeds) |
+| Released checkpoint | Seed 2, chosen on validation. Test top-1 0.930 |
 | Not signer independent | See "Limits" |
 
 ## Intended use
@@ -24,26 +25,34 @@ translator and it is not a finished product.
 
 ## Model
 
-`SignGRU` reads a sequence of frames. Each frame has 75 points: 33 pose points, 21 points
-for the left hand and 21 points for the right hand. Each point has x, y and z. The model
-also receives one detection flag for each point (the mask), so it can tell a point that
-was missed from a point at the origin. This gives 300 numbers for each frame. The output is
-one score for each of the 50 classes.
+`SignTransformer` reads a sequence of frames. Each frame has 75 points: 33 pose points, 21
+points for the left hand and 21 points for the right hand. Each point has x, y and z. The
+model also receives one detection flag for each point (the mask), so it can tell a point
+that was missed from a point at the origin. This gives 300 numbers for each frame.
+
+1. A linear layer maps each frame to 128 numbers. A sinusoidal position code is added.
+2. Two Transformer encoder layers (4 heads, feed-forward width 512, dropout 0.1) process
+   the frames. Padded frames do not change the result.
+3. The model takes the mean over the real frames. One linear layer gives one score for each
+   of the 262 classes.
 
 ## Data
 
 | | |
 |---|---|
-| Dataset | INCLUDE-50, a 50-sign subset of INCLUDE (AI4Bharat and IIT Madras) |
-| Videos | 943: 675 train, 77 val, 191 test |
-| Classes | 50 signs in 15 categories |
+| Dataset | Full INCLUDE (AI4Bharat and IIT Madras) |
+| Videos | 4,257: 3,101 train, 340 val, 816 test |
+| Classes | 262 signs in 15 categories |
 | Source | Zenodo record 4010759 (videos) and Hugging Face `ai4bharat/INCLUDE` (metadata) |
 | Signers | Deaf students of one school in Chennai (St. Louis School for the Deaf, Adyar) |
 
-The published INCLUDE-50 split has 958 rows. The upstream metadata lists 15 rows twice or
-with a label that does not match the video folder. We removed them (14 label mismatches and
-1 exact repeat). The test split therefore has 191 videos, not 192. Details are in
-[include50.md](include50.md) and `src/sanket/include50.SOURCE.md`.
+How the manifest is built, and the open differences from the Zenodo numbers, are in
+[include.md](include.md). Two facts matter for the results:
+
+- **18 classes have no validation video.** Validation covers 244 of the 262 classes. The
+  model choice was made on this split.
+- **The split follows the full dataset.** For 424 videos from INCLUDE-50, the split is
+  different from v0.2.0.
 
 ## Preprocessing
 
@@ -60,50 +69,81 @@ risk for this model.
 
 ## Training
 
+All four models used the same protocol.
+
 | | |
 |---|---|
-| Optimiser | Adam, learning rate 0.001 |
+| Optimiser | Adam |
 | Loss | Cross-entropy |
-| Batch size, epochs | 16, 50 (fixed) |
-| Seed | 0 |
-| Device | CPU |
-| Checkpoint | Epoch with the best validation accuracy: epoch 49 |
+| Batch size, epochs | 16, 200 (fixed) |
+| Seeds | 0, 1, 2 |
+| Learning rate | 1e-3 or 3e-4. Each model took the one with the higher validation top-1 on seed 0 |
+| Checkpoint | Epoch with the best validation accuracy |
+| Device | GPU (T4) |
 
-This is one run with one seed. We did not search for better settings. The validation
-accuracy was still rising at epoch 50, so a longer run may give a better result. The test
-split was used one time, after the settings were fixed.
+The Transformer used 3e-4. On seed 0, a run with 1e-3 gave val top-1 0.826 (on a Mac CPU,
+not on the T4). GPU runs are not exactly repeatable. Seed 0 gave 0.921 on a T4 and 0.929 on a
+CPU with the same settings.
 
-## Results
+## Model choice
 
-| Split | Videos | Top-1 | Top-5 | Macro-F1 |
+Four models were compared on the validation split only. The rule was fixed before the runs:
+the highest mean validation top-1 wins, models within one standard deviation of it tie, and a
+tie goes to the smaller and faster model.
+
+| Model | Parameters | Val top-1 | Val top-5 | Val macro-F1 | Seconds per epoch |
+|---|---:|---|---|---|---:|
+| `SignTransformer` | 468,870 | **0.929 ± 0.018** | 0.977 ± 0.002 | 0.912 ± 0.021 | 1.8 |
+| `SignGRU` | 198,918 | 0.889 ± 0.016 | 0.972 ± 0.004 | 0.865 ± 0.023 | 1.3 |
+| `SignTCN` | 296,966 | 0.870 ± 0.018 | 0.970 ± 0.007 | 0.852 ± 0.020 | 0.9 |
+| `SignSTGCN` | 346,118 | 0.760 ± 0.024 | 0.939 ± 0.004 | 0.727 ± 0.023 | 14.9 |
+
+The Transformer won, with no tie. The values are mean ± standard deviation over 3 seeds. The
+times come from GPU runs on different T4 notebooks, so compare them only roughly. The files are in
+`docs/results/v0.3.0/`.
+
+The ST-GCN style model did poorly with this shared budget. This does not show that the
+architecture is bad. We did not tune it.
+
+## Results on the test split
+
+The test split was used one time, for the three Transformer checkpoints only. No other model
+was run on it. No setting was changed after the test results.
+
+| Seed | Val top-1 | Test top-1 | Test top-5 | Test macro-F1 |
 |---|---|---|---|---|
-| val | 77 | 0.896 | 0.987 | 0.888 |
-| test | 191 | 0.885 | 0.984 | 0.863 |
+| 0 | 0.921 | 0.915 | 0.984 | 0.920 |
+| 1 | 0.918 | 0.920 | 0.983 | 0.927 |
+| 2 (released) | 0.950 | 0.930 | 0.985 | 0.934 |
+| Mean ± std | 0.929 ± 0.018 | **0.922 ± 0.008** | 0.984 ± 0.001 | 0.927 ± 0.007 |
 
-Random guessing gives top-1 0.02 (1 of 50). On the test split the model is right for 169
-of 191 videos.
+Random guessing gives top-1 0.004 (1 of 262). One test video is 0.12 points of top-1. Quote
+the mean of the three seeds. The released checkpoint was chosen on validation, and its test
+score is the highest of the three by chance.
 
-The best epoch was chosen on the validation split, so the validation numbers are a little
-optimistic. The test numbers are the ones to quote.
+The files are in `docs/results/v0.3.0/test/`.
 
 ### Weakest classes on the test split
 
-| Class | Test videos | Accuracy |
-|---|---|---|
-| 78. Girl | 2 | 0.00 |
-| 78. Year | 7 | 0.43 |
-| 34. Pen | 2 | 0.50 |
-| 2. quiet | 3 | 0.67 |
-| 53. Fan | 3 | 0.67 |
-| 61. Summer | 3 | 0.67 |
-| 64. Fall | 3 | 0.67 |
-| 79. short | 6 | 0.67 |
+These are the classes with the lowest mean accuracy over the 3 seeds.
 
-These are the eight lowest classes, in order. Other classes can also have 0.67. Each
-class has very few test videos, so one video changes a class result by a large step. Read
-these numbers as a rough guide. We did not look into why these classes fail. The number in
-a label is not a class ID: the numbers repeat across categories (for example `78. Girl` and
-`78. Year`).
+| Class | Test videos | Mean accuracy |
+|---|---|---|
+| 5. Bill | 3 | 0.33 |
+| 40. I | 4 | 0.42 |
+| 72. Wife | 4 | 0.42 |
+| 88. cold | 4 | 0.50 |
+| 38. Dress | 4 | 0.58 |
+| 42. he | 4 | 0.58 |
+| 46. Clothing | 4 | 0.58 |
+| 66. Brother | 4 | 0.58 |
+| 81. Friend | 4 | 0.58 |
+| 85. slow | 4 | 0.58 |
+
+Other classes can have the same score. Each class has 1 to 7 test videos, so one video
+changes a class result by a large step. In 181 of the 262 classes, all test videos were
+right for all three seeds. We did not look into why the weak classes fail. The number in a
+label is not a class ID: the numbers repeat across categories.
 
 ## Limits
 
@@ -114,34 +154,61 @@ a label is not a class ID: the numbers repeat across categories (for example `78
   differences. The model may not work well for other signing styles.
 - **Isolated signs only.** The model classifies one sign per video. It cannot read a
   sentence.
-- **50 words only.** The model always chooses one of the 50 classes. It has no "not sure"
+- **262 words only.** The model always chooses one of the 262 classes. It has no "not sure"
   answer.
-- **Small data.** There are about 14 training videos for each class.
+- **Small data.** There are 3 to 16 training videos for each class.
+- **Weak validation.** The validation split has no video for 18 classes, so the model choice
+  says nothing about them.
+- **Hands are often missed.** See "Preprocessing".
 - **No review by signers.** No fluent ISL signer has checked the signs, the labels or this
   evaluation.
 - **No translation.** The model outputs a sign label, not text in another language.
 
-## Attribution
+## Released checkpoint
 
-The data come from INCLUDE, licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please cite:
+| | |
+|---|---|
+| File | `transformer-seed2.pt`, attached to the GitHub release v0.3.0 |
+| SHA-256 | `0c5f2980090664b53cd2ac413b3223b12ea03d9c16c59cdbf8f0fa61f969ea5d` |
+| Model | `transformer`, hidden size 128, 262 classes, trained for 200 epochs, best epoch 134 |
+
+The checksum is also in `docs/results/v0.3.0/test/released-checkpoint.sha256`.
+
+## License and attribution
+
+The Sanket code is licensed under AGPL-3.0-only from v0.3.0. The data come from INCLUDE,
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The checkpoint
+was trained on that data. Please cite:
 
 > Sridhar, Ganesan, Kumar and Khapra. INCLUDE: A Large Scale Dataset for Indian Sign
 > Language Recognition. ACM Multimedia 2020. https://doi.org/10.1145/3394171.3413528
 
 Sanket does not contain any videos. It stores only the manifest of paths, labels and splits.
 
+## Earlier version
+
+v0.2.0 was a GRU baseline on INCLUDE-50 (50 classes, 943 videos, test top-1 0.885 on 191
+videos, one seed). Do not compare it with v0.3.0. The data, the classes and the splits are
+different. The v0.2.0 card is in the Git history at the tag `v0.2.0`.
+
 ## Reproduce
 
-Follow [include50.md](include50.md) to get the videos. Then, from the repository root:
+| What | Where |
+|---|---|
+| Videos | Zenodo, record 4010759: https://zenodo.org/records/4010759 |
+| Metadata (labels, splits) | Hugging Face: https://huggingface.co/datasets/ai4bharat/INCLUDE |
+| Landmarks | [landmarks.md](landmarks.md) |
+| Run a model | [experiments.md](experiments.md) |
+| Original code | https://github.com/AI4Bharat/INCLUDE |
+
+From the repository root, with the landmarks in `data/include50`:
 
 ```bash
-uv sync --extra extract
-uv run --extra extract python scripts/extract_include50.py
-uv run python scripts/train_include50.py
-uv run python scripts/evaluate_include50.py --split val
-uv run python scripts/evaluate_include50.py
+uv sync
+uv run python scripts/run_experiment.py --model transformer --manifest src/sanket/include.csv --learning-rate 0.0003 --output docs/results/v0.3.0/transformer-summary.json
+uv run python scripts/compare_models.py docs/results/v0.3.0
 ```
 
-The last command reads the test split. Run it only when the model is final. The seed is
-fixed, but results can differ a little on another machine.
+The test split is not part of these commands. It was read once, by
+`scripts/evaluate_include50.py --split test --manifest src/sanket/include.csv`, and must not be
+read again to choose a model.
