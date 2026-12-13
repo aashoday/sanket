@@ -6,12 +6,14 @@ from torch import nn
 
 from sanket.model import SignGRU
 from sanket.model_stgcn import SignSTGCN
+from sanket.model_tcn import SignTCN
 from sanket.model_transformer import SignTransformer
 
 # Each new model adds one line here.
 MODELS: dict[str, Callable[[int, int], nn.Module]] = {
     "gru": SignGRU,
     "stgcn": SignSTGCN,
+    "tcn": SignTCN,
     "transformer": SignTransformer,
 }
 
