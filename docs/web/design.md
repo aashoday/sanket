@@ -1,0 +1,405 @@
+# Sanket website design
+
+This is the design for the Sanket website (issue #142). It covers Home, Learn,
+Practice, Progress, the info pages, the maintainer area and the empty, loading,
+offline and error states, on mobile (390 px) and desktop (1440 px), in light and dark.
+
+- **Interactive design (all 106 screens):** https://claude.ai/artifact/QFXM6M6t5vXR2S8cLWri8K
+  Some screens can be tried: the avatar controls, the 4 exercises, the camera
+  flow in Practice and the daily goal on Progress.
+- **PNG exports:** [`screens/`](screens/) (one file per screen, listed in
+  [Screen index](#screen-index)).
+
+The avatar in every screen is a grey placeholder with clear hands, labelled with
+the sign word, as agreed in the issue. "Video" in the issue is read as "avatar
+clip" for Learn. In Practice, "video" means the learner's own camera.
+
+## Contents
+
+1. [Brand](#brand)
+2. [Colour, type and spacing](#colour-type-and-spacing)
+3. [Navigation and layout](#navigation-and-layout)
+4. [Learn](#learn)
+5. [The avatar and its view choices](#the-avatar-and-its-view-choices)
+6. [Practice](#practice)
+7. [All Practice texts](#all-practice-texts)
+8. [XP rules](#xp-rules)
+9. [Daily goal and streak rule](#daily-goal-and-streak-rule)
+10. [Badges (achievements)](#badges-achievements)
+11. [Your data: save, load, delete](#your-data-save-load-delete)
+12. [Info pages](#info-pages)
+13. [Maintainer area](#maintainer-area)
+14. [Empty, loading, offline, error and 404](#empty-loading-offline-error-and-404)
+15. [Accessibility](#accessibility)
+16. [How we write](#how-we-write)
+17. [Open questions for review](#open-questions-for-review)
+18. [Screen index](#screen-index)
+
+## Brand
+
+- **Name:** Sanket (संकेत, "sign" or "signal").
+- **Mark:** a rounded indigo square with a single curved stroke, like the path a
+  hand makes when signing. No mascot.
+- **Feel:** calm, warm and respectful. Paper-cream background, deep indigo and a
+  saffron accent. It should feel like a good study notebook, not a game arcade.
+- **What we do not copy:** no cartoon mascot, no green-owl palette, no hearts or
+  lives, no leaderboards, no pushy notifications, no sounds.
+- **Two words only on Home:** **Learn** and **Practice**. Sanket never says it
+  "translates" signs (see [Limits](#info-pages)).
+
+## Colour, type and spacing
+
+All colours are CSS variables on `.t-light` and `.t-dark`. Every text colour
+passes WCAG 2.2 AA (4.5:1 for body text, 3:1 for large text and controls) on the
+surfaces it is used on.
+
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--surface` | `#faf6ee` | `#13151d` | Page background |
+| `--surface-raised` | `#ffffff` | `#1c1f2b` | Cards |
+| `--surface-sunken` | `#f1eadc` | `#0d0f15` | Wells, tracks |
+| `--stage` | `#ece4d4` | `#232736` | Behind the avatar |
+| `--ink` | `#1b1d2c` | `#f3eee4` | Main text |
+| `--ink-muted` | `#565a6e` | `#aeb0c0` | Secondary text |
+| `--line` | `#e2dacb` | `#2c3041` | Card borders |
+| `--line-strong` | `#857f70` | `#767b96` | Control borders |
+| `--brand` | `#2e3a92` | `#a3adff` | Primary buttons, links |
+| `--brand-soft` | `#e3e5f6` | `#262c55` | Selected items |
+| `--accent` | `#f0b429` | `#f0b429` | Streak, daily goal, "current" |
+| `--accent-ink` | `#835b00` | `#f5c451` | Accent as text |
+| `--match` / `--match-soft` | `#0b6a87` / `#dcf0f6` | `#6fcbe6` / `#13323d` | "Looks like" result, correct |
+| `--nomatch` / `--nomatch-soft` | `#a8460a` / `#fbe8da` | `#f6a66e` / `#3b2414` | "Does not look like" result |
+| `--unsure-soft` | `#ebe8e1` | `#2a2c36` | "I'm not sure" result |
+| `--danger` / `--danger-soft` | `#b3261e` / `#fbe3e1` | `#ff9086` / `#3d1a18` | Delete, errors, recording |
+| `--focus` | `#c2410c` | `#f5c451` | Focus ring (3 px) |
+| `--avatar-body` / `--avatar-hands` | `#b5b7c1` / `#363947` | `#5a5e6e` / `#eceef4` | Placeholder avatar |
+
+Results never use red and green as their only signal. "Looks like" is teal
+with a tick, "Does not look like" is orange with a cross, "I'm not sure" is grey
+with a question mark, and each says its result in words.
+
+**Type**
+
+- **Display:** Bricolage Grotesque (headings, numbers, sign words).
+- **Body:** Atkinson Hyperlegible Next (made by the Braille Institute for
+  readability). Body text is 16 px with 24 px line height; nothing a learner
+  must read is smaller than 13 px.
+- Both fonts are under the SIL Open Font License.
+
+**Spacing:** 4, 8, 12, 16, 24, 32, 48, 64 px. **Corners:** 8, 14, 24 px and
+pill. **Touch targets:** at least 44 × 44 px.
+
+## Navigation and layout
+
+- **Mobile (390 px):** a bottom bar with Home, Learn, Practice, Progress. The
+  current tab has a filled background and bold label (not colour alone).
+- **Desktop (1440 px):** a top bar with the same four items plus About, and the
+  streak and XP on the right. Content is at most 1120 px wide; lessons at most
+  640 px for the reading column.
+- The footer on desktop links to About, Privacy, Limits and Credits and repeats
+  "Sanket helps you practise. It can be wrong."
+
+## Learn
+
+- **Course map:** units (Unit 1 of 8: Greetings) with lessons in a suggested
+  order. Every lesson is open: "You can open any lesson. We suggest this order."
+  Each lesson shows its signs, whether it is done, and its review chip.
+  Desktop adds a "Today" card (daily goal, days in a row) and "Signs to look at
+  again" (spaced review).
+- **Lesson screen:** a large avatar with Replay, Repeat (loop), 0.5× and the
+  view button. Under it: the sign word, "How to sign it" in short numbered
+  steps, and the review chip.
+- **Review chip:** "Reviewed by a signer" (teal, person-with-tick icon) or
+  "Not yet reviewed by a fluent signer" (grey, outlined). The chip shows on the
+  course map, the lesson and the Practice camera screen.
+- **The 4 exercise types**
+
+  | # | Type | What the learner does |
+  |---|---|---|
+  | 1 | Which sign is this? | Watch one avatar clip, choose the word from 4. |
+  | 2 | Which clip shows the word? | Read a word, play 4 clips, choose one. |
+  | 3 | Match the pairs | Tap a clip, then tap its word (3 pairs). |
+  | 4 | Sign it yourself | Copy the avatar to the camera (3 seconds). "Skip: I have no camera now" is always there. |
+
+- **Feedback:** "Correct!" (teal, tick, +2 XP) or "Not this time" (orange, shows
+  the right answer and what was chosen, "Watch again" button). The wrong-answer
+  text says: "That's OK. You will see this sign again later in this lesson."
+  Nothing is lost for a wrong answer.
+- **Lesson complete:** XP earned, signs learned, days in a row, daily goal ring,
+  the list of signs, "Next lesson" and "Practise these signs".
+
+## The avatar and its view choices
+
+The avatar is a placeholder until real clips exist: a grey figure with darker
+hands (light theme) or lighter hands (dark theme), labelled with the sign word.
+
+| Control | What it does | Notes |
+|---|---|---|
+| Replay | Plays the clip again from the start | Icon button with label "Replay" for screen readers |
+| Repeat | Loops the clip until turned off | Toggle; shows pressed state (`aria-pressed`) |
+| 0.5× | Plays at half speed | Toggle; most useful for hand shape |
+| View | Cycles **Front → Side → Signer view** | Label always shows the current view |
+
+**View choices**
+
+1. **Front:** the default, as if the signer is facing you.
+2. **Side:** turned 90°, to see how far the hands move forward and the hand
+   shape from the edge.
+3. **Signer view:** from behind the signer's shoulder, so the learner sees the
+   hands the way they will see their own. This helps with left and right.
+
+There is no audio anywhere. Clips never autoplay with motion for people who
+chose reduced motion; they show the first frame and a play button instead.
+
+## Practice
+
+1. **Sign picker:** search, "From my lessons" filter, and each sign with its
+   last result ("Last time: looks like", "Last time: does not look like",
+   "Last time: not sure", "Not practised yet"). The privacy line is always on
+   this screen.
+2. **Camera screen:** the avatar card at the top ("Copy the avatar"), the
+   camera preview with a dotted outline for face and both hands, and the badge
+   "Your video stays on your device".
+3. **3-2-1 countdown**, then **3 seconds of recording** with a progress bar and a
+   "Recording" badge, then **Checking your sign…**.
+4. **One of 3 results**, always followed by the disclaimer, "Try again" and
+   "Next sign".
+5. **Errors:** asking for the camera, camera blocked, no camera, too dark, hands
+   not visible, checker loading, checker failed.
+
+Practice checks **one chosen sign**. It does not turn signs into text, and the
+screens never use the word "translate".
+
+## All Practice texts
+
+These are the exact words on the screens. `{sign}` is the chosen sign word.
+
+**Picker**
+
+- Title: "Practice"
+- "Sanket checks your sign on this device. Your video is not sent anywhere or saved."
+- Desktop intro: "Pick a sign. Sign it to your camera for 3 seconds. Sanket tells you if it looks right."
+- Search label: "Search signs"
+- Filter: "From my lessons"
+- Status lines: "Last time: looks like" · "Last time: does not look like" · "Last time: not sure" · "Not practised yet"
+- Button: "Practise"
+
+**Camera**
+
+- Title: "Practise a sign"
+- Avatar card: "Copy the avatar", `{sign}`, "Watch again"
+- Hint on the preview: "Keep your face and both hands inside the dotted line"
+- Badge: "Your video stays on your device"
+- Main button: "Record 3 seconds"
+- While busy, the button says: "Get ready…" (countdown) · "Recording…" · "Checking…" · "Getting ready…" (checker loading)
+- Countdown: "Get ready", then "3", "2", "1"
+- Recording badge: "Recording 3 s", "2 s", "1 s"
+- Checking: "Checking your sign…"
+
+**Results**
+
+| Result | Heading | Text | XP |
+|---|---|---|---|
+| Looks like | "Looks like “{sign}”" | "Your hand shape and movement look like the avatar's." | **+5 XP** |
+| Does not look like | "Does not look like “{sign}” yet" | "Watch the avatar at half speed (0.5×) and try again. Look at where the hand starts and which way it moves." | **+1 XP** for practising |
+| I'm not sure | "I'm not sure" | "Sanket could not tell this time. Try again in good light, with your face and both hands inside the dotted line." | **+1 XP** for practising |
+
+Under every result: "Sanket can be wrong. It helps you practise. It is not a
+test. Only a fluent signer can tell you for sure."
+
+Buttons: "Try again" · "Next sign".
+
+**Errors**
+
+| State | Heading | Text | Buttons |
+|---|---|---|---|
+| Asking for the camera | "Sanket needs your camera" | "To check your sign, Sanket looks at your hands through the camera for 3 seconds." "Next, your browser will ask if Sanket can use the camera. Choose **Allow**." "You can turn it off at any time." | "Turn on camera" · "Not now: keep learning" |
+| Camera blocked | "Camera is blocked" | "Sanket can't use your camera because it is turned off for this website." Steps: "1. Click the lock icon next to the web address. 2. Find **Camera** and choose **Allow**. 3. Reload this page." | "Try again" · "Learn without a camera" |
+| No camera | "No camera found" | "We could not find a camera on this device. Connect one, or open Sanket on a phone or laptop that has a camera." "Learning with the avatar works without a camera." | "Try again" · "Go to Learn" |
+| Too dark (on the preview) | "It is too dark" | "Turn on a light or face a window. Sanket needs to see your hands clearly." | (recording waits) |
+| Hands not visible (on the preview) | "We can't see both hands" | "Step back a little so your face and both hands fit inside the dotted line." | (recording waits) |
+| Checker loading | "Getting Sanket ready… 64%" | "Downloading the sign checker (about 2 MB). This happens only the first time." | (button disabled: "Getting ready…") |
+| Checker failed | "The sign checker did not start" | "The download may have stopped, or this browser may not work with it. Your progress is safe." "Tip: an up-to-date Chrome, Edge, Firefox or Safari works best." | "Try again" · "Learn instead" |
+
+In the lesson exercise "Sign it yourself", the same camera rules apply, with
+"Now you sign it" as the heading and "Skip: I have no camera now" as an extra
+button.
+
+## XP rules
+
+XP are points for learning. They only go up. There are no hearts or lives and
+nothing is taken away for a wrong answer.
+
+| Action | XP |
+|---|---|
+| Lesson exercise answered right first time | +2 |
+| Finishing a lesson (8 exercises) | +4 bonus, so up to **+20** a lesson |
+| Reviewing a sign ("Signs to look at again") | +1 a sign |
+| Practice result "Looks like" | +5 |
+| Practice result "Does not look like" or "I'm not sure" | +1 (for practising) |
+
+**Limit:** practising the same sign counts for XP at most **3 times a day**, so
+XP stays a sign of learning, not of repeating one sign.
+
+## Daily goal and streak rule
+
+- **Daily goal:** 10, 20, **30** (default) or 50 XP a day, chosen on Progress
+  ("Pick your daily goal"). The ring shows today's XP as a share of the goal,
+  with the percentage in words next to it.
+- **Streak rule (shown as "days in a row"):** "Do a lesson, a review or a
+  practice on any day to keep your streak. If you miss a day, it starts again
+  from 1. You never lose your XP or signs."
+- A day is the learner's local calendar day. There are no notifications or
+  reminders about streaks.
+- "This week" shows each day: a tick for a day with XP, a dashed circle for a
+  day without, and a ring for today, each with a text label for screen readers.
+
+## Badges (achievements)
+
+The screens say "Badges" because it is the simpler word. 10 in total:
+
+| # | Badge | How to get it |
+|---|---|---|
+| 1 | First lesson | Finish your first lesson |
+| 2 | Greetings done | Finish every lesson in Unit 1 |
+| 3 | 10 signs | Learn 10 signs |
+| 4 | 50 signs | Learn 50 signs |
+| 5 | First practice | Practise a sign for the first time |
+| 6 | Looks like it | Get your first "Looks like" result |
+| 7 | Slow and steady | Watch a sign at half speed 10 times |
+| 8 | Every angle | See one sign from all 3 sides |
+| 9 | 7-day streak | Earn XP on 7 days in a row |
+| 10 | 30-day streak | Earn XP on 30 days in a row |
+
+Earned badges are filled with "Earned {date}". Locked badges have a dashed
+border, a lock icon and a progress bar with words ("7 of 10 times").
+
+## Your data: save, load, delete
+
+There is no account. Progress is kept only on this device (browser storage).
+
+- **Save a copy:** downloads a small file with XP, days in a row, signs and badges.
+- **Load a copy:** reads that file on another device.
+- **Delete progress:** opens a dialog: "Delete all your progress?" "This deletes
+  your 340 XP, your 12-day streak, 26 signs and 5 badges from this device. You
+  cannot get it back." "Want to keep a copy? Save it first." Buttons:
+  "Yes, delete everything" · "Save a copy first" · "Cancel". Focus starts on
+  "Cancel".
+
+## Info pages
+
+About, Privacy, Limits and Credits. Tabs on mobile, a side menu on desktop.
+**All text on these pages is a draft for the team to check** (each page says so).
+
+- **About:** what Learn and Practice do, who makes Sanket, and "Learn from people
+  too" (join a class or a Deaf community event).
+- **Privacy:** the camera video never leaves the device; no account; save, load
+  and delete; what is downloaded (lessons, clips, the 2 MB sign checker).
+- **Limits:** single signs only; 48 signs for now; Sanket mostly looks at hands,
+  not face and body; signs differ by place; tips for best results.
+- **Credits:** signers and reviewers, sign data, fonts, open-source licence.
+  Names, dataset and licence are placeholders in [square brackets].
+
+## Maintainer area
+
+For the Sanket team only (desktop and mobile). A list of all signs with a
+status:
+
+1. **Draft:** the clip is new or changed.
+2. **In review:** waiting for a signer.
+3. **Approved by signer:** a person on the signer list approved it.
+
+Rules:
+
+- Learners see "Reviewed by a signer" only when a sign is **Approved by signer**.
+- Only people on the signer list can approve a sign ("Approve as signer").
+- If the avatar clip changes, the sign goes back to **Draft**.
+- Tabs with counts (All, Draft, In review, Approved by signer), a table (sign,
+  lesson, clip version, status, reviewer, updated), and a detail panel with the
+  avatar, a 3-step status, a note for the signer, and "Approve as signer" /
+  "Back to draft".
+
+## Empty, loading, offline, error and 404
+
+| State | Heading | Main action |
+|---|---|---|
+| No progress yet | "Your progress starts here" | "Start lesson 1", "Load progress from a file" |
+| No search results | "No signs match “thnk”" + "Did you mean" | "Show all 48 signs" |
+| Loading | "Loading your course…" with grey placeholder cards | (none) |
+| Offline | "You are offline" + what still works | "Try again", "Open a saved lesson" |
+| Error | "Something went wrong" / "This page did not load. Your progress is safe." | "Try again", "Go to Home" |
+| 404 | "We could not find that page" (avatar with "?") | "Go to Home", "Browse lessons" |
+
+The error screen shows a short code (for example `LESSON_LOAD_FAILED`) to share
+on GitHub.
+
+## Accessibility
+
+Target: **WCAG 2.2 AA**.
+
+- **Contrast:** all text and control colours meet AA in both themes (see tokens).
+- **Targets:** every button, chip and tab is at least 44 × 44 px.
+- **Focus:** a 3 px focus ring (`--focus`) on everything you can tab to, never hidden.
+- **No colour-only meaning:** results, feedback, review chips, the week row and
+  badges each have an icon and words.
+- **Reduced motion:** with `prefers-reduced-motion`, the avatar does not
+  autoplay, the countdown shows numbers without animation and progress rings do
+  not animate.
+- **No audio:** nothing on the site plays sound or needs sound.
+- **Screen readers:** the avatar has a text description of the sign; toggles use
+  `aria-pressed`; results and errors use `role="alert"`; the delete dialog is a
+  `role="alertdialog"` with focus kept inside.
+- **Text size:** layouts hold up to 200% zoom; body text 16 px.
+- **Camera:** Practice always has a way out without a camera ("Learn without a
+  camera", "Skip: I have no camera now").
+
+## How we write
+
+Many learners are Deaf and read English as a second language, so:
+
+- Short sentences, one idea each. Everyday words ("save a copy", not "export").
+- Say what happened and what to do next. Never blame the learner.
+- Say "Sanket can be wrong" wherever a result is shown.
+- Never say "translate". Say "learn", "practise", "looks like".
+
+## Open questions for review
+
+For aashoday, Harish and Sanskar:
+
+1. Are the XP numbers, the daily limit and the 30 XP default goal right?
+2. Are the 10 badges right? Should "Greetings done" follow the real Unit 1 name?
+3. The info page texts and the Credits placeholders need the team's words.
+4. Who is on the signer list for the maintainer area?
+
+For the Deaf reviewer or fluent signer (please review **Learn** and
+**Practice**):
+
+1. Is the "How to sign it" text for each sign correct and clear?
+   (Example: "Thank you": "Touch your chin with the fingertips of a flat hand.
+   Move the hand forward and down, towards the person.")
+2. Are the 3 avatar views (Front, Side, Signer view) the right ones?
+3. Are the Practice result words fair and respectful? Is "Does not look like
+   … yet" OK?
+4. Is anything in Limits wrong about ISL (face and body, regional signs)?
+
+## Screen index
+
+All PNGs are at 1× in [`screens/`](screens/). Mobile is 390 px wide, desktop 1440 px.
+
+| Area | Files |
+|---|---|
+| Home | `home-mobile-light`, `home-mobile-dark`, `home-desktop-light`, `home-desktop-dark` |
+| Course map | `course-map-mobile-light`, `course-map-mobile-dark`, `course-map-desktop-light`, `course-map-desktop-dark` |
+| Lesson | `lesson-mobile-light`, `lesson-mobile-dark`, `lesson-desktop-light`, `lesson-desktop-dark` |
+| Exercises | `exercise-1-which-sign-is-this`, `exercise-2-which-clip-shows-the-word`, `exercise-3-match-the-pairs`, `exercise-4-sign-it-yourself`, and `exercise-1-dark` … `exercise-4-dark` |
+| Feedback | `feedback-correct`, `feedback-not-this-time`, `feedback-correct-dark`, `feedback-not-this-time-dark` |
+| Lesson complete | `lesson-complete-mobile-light`, `lesson-complete-mobile-dark`, `lesson-complete-desktop-light`, `lesson-complete-desktop-dark` |
+| Sign picker | `sign-picker-mobile-light`, `sign-picker-mobile-dark`, `sign-picker-desktop-light`, `sign-picker-desktop-dark` |
+| Camera flow | `camera-ready`, `countdown-3-2-1`, `recording-3-seconds`, `checking-your-sign`, `camera-ready-dark`, `countdown-dark`, `recording-dark`, `checking-dark`, `camera-desktop-light`, `camera-desktop-dark` |
+| Results | `result-looks-like`, `result-does-not-look-like`, `result-i-m-not-sure`, `looks-like-dark`, `does-not-look-like-dark`, `not-sure-dark`, `result-desktop-light`, `result-desktop-dark` |
+| Practice errors | `ask-for-camera`, `camera-blocked`, `no-camera`, `too-dark`, `hands-not-visible`, `checker-loading`, `checker-failed`, each also `-dark` |
+| Progress | `progress-mobile-light`, `progress-mobile-dark`, `progress-desktop-light`, `progress-desktop-dark`, `reset-dialog-mobile`, `reset-dialog-dark`, `reset-dialog-desktop` |
+| Info pages | `about-`, `privacy-`, `limits-`, `credits-` each as `mobile-light`, `mobile-dark`, `desktop-light`, `desktop-dark` |
+| Maintainer | `maintainer-desktop-light`, `maintainer-desktop-dark`, `maintainer-mobile-light`, `maintainer-mobile-dark` |
+| States | `empty-progress`, `empty-no-search-results`, `loading-course`, `offline`, `error`, `404-mobile`, `404-desktop`, each also `-dark` |
+| Parts | `avatar-clip` |
