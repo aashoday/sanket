@@ -16,6 +16,10 @@ extract = [
     "mediapipe==1.3.0",
 ]
 
+[tool.uv]
+# The onnx group is optional; install without it: uv sync --no-group onnx
+default-groups = ["dev", "onnx"]
+
 [tool.uv.sources]
 torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
 
@@ -32,6 +36,11 @@ dev = [
     "pytest-cov>=5",
     "pytest-randomly>=5.1.0",
     "ruff>=0.15",
+]
+onnx = [
+    "onnx>=1.23.2",
+    "onnxruntime>=1.32.0",
+    "onnxscript>=0.7.2",
 ]
 
 [build-system]
@@ -99,5 +108,5 @@ module = ["sanket", "sanket.*"]
 disallow_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["cv2", "cv2.*", "mediapipe", "mediapipe.*"]
+module = ["cv2", "cv2.*", "mediapipe", "mediapipe.*", "onnxruntime", "onnxruntime.*"]
 ignore_missing_imports = true
