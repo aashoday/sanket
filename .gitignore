@@ -229,3 +229,6 @@ __marimo__/
 *.ckpt
 *.safetensors
 .offline-markdown-preview
+
+# web/ app: the Python "lib/" rule above must not hide web/lib/
+!web/lib/
