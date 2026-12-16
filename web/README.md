@@ -16,7 +16,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000\>. Pages: `/`, `/learn`, `/practice`.
+Open <http://localhost:3000>. Pages: `/`, `/learn`, `/practice`.
 
 ## Test and check
 
