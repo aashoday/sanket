@@ -40,3 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# MediaPipe files copied locally for the landmark spike
+/public/wasm/
+/public/models/
