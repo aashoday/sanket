@@ -18,6 +18,7 @@ from sanket.dataset import load_split
 from sanket.evaluation import load_checkpoint
 from sanket.experiment import sha256_file
 from sanket.include50 import MANIFEST, class_list, load_manifest
+from sanket.landmarks import LandmarkSample
 from sanket.onnx_export import DEFAULT_OPSET, compare, export_onnx, golden_vectors, onnx_session
 
 MAX_ABS_DIFF = 1e-4
@@ -38,20 +39,28 @@ def main() -> int:
     )
     parser.add_argument("--golden", type=Path, help="write golden vectors to this JSON file")
     args = parser.parse_args()
+    if args.compare < 0:
+        parser.error("--compare must be 0 or more")
 
     checkpoint = load_checkpoint(args.checkpoint)
+
+    # Check the class list and the number of val videos before writing any file.
+    samples: list[LandmarkSample] = []
+    if args.compare or args.golden:
+        videos = load_manifest(args.manifest)
+        if class_list(videos) != checkpoint.classes:
+            print("error: the class list of the checkpoint differs from the manifest")
+            return 1
+        samples, _ = load_split(args.data, videos, "val")
+        needed = max(args.compare, GOLDEN_VECTORS if args.golden else 0)
+        if len(samples) < needed:
+            print(f"error: {needed} val videos are needed, but only {len(samples)} were loaded")
+            return 1
+
     export_onnx(checkpoint.model, args.output, args.opset)
     size = args.output.stat().st_size
     print(f"onnx: {args.output}, {size} bytes, opset {args.opset}")
     print(f"sha256 {sha256_file(args.output)}")
-
-    if not args.compare and not args.golden:
-        return 0
-    videos = load_manifest(args.manifest)
-    if class_list(videos) != checkpoint.classes:
-        print("error: the class list of the checkpoint differs from the manifest")
-        return 1
-    samples, _ = load_split(args.data, videos, "val")
     status = 0
 
     if args.compare:
@@ -73,7 +82,7 @@ def main() -> int:
         golden = golden_vectors(
             checkpoint.model, samples[:GOLDEN_VECTORS], checkpoint.classes, GOLDEN_FRAMES
         )
-        text = json.dumps(golden, separators=(",", ":")) + "\n"
+        text = json.dumps(golden, separators=(",", ":"), allow_nan=False) + "\n"
         if len(text.encode()) > GOLDEN_MAX_BYTES:
             print(f"error: the golden file would be larger than {GOLDEN_MAX_BYTES} bytes")
             return 1

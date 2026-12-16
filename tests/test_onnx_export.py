@@ -1,8 +1,10 @@
 """Tests for the ONNX export, with a tiny random model, so no checkpoint is needed."""
 
+import copy
 import importlib.util
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 from types import ModuleType
@@ -100,6 +102,17 @@ def test_compare_needs_samples(model: SignTransformer, exported: Path) -> None:
         compare(model, onnx_session(exported), [], CLASSES)
 
 
+def test_compare_rejects_scores_that_are_not_finite(model: SignTransformer, exported: Path) -> None:
+    broken = copy.deepcopy(model)
+    with torch.no_grad():
+        for parameter in broken.parameters():
+            parameter.fill_(float("nan"))
+    rng = np.random.default_rng(5)
+
+    with pytest.raises(ValueError, match="finite"):
+        compare(broken, onnx_session(exported), _samples(rng, [6]), CLASSES)
+
+
 def test_golden_vectors_are_exact_for_the_cut_input(model: SignTransformer) -> None:
     rng = np.random.default_rng(3)
     golden = golden_vectors(model, _samples(rng, [4, 20]), CLASSES, max_frames=6)
@@ -129,9 +142,11 @@ def _load_script() -> ModuleType:
     return script
 
 
-def test_script_exports_compares_and_writes_golden(
+@pytest.fixture
+def run_script(
     model: SignTransformer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+) -> Callable[..., tuple[int, list[str]]]:
+    """Run the script on a tiny checkpoint, with ``val_videos`` fake val videos."""
     checkpoint = tmp_path / "seed0.pt"
     torch.save(
         {
@@ -148,39 +163,54 @@ def test_script_exports_compares_and_writes_golden(
     rows = ["video_path,label,split"]
     rows += [f"{s}/{c}.mp4,{c},{s}" for s in ("train", "val", "test") for c in CLASSES]
     manifest.write_text("\n".join(rows) + "\n", encoding="utf-8")
-    script = _load_script()
-    rng = np.random.default_rng(4)
-    loaded = []
 
-    def fake_load_split(
-        root: Path, videos: object, split: str
-    ) -> tuple[list[LandmarkSample], list[str]]:
-        loaded.append(split)
-        return _samples(rng, [3, 8, 15, 22, 30, 41]), []
+    def run(*extra: str, val_videos: int = 6) -> tuple[int, list[str]]:
+        script = _load_script()
+        rng = np.random.default_rng(4)
+        loaded: list[str] = []
 
-    monkeypatch.setattr(script, "load_split", fake_load_split)
-    output, golden = tmp_path / "model.onnx", tmp_path / "golden.json"
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "export_onnx.py",
-            "--checkpoint",
-            str(checkpoint),
-            "--output",
-            str(output),
-            "--manifest",
-            str(manifest),
-            "--compare",
-            "4",
-            "--golden",
-            str(golden),
-        ],
-    )
+        def fake_load_split(
+            root: Path, videos: object, split: str
+        ) -> tuple[list[LandmarkSample], list[str]]:
+            loaded.append(split)
+            return _samples(rng, [3, 8, 15, 22, 30, 41][:val_videos]), []
 
-    assert script.main() == 0
+        monkeypatch.setattr(script, "load_split", fake_load_split)
+        argv = ["export_onnx.py", "--checkpoint", str(checkpoint)]
+        argv += ["--output", str(tmp_path / "model.onnx"), "--manifest", str(manifest)]
+        monkeypatch.setattr(sys, "argv", [*argv, *extra])
+        return script.main(), loaded
+
+    return run
+
+
+def test_script_exports_compares_and_writes_golden(
+    run_script: Callable[..., tuple[int, list[str]]], tmp_path: Path
+) -> None:
+    golden = tmp_path / "golden.json"
+
+    status, loaded = run_script("--compare", "4", "--golden", str(golden))
+
+    assert status == 0
     assert loaded == ["val"]
-    assert output.is_file()
+    assert (tmp_path / "model.onnx").is_file()
     vectors = json.loads(golden.read_text(encoding="utf-8"))["vectors"]
     assert len(vectors) == 5
     assert max(vector["frames"] for vector in vectors) == 12
+
+
+def test_script_rejects_a_negative_compare_count(
+    run_script: Callable[..., tuple[int, list[str]]],
+) -> None:
+    with pytest.raises(SystemExit):
+        run_script("--compare", "-1")
+
+
+@pytest.mark.parametrize("extra", [("--compare", "5"), ("--golden", "golden.json")])
+def test_script_needs_enough_val_videos_before_writing(
+    run_script: Callable[..., tuple[int, list[str]]], tmp_path: Path, extra: tuple[str, ...]
+) -> None:
+    status, _ = run_script(*extra, val_videos=4)
+
+    assert status == 1
+    assert not (tmp_path / "model.onnx").exists()

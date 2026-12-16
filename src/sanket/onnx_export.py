@@ -112,6 +112,8 @@ def compare(
         inputs = _inputs([sample], classes)
         expected = torch_scores(model, inputs)
         actual = onnx_scores(session, inputs)
+        if not (np.isfinite(expected).all() and np.isfinite(actual).all()):
+            raise ValueError("scores must be finite")
         diffs.append(float(np.abs(actual - expected).max()))
         agree += int(actual.argmax() == expected.argmax())
     return Comparison(len(samples), max(diffs), agree / len(samples))

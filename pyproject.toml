@@ -38,6 +38,8 @@ dev = [
     "ruff>=0.15",
 ]
 onnx = [
+    # The export uses torch.export.Dim.DYNAMIC, which torch 2.6 added.
+    "torch>=2.6",
     "onnx>=1.23.2",
     "onnxruntime>=1.32.0",
     "onnxscript>=0.7.2",
