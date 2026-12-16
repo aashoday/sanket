@@ -13,6 +13,14 @@ function waitFor(video: HTMLVideoElement, event: "loadeddata" | "seeked") {
     });
 }
 
+export async function createLandmarker(delegate: Delegate) {
+    const wasm = await FilesetResolver.forVisionTasks("/wasm");
+    return HolisticLandmarker.createFromOptions(wasm, {
+        baseOptions: { modelAssetPath: "/models/holistic_landmarker.task", delegate },
+        runningMode: "VIDEO",
+    });
+}
+
 /** Run MediaPipe over every frame of a video file, seeking so that none is dropped. */
 export async function extractVideo(
     video: HTMLVideoElement,
@@ -21,12 +29,8 @@ export async function extractVideo(
     delegate: Delegate,
     onProgress: (message: string) => void,
 ) {
-    const wasm = await FilesetResolver.forVisionTasks("/wasm");
     // A new landmarker per video, so tracking does not carry over.
-    const landmarker = await HolisticLandmarker.createFromOptions(wasm, {
-        baseOptions: { modelAssetPath: "/models/holistic_landmarker.task", delegate },
-        runningMode: "VIDEO",
-    });
+    const landmarker = await createLandmarker(delegate);
     const url = URL.createObjectURL(file);
     try {
         const loaded = waitFor(video, "loadeddata");

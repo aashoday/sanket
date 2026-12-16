@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 
-import type { FrameArrays } from "@/lib/landmarks";
-
+import { Camera } from "./camera";
 import { extractVideo, type Delegate } from "./extract-video";
+import { saveFrames } from "./report";
 
 export default function LandmarkSpikePage() {
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -22,32 +22,15 @@ export default function LandmarkSpikePage() {
         setStatus("Loading the model...");
         try {
             const { frames, detectMs } = await extractVideo(video, file, fps, delegate, setStatus);
-            const rate = (first: number) =>
-                ((100 * frames.filter((f) => f.mask[first]).length) / frames.length).toFixed(1);
-            setStatus(
-                `${delegate}: ${frames.length} frames, ` +
-                    `${((1000 * frames.length) / detectMs).toFixed(1)} fps, ` +
-                    `left hand ${rate(33)}%, right hand ${rate(54)}%`,
-            );
-            download(frames);
+            const name = file.name.replace(/\.[^.]+$/, "");
+            const hands = saveFrames(frames, label, name);
+            const speed = ((1000 * frames.length) / detectMs).toFixed(1);
+            setStatus(`${delegate}: ${frames.length} frames, ${speed} fps, ${hands}`);
         } catch (error) {
             setStatus(error instanceof Error ? error.message : String(error));
         } finally {
             setBusy(false);
         }
-    }
-
-    function download(frames: FrameArrays[]) {
-        const sample = {
-            landmarks: frames.map((f) => f.points),
-            mask: frames.map((f) => f.mask),
-            label,
-        };
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(sample)]));
-        link.download = `${file?.name.replace(/\.[^.]+$/, "")}.json`;
-        link.click();
-        URL.revokeObjectURL(link.href);
     }
 
     return (
@@ -100,6 +83,7 @@ export default function LandmarkSpikePage() {
             </button>
             <p role="status">{status}</p>
             <video ref={videoRef} className="w-full" muted playsInline preload="auto" />
+            <Camera delegate={delegate} label={label} />
         </main>
     );
 }
