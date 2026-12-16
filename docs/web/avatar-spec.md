@@ -46,8 +46,9 @@ blend shapes (morph targets). Use these exact names (ARKit names):
 | Mouth | `jawOpen`, `mouthClose`, `mouthSmileLeft`, `mouthSmileRight`, `mouthFrownLeft`, `mouthFrownRight`, `mouthPucker` |
 | Cheeks | `cheekPuff` |
 
-The avatar must have all 23 targets. You can add more. If your avatar uses other
-names, send a table that maps your names to these names, together with the avatar.
+The avatar must have all 23 targets. You can add more. The exported avatar file and
+every clip file must use these exact names in `extras.targetNames`. If your source
+project uses other names, rename them before you export.
 
 No lip-sync is needed. The avatar does not speak. There is no audio in Sanket.
 
