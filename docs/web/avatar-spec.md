@@ -26,8 +26,8 @@ Required bones:
 
 - Hips, spine (2 or more bones), chest, neck, head.
 - Both shoulders, upper arms, lower arms, hands.
-- **Full finger bones on both hands: 3 bones for each finger and 2 for the thumb
-  at the least (15 bones per hand).** Fingers must move one by one.
+- **Full finger bones on both hands: 3 bones for each of the 4 fingers and 3 for
+  the thumb (15 bones per hand).** Fingers must move one by one.
 - The wrist must twist (forearm roll). Many signs need it.
 
 The legs can be simple. Learners see the body from the waist up.
@@ -69,8 +69,23 @@ No lip-sync is needed. The avatar does not speak. There is no audio in Sanket.
 - One clip for each sign. The skeleton and the bone names are the same as in the avatar.
 - 30 frames per second. Clip length: 0.5 to 4 seconds.
 - No root motion. The avatar stays in place.
-- Deliver each clip as a separate animation-only `.glb` file, so the site can load
-  clips one by one. Target: 100 KB or less for each clip.
+- Deliver each clip as a separate `.glb` file, so the site can load clips one by
+  one. The file has no textures and no real avatar geometry. Target: 100 KB or less
+  for each clip.
+- A clip file has these parts:
+  - The skeleton nodes, with the same names and the same hierarchy as the avatar.
+  - The bone animation channels (rotation and position).
+  - The face mesh node, with the same node name as in the avatar. It holds a tiny
+    stub mesh (one triangle) with the same morph targets, in the same order. A
+    glTF weights channel needs a mesh with morph targets on its node. Without it,
+    the face animation cannot be stored.
+  - The face weights animation channel, which drives those morph targets.
+- The names of the morph targets are the ones in section 3. Write them in
+  `extras.targetNames` of the avatar mesh and of the stub mesh. The order is fixed
+  by the avatar file, and every clip must use the same order.
+- The final storage method for the face data is confirmed in the browser test
+  (issue #145). If the stub mesh does not work, we will agree on another method with
+  you, for example a separate JSON file with the weights for each frame.
 - Name each clip with the sign slug from `docs/web/curriculum.md` (for example `hello`,
   `thank-you`). Use lowercase letters, digits and hyphens.
 - Each clip must be checked by a fluent signer before the site shows it as correct
