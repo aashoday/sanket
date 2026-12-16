@@ -35,13 +35,19 @@ The legs can be simple. Learners see the body from the waist up.
 ## 3. Face
 
 ISL uses the face (eyebrows, eyes, mouth). The avatar needs face controls as
-blend shapes (morph targets). We prefer ARKit-compatible names.
+blend shapes (morph targets). Use these exact names (ARKit names):
 
-Required controls:
+| Part | Morph target names |
+|---|---|
+| Eyebrows | `browInnerUp`, `browDownLeft`, `browDownRight`, `browOuterUpLeft`, `browOuterUpRight` |
+| Eyes: blink | `eyeBlinkLeft`, `eyeBlinkRight` |
+| Eyes: look up and down | `eyeLookUpLeft`, `eyeLookUpRight`, `eyeLookDownLeft`, `eyeLookDownRight` |
+| Eyes: look left and right | `eyeLookInLeft`, `eyeLookInRight`, `eyeLookOutLeft`, `eyeLookOutRight` |
+| Mouth | `jawOpen`, `mouthClose`, `mouthSmileLeft`, `mouthSmileRight`, `mouthFrownLeft`, `mouthFrownRight`, `mouthPucker` |
+| Cheeks | `cheekPuff` |
 
-- Eyebrows: raise, lower, inner up (left and right).
-- Eyes: blink, look left, right, up, down.
-- Mouth: open, close, smile, frown, pucker (round lips), cheek puff.
+The avatar must have all 23 targets. You can add more. If your avatar uses other
+names, send a table that maps your names to these names, together with the avatar.
 
 No lip-sync is needed. The avatar does not speak. There is no audio in Sanket.
 
@@ -87,7 +93,8 @@ No lip-sync is needed. The avatar does not speak. There is no audio in Sanket.
   (issue #145). If the stub mesh does not work, we will agree on another method with
   you, for example a separate JSON file with the weights for each frame.
 - Name each clip with the sign slug from `docs/web/curriculum.md` (for example `hello`,
-  `thank-you`). Use lowercase letters, digits and hyphens.
+  `thank-you`). Use lowercase letters, digits and hyphens. Until that file exists, the
+  team gives you a provisional slug for the test clip in issue #147.
 - Each clip must be checked by a fluent signer before the site shows it as correct
   (see "Review" below).
 
