@@ -4,12 +4,16 @@ import { frameArrays, type FrameArrays } from "@/lib/landmarks";
 
 export type Delegate = "CPU" | "GPU";
 
-function waitFor(video: HTMLVideoElement, event: "loadeddata" | "seeked") {
+function waitFor(video: HTMLVideoElement, name: "loadeddata" | "seeked") {
     return new Promise<void>((resolve, reject) => {
-        video.addEventListener(event, () => resolve(), { once: true });
-        video.addEventListener("error", () => reject(new Error("Cannot play this video")), {
-            once: true,
-        });
+        const settle = (event: Event) => {
+            video.removeEventListener(name, settle);
+            video.removeEventListener("error", settle);
+            if (event.type === "error") reject(new Error("Cannot play this video"));
+            else resolve();
+        };
+        video.addEventListener(name, settle);
+        video.addEventListener("error", settle);
     });
 }
 

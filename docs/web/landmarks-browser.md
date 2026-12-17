@@ -34,8 +34,8 @@ it is the rate of the whole recording loop. The laptop camera sign used the righ
 
 - The page runs on a laptop and a phone. The phone used USB port forwarding.
 - Through a temporary Cloudflare tunnel, the phone showed "Failed to fetch". Cause not found.
-- All measured rates are far below the 25 fps of the source video that was checked.
-  Camera recordings therefore have fewer frames per second than the training data.
+- All measured rates are far below 25 fps, the rate of the source video that was checked.
+  The frame rate of the training data was not measured.
 - The phone GPU run detected only the left hand, unlike the CPU run. The hand used was
   not controlled, so this is unexplained.
 
