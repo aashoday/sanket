@@ -1,5 +1,7 @@
 """Remove camera position and distance from landmark samples."""
 
+from collections.abc import Sequence
+
 import numpy as np
 
 from sanket.landmarks import LEFT_SHOULDER, RIGHT_SHOULDER, LandmarkSample
@@ -54,3 +56,52 @@ def normalize(sample: LandmarkSample) -> LandmarkSample:
     scaled = shifted / scale
     scaled[~sample.mask] = 0
     return LandmarkSample(scaled.astype(np.float32, copy=False), sample.mask.copy(), sample.label)
+
+
+def normalization_golden(
+    samples: Sequence[LandmarkSample], max_frames: int, decimals: int = 6
+) -> dict[str, object]:
+    """Raw inputs and expected :func:`normalize` outputs, for tests of the web code.
+
+    Each sample is cut to its first ``max_frames`` frames and its raw coordinates
+    are rounded to ``decimals`` decimals, to keep the file small. The expected
+    output is :func:`normalize` of exactly this cut and rounded input, so the
+    centre and scale come from these frames only and the pair stays exact.
+
+    Parameters
+    ----------
+    samples : sequence of LandmarkSample
+        Raw (not normalised) samples.
+    max_frames : int
+        Number of frames to keep from the start of each sample.
+    decimals : int
+        Number of decimals of the raw and the expected coordinates.
+
+    Returns
+    -------
+    dict
+        ``decimals`` and ``vectors``, one per sample, each with ``label``,
+        ``frames``, ``landmarks`` (raw), ``mask`` (0/1) and ``expected``.
+
+    Raises
+    ------
+    ValueError
+        If ``max_frames`` is less than 1, or a cut sample cannot be normalised.
+    """
+    if max_frames < 1:
+        raise ValueError(f"max_frames must be 1 or more, got {max_frames}")
+    vectors = []
+    for sample in samples:
+        raw = np.round(sample.landmarks[:max_frames].astype(np.float64), decimals)
+        mask = sample.mask[:max_frames].copy()
+        expected = normalize(LandmarkSample(raw.astype(np.float32), mask, sample.label))
+        vectors.append(
+            {
+                "label": sample.label,
+                "frames": len(raw),
+                "landmarks": raw.tolist(),
+                "mask": mask.astype(np.int8).tolist(),
+                "expected": np.round(expected.landmarks.astype(np.float64), decimals).tolist(),
+            }
+        )
+    return {"decimals": decimals, "vectors": vectors}
