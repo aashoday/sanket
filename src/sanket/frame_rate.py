@@ -4,7 +4,8 @@ The browser may find landmarks at 5 frames per second or less, while the trainin
 videos have about 25. Here each raw video is cut to fewer frames, as the browser
 would see it, then normalised and scored. Two ways of cutting are compared: keep
 every k-th frame (an even rate), or keep the same number of frames chosen at random
-(an uneven rate, like a busy phone).
+(an uneven rate, like a busy phone). The kept frames can then be filled back to the
+full rate by linear interpolation, using the time of each kept frame.
 """
 
 from collections.abc import Callable, Sequence
@@ -53,6 +54,7 @@ class Result:
     mean_frames: float
     top1: float
     top5: float
+    interpolated: bool = False
 
 
 def settings(steps: Sequence[int] = STEPS) -> list[Setting]:
@@ -69,21 +71,75 @@ def every_kth(sample: LandmarkSample, step: int) -> LandmarkSample:
     return LandmarkSample(sample.landmarks[::step].copy(), sample.mask[::step].copy(), sample.label)
 
 
-def random_frames(sample: LandmarkSample, count: int, rng: np.random.Generator) -> LandmarkSample:
-    """Keep ``count`` frames chosen at random, in their original order."""
-    frames = len(sample.landmarks)
+def random_indices(frames: int, count: int, rng: np.random.Generator) -> np.ndarray:
+    """``count`` frame numbers out of ``frames``, chosen at random and sorted."""
     if not 1 <= count <= frames:
         raise ValueError(f"count must be between 1 and {frames}, got {count}")
-    chosen = np.sort(rng.choice(frames, size=count, replace=False))
+    return np.sort(rng.choice(frames, size=count, replace=False))
+
+
+def random_frames(sample: LandmarkSample, count: int, rng: np.random.Generator) -> LandmarkSample:
+    """Keep ``count`` frames chosen at random, in their original order."""
+    chosen = random_indices(len(sample.landmarks), count, rng)
     return LandmarkSample(sample.landmarks[chosen], sample.mask[chosen], sample.label)
+
+
+def kept_frames(frames: int, setting: Setting, rng: np.random.Generator) -> np.ndarray:
+    """Frame numbers that ``setting`` keeps. Random cuts keep as many frames as even ones."""
+    even = np.arange(0, frames, setting.step)
+    if not setting.random:
+        return even
+    return random_indices(frames, len(even), rng)
 
 
 def cut(sample: LandmarkSample, setting: Setting, rng: np.random.Generator) -> LandmarkSample:
     """Cut a sample as ``setting`` says. Random cuts keep as many frames as even ones."""
-    even = every_kth(sample, setting.step)
-    if not setting.random:
-        return even
-    return random_frames(sample, len(even.landmarks), rng)
+    chosen = kept_frames(len(sample.landmarks), setting, rng)
+    return LandmarkSample(sample.landmarks[chosen], sample.mask[chosen], sample.label)
+
+
+def interpolate(sample: LandmarkSample, times: np.ndarray) -> LandmarkSample:
+    """Fill the gaps between kept frames by linear interpolation.
+
+    Parameters
+    ----------
+    sample : LandmarkSample
+        The kept frames, in time order.
+    times : numpy.ndarray
+        Integer time of each kept frame, in source frames (for example 0, 5, 10),
+        strictly increasing.
+
+    Returns
+    -------
+    LandmarkSample
+        One frame for each time from the first to the last kept time. A kept frame
+        is copied as it is. In a filled frame, a point is found only if both kept
+        frames around it have it; it is then on the straight line between them.
+        Points that are not found are 0.
+    """
+    times = np.asarray(times)
+    if len(times) != len(sample.landmarks):
+        raise ValueError(f"expected {len(sample.landmarks)} times, got {len(times)}")
+    if len(times) == 0 or np.any(np.diff(times) <= 0):
+        raise ValueError("times must not be empty and must increase")
+    if len(times) == 1:
+        return LandmarkSample(sample.landmarks.copy(), sample.mask.copy(), sample.label)
+
+    targets = np.arange(times[0], times[-1] + 1)
+    left = np.clip(np.searchsorted(times, targets, side="right") - 1, 0, len(times) - 2)
+    right = left + 1
+    weight = (targets - times[left]) / (times[right] - times[left])
+    on_left = weight == 0
+    on_right = weight == 1
+
+    before, after = sample.landmarks[left], sample.landmarks[right]
+    w = weight[:, None, None].astype(np.float32)
+    points = (1 - w) * before + w * after
+    mask = sample.mask[left] & sample.mask[right]
+    points[on_left], mask[on_left] = before[on_left], sample.mask[left][on_left]
+    points[on_right], mask[on_right] = after[on_right], sample.mask[right][on_right]
+    points[~mask] = 0
+    return LandmarkSample(points.astype(np.float32), mask, sample.label)
 
 
 def run_study(
@@ -93,6 +149,7 @@ def run_study(
     steps: Sequence[int] = STEPS,
     seed: int = 0,
     source_fps: float = SOURCE_FPS,
+    interpolated: bool = False,
 ) -> list[Result]:
     """Cut, normalise and score raw samples for every setting.
 
@@ -111,6 +168,9 @@ def run_study(
         not depend on the other steps.
     source_fps : float
         Frame rate of the videos, used only to report an approximate rate.
+    interpolated : bool
+        Fill each cut video back to the full rate with :func:`interpolate` before
+        it is normalised.
     """
     if not samples:
         raise ValueError("samples must not be empty")
@@ -121,7 +181,10 @@ def run_study(
         usable = []
         frames = []
         for sample in samples:
-            short = cut(sample, setting, rng)
+            kept = kept_frames(len(sample.landmarks), setting, rng)
+            short = LandmarkSample(sample.landmarks[kept], sample.mask[kept], sample.label)
+            if interpolated:
+                short = interpolate(short, kept)
             frames.append(len(short.landmarks))
             try:
                 usable.append(normalize(short))
@@ -144,6 +207,7 @@ def run_study(
                 mean_frames=float(np.mean(frames)),
                 top1=top1,
                 top5=top5,
+                interpolated=interpolated,
             )
         )
     return results

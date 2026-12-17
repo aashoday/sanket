@@ -2,11 +2,12 @@
 
 Usage:
     uv run python scripts/frame_rate_study.py --checkpoint FILE [--manifest FILE]
-        [--steps 1 2 3 5 6] [--seed 0] [--output FILE]
+        [--steps 1 2 3 5 6] [--seed 0] [--interpolate] [--output FILE]
 
 Each raw validation video is cut to every k-th frame, or to as many frames chosen at
-random, then normalised and scored. The table gives top-1, top-5 and the mean number of
-frames for each setting. The test split is never read.
+random, then normalised and scored. With ``--interpolate``, the gaps are first filled
+back to the full rate by linear interpolation. The table gives top-1, top-5 and the mean
+number of frames for each setting. The test split is never read.
 """
 
 import argparse
@@ -43,7 +44,16 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0, help="seed of the random cuts")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--device", choices=("cpu", "mps", "cuda"), default="cpu")
-    parser.add_argument("--output", type=Path, help="default: <data>/results/frame-rate.json")
+    parser.add_argument(
+        "--interpolate",
+        action="store_true",
+        help="fill the gaps back to the full rate by linear interpolation",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="default: <data>/results/frame-rate.json (frame-rate-interpolated.json)",
+    )
     args = parser.parse_args()
     if min(args.steps) < 1 or 1 not in args.steps:
         parser.error("--steps must all be 1 or more, and include 1 (the full rate)")
@@ -79,9 +89,18 @@ def main() -> int:
                 scores.append(model(landmarks, mask, lengths).cpu().numpy())
         return np.concatenate(scores)
 
-    results = run_study(samples, checkpoint.classes, score, sorted(set(args.steps)), args.seed)
+    results = run_study(
+        samples,
+        checkpoint.classes,
+        score,
+        sorted(set(args.steps)),
+        args.seed,
+        interpolated=args.interpolate,
+    )
 
     print(f"val: {len(samples)} videos, checkpoint epoch {checkpoint.epoch}, seed {args.seed}")
+    if args.interpolate:
+        print("cut videos are filled back to the full rate by linear interpolation")
     print(results_table(results))
     verdict: dict[str, dict[str, float | bool]] = {}
     if RULE_STEP in args.steps:
@@ -95,12 +114,14 @@ def main() -> int:
                 f"{result} (at most {RULE_MAX_DROP * 100:.0f})"
             )
 
-    output = args.output or args.data / "results" / "frame-rate.json"
+    name = "frame-rate-interpolated.json" if args.interpolate else "frame-rate.json"
+    output = args.output or args.data / "results" / name
     output.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "split": "val",
         "videos": len(samples),
         "seed": args.seed,
+        "interpolated": args.interpolate,
         "checkpoint": str(args.checkpoint),
         "results": [asdict(result) for result in results],
         "rule": {"step": RULE_STEP, "max_drop": RULE_MAX_DROP, **verdict},

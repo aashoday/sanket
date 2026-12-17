@@ -124,3 +124,17 @@ def test_script_rejects_another_class_list(
 
     assert status == 1
     assert not output.exists()
+
+
+def test_script_can_interpolate_back_to_the_full_rate(
+    run_script: Callable[..., tuple[int, Path]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    status, output = run_script("--interpolate")
+
+    assert status == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["interpolated"] is True
+    frames = {result["setting"]: result["mean_frames"] for result in report["results"]}
+    assert frames["even 1/5"] == 31  # frames 0 to 30, filled back
+    assert all(result["interpolated"] for result in report["results"])
+    assert "linear interpolation" in capsys.readouterr().out

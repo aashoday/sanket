@@ -10,6 +10,8 @@ from sanket.frame_rate import (
     cut,
     drop,
     every_kth,
+    interpolate,
+    kept_frames,
     random_frames,
     results_table,
     run_study,
@@ -168,3 +170,83 @@ def test_results_table_has_one_row_per_result() -> None:
     assert len(lines) == 4
     assert lines[0].startswith("| Setting | About fps")
     assert lines[3] == "| s5 | 5.0 | 10.0 | 0 | 0.800 | 1.000 |"
+
+
+def _two_frames(first: float, second: float) -> LandmarkSample:
+    """Two kept frames where every coordinate is ``first``, then ``second``."""
+    landmarks = np.stack([np.full((75, 3), first), np.full((75, 3), second)]).astype(np.float32)
+    return LandmarkSample(landmarks, np.ones((2, 75), dtype=bool), "sign_a")
+
+
+def test_interpolate_fills_the_gap_on_a_straight_line() -> None:
+    result = interpolate(_two_frames(1.0, 3.0), np.array([10, 14]))
+
+    assert len(result.landmarks) == 5
+    np.testing.assert_allclose(result.landmarks[:, 0, 0], [1.0, 1.5, 2.0, 2.5, 3.0])
+    assert result.mask.all()
+    assert result.landmarks.dtype == np.float32
+
+
+def test_interpolate_needs_both_neighbours_for_a_filled_point() -> None:
+    sample = _two_frames(1.0, 3.0)
+    sample.mask[1, 40] = False
+    sample.landmarks[1, 40] = 0
+
+    result = interpolate(sample, np.array([0, 3]))
+
+    assert result.mask[:, 40].tolist() == [True, False, False, False]
+    np.testing.assert_array_equal(result.landmarks[1:, 40], 0)
+    np.testing.assert_allclose(result.landmarks[0, 40], 1.0)  # a kept frame stays as it is
+
+
+def test_interpolate_keeps_uneven_gaps_at_their_times() -> None:
+    sample = _numbered(3)  # kept frames with x = 0, 1 and 2
+    result = interpolate(sample, np.array([0, 1, 4]))
+
+    np.testing.assert_allclose(result.landmarks[:, 0, 0], [0, 1, 4 / 3, 5 / 3, 2], rtol=1e-6)
+
+
+def test_interpolate_with_one_frame_returns_a_copy() -> None:
+    sample = _numbered(1)
+
+    result = interpolate(sample, np.array([7]))
+
+    np.testing.assert_array_equal(result.landmarks, sample.landmarks)
+    assert result.landmarks is not sample.landmarks
+
+
+@pytest.mark.parametrize("times", [[0], [0, 0], [3, 1], []])
+def test_interpolate_rejects_bad_times(times: list[int]) -> None:
+    sample = _numbered(max(len(times), 2))  # [0] and [] do not match 2 frames
+
+    with pytest.raises(ValueError, match="times"):
+        interpolate(sample, np.array(times, dtype=np.int64))
+
+
+def test_kept_frames_match_the_cuts() -> None:
+    rng = np.random.default_rng(2)
+
+    assert kept_frames(11, Setting(5, False), rng).tolist() == [0, 5, 10]
+    uneven = kept_frames(11, Setting(5, True), rng)
+    assert len(uneven) == 3
+    assert uneven.tolist() == sorted(set(uneven.tolist()))
+
+
+def test_interpolated_study_brings_back_the_frame_count(rng: np.random.Generator) -> None:
+    samples = [_sample(rng, 31, label) for label in CLASSES]
+
+    results = run_study(samples, CLASSES, _perfect_scorer, steps=(1, 5), interpolated=True)
+
+    assert all(result.interpolated for result in results)
+    frames = {result.setting: result.mean_frames for result in results}
+    assert frames["all frames"] == frames["even 1/5"] == 31  # frames 0 to 30
+    assert frames["random 1/5"] <= 31
+
+
+def test_interpolation_does_not_change_the_plain_study(rng: np.random.Generator) -> None:
+    samples = [_sample(rng, 31, label) for label in CLASSES]
+
+    plain = run_study(samples, CLASSES, _perfect_scorer, steps=(1, 5))
+
+    assert not any(result.interpolated for result in plain)
+    assert [result.mean_frames for result in plain] == [31, 7, 7]

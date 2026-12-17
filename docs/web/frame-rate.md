@@ -61,3 +61,36 @@ model it looks 5 times faster than any sign it has seen. Uneven gaps make it wor
   augmentation), then checked again with this script. Settings are chosen on the
   validation split only, as in the shared protocol.
 - Until then, a Practice result from the browser cannot be trusted.
+
+## Step 1 of #169: interpolation, no training
+
+Issue #169 first tries to fix the drop without training: after the cut, the gaps are
+filled back to the full rate by linear interpolation, using the time of each kept
+frame. Kept frames stay as they are. In a filled frame, a point is found only if both
+kept frames around it have it. Same model, videos and seed as above.
+
+    uv run python scripts/frame_rate_study.py \
+      --checkpoint data/include50/checkpoints/transformer-colab/seed2.pt --interpolate
+
+| Setting | About fps | Mean frames | Unusable | Top-1 | Top-5 |
+|---|---|---|---|---|---|
+| all frames | 25.0 | 64.1 | 0 | 0.950 | 0.979 |
+| even 1/2 | 12.5 | 63.6 | 0 | 0.924 | 0.968 |
+| even 1/3 | 8.3 | 63.1 | 0 | 0.912 | 0.974 |
+| even 1/5 | 5.0 | 62.2 | 0 | 0.865 | 0.959 |
+| even 1/6 | 4.2 | 61.5 | 0 | 0.829 | 0.959 |
+| random 1/2 | 12.5 | 62.0 | 0 | 0.894 | 0.971 |
+| random 1/3 | 8.3 | 60.4 | 0 | 0.856 | 0.959 |
+| random 1/5 | 5.0 | 56.8 | 0 | 0.668 | 0.876 |
+| random 1/6 | 4.2 | 55.5 | 0 | 0.638 | 0.832 |
+
+| At about 5 fps | Without interpolation | With interpolation | Drop from full rate | Rule (at most 5) |
+|---|---|---|---|---|
+| even 1/5 | 0.471 | 0.865 | 8.5 points | fails |
+| random 1/5 | 0.368 | 0.668 | 28.2 points | fails |
+
+Interpolation brings steady frames from 0.471 back to 0.865, but not within 5 points.
+Uneven frames stay far below: random cuts often lose the start and end of a sign
+(fewer mean frames), and long gaps are filled with straight lines. Step 1 is not
+enough, so step 2 (training with frame-rate augmentation) is needed. Interpolation
+can still be used together with a retrained model.
