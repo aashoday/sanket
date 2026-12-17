@@ -20,12 +20,14 @@ export function Camera({ delegate, label }: { delegate: Delegate; label: string 
         const video = videoRef.current;
         if (!video) return;
         setBusy(true);
-        setStatus("Loading the model...");
+        setStatus("Waiting for the camera...");
         let stream: MediaStream | undefined;
         let landmarker: Awaited<ReturnType<typeof createLandmarker>> | undefined;
         try {
             stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            setStatus("Loading the model...");
             landmarker = await createLandmarker(delegate);
+            setStatus("Starting the video...");
             video.srcObject = stream;
             await video.play();
 
