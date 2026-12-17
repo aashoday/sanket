@@ -98,6 +98,25 @@ def cut(sample: LandmarkSample, setting: Setting, rng: np.random.Generator) -> L
     return LandmarkSample(sample.landmarks[chosen], sample.mask[chosen], sample.label)
 
 
+def augment_frame_rate(
+    sample: LandmarkSample, rng: np.random.Generator, max_step: int
+) -> LandmarkSample:
+    """Training augmentation: show a video at a random lower and uneven frame rate.
+
+    A step k is picked at random from 1 to ``max_step``. With k = 1 the sample is
+    returned as it is. Otherwise as many frames as every k-th frame would keep are
+    chosen at random, in their original order.
+    """
+    if max_step < 1:
+        raise ValueError(f"max_step must be 1 or more, got {max_step}")
+    step = int(rng.integers(1, max_step + 1))
+    if step == 1:
+        return sample
+    frames = len(sample.landmarks)
+    chosen = random_indices(frames, -(-frames // step), rng)
+    return LandmarkSample(sample.landmarks[chosen], sample.mask[chosen], sample.label)
+
+
 def interpolate(sample: LandmarkSample, times: np.ndarray) -> LandmarkSample:
     """Fill the gaps between kept frames by linear interpolation.
 

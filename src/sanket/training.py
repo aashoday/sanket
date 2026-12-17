@@ -10,6 +10,7 @@ from torch import nn
 
 from sanket.batching import Batch, collate
 from sanket.config import Config
+from sanket.frame_rate import augment_frame_rate
 from sanket.landmarks import LandmarkSample
 from sanket.registry import build_model
 from sanket.seeding import seed_everything
@@ -27,14 +28,20 @@ class TrainConfig:
         Samples per step. Must be positive.
     learning_rate : float
         Step size of the Adam optimiser. Must be positive.
+    max_frame_step : int
+        Frame-rate augmentation. With 1 (the default) it is off. Above 1, each
+        training sample of each epoch is shown at a random step from 1 to this
+        value, with frames chosen at random (see
+        :func:`sanket.frame_rate.augment_frame_rate`). Validation is not changed.
     """
 
     epochs: int = 50
     batch_size: int = 16
     learning_rate: float = 1e-3
+    max_frame_step: int = 1
 
     def __post_init__(self) -> None:
-        for name in ("epochs", "batch_size"):
+        for name in ("epochs", "batch_size", "max_frame_step"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int):
                 raise TypeError(f"{name} must be an int, got {type(value).__name__}")
@@ -152,6 +159,8 @@ def train(
     optimizer = torch.optim.Adam(model.parameters(), lr=train_config.learning_rate)
     loss_function = nn.CrossEntropyLoss()
     rng = np.random.default_rng(config.seed)
+    # A separate generator, so runs without augmentation stay exactly as before.
+    augment_rng = np.random.default_rng([config.seed, 1])
 
     history = []
     best_epoch = 0
@@ -159,7 +168,13 @@ def train(
     for epoch in range(1, train_config.epochs + 1):
         model.train()
         total = 0.0
-        for batch in make_batches(train_samples, classes, train_config.batch_size, rng):
+        epoch_samples = train_samples
+        if train_config.max_frame_step > 1:
+            epoch_samples = [
+                augment_frame_rate(sample, augment_rng, train_config.max_frame_step)
+                for sample in train_samples
+            ]
+        for batch in make_batches(epoch_samples, classes, train_config.batch_size, rng):
             landmarks, mask, lengths, targets = _to_tensors(batch, device)
             optimizer.zero_grad()
             loss = loss_function(model(landmarks, mask, lengths), targets)

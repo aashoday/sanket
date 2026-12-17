@@ -1,7 +1,8 @@
 """Train one model over several seeds with one protocol and write a summary JSON.
 
 Usage:
-    uv run python scripts/run_experiment.py --model gru [--seeds 0 1 2] [--output FILE]
+    uv run python scripts/run_experiment.py --model gru [--seeds 0 1 2] [--max-frame-step 6]
+        [--output FILE]
 
 Only the train and val splits are read. The test split is never loaded here.
 """
@@ -13,7 +14,13 @@ from pathlib import Path
 
 import torch
 
-from sanket.experiment import LEARNING_RATES, ExperimentProtocol, SeedResult, run_experiment
+from sanket.experiment import (
+    LEARNING_RATES,
+    ExperimentProtocol,
+    SeedResult,
+    run_experiment,
+    run_name,
+)
 from sanket.include50 import MANIFEST
 
 
@@ -34,10 +41,18 @@ def main() -> int:
     )
     parser.add_argument("--hidden-size", type=int, default=defaults.hidden_size)
     parser.add_argument(
-        "--output", type=Path, help="default: <data>/results/<model>_experiment.json"
+        "--max-frame-step",
+        type=int,
+        default=defaults.max_frame_step,
+        help="frame-rate augmentation: random step from 1 to this value (default 1: off)",
+    )
+    parser.add_argument(
+        "--output", type=Path, help="default: <data>/results/<run name>_experiment.json"
     )
     parser.add_argument("--device", choices=("cpu", "mps", "cuda"), default="cpu")
     args = parser.parse_args()
+    if args.max_frame_step < 1:
+        parser.error("--max-frame-step must be 1 or more")
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("--device cuda was requested, but CUDA is not available on this machine")
 
@@ -47,8 +62,10 @@ def main() -> int:
         learning_rate=args.learning_rate,
         hidden_size=args.hidden_size,
         seeds=tuple(args.seeds),
+        max_frame_step=args.max_frame_step,
     )
-    output = args.output or args.data / "results" / f"{args.model}_experiment.json"
+    name = run_name(args.model, protocol)
+    output = args.output or args.data / "results" / f"{name}_experiment.json"
 
     def show(result: SeedResult) -> None:
         print(

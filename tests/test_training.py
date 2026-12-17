@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
+from helpers import make_sample
 
 from sanket.config import Config
 from sanket.landmarks import LandmarkSample
@@ -23,6 +24,8 @@ CLASSES = [f"sign_{i}" for i in range(3)]
         ({"epochs": 1.5}, TypeError),
         ({"epochs": True}, TypeError),
         ({"learning_rate": "fast"}, TypeError),
+        ({"max_frame_step": 0}, ValueError),
+        ({"max_frame_step": 2.5}, TypeError),
     ],
 )
 def test_train_config_rejects_bad_values(kwargs: dict[str, object], error: type[Exception]) -> None:
@@ -94,3 +97,22 @@ def test_same_seed_gives_the_same_training_run(tmp_path: Path, batch: list[Landm
     assert [item.loss for item in first.history] == pytest.approx(
         [item.loss for item in second.history]
     )
+
+
+def test_frame_rate_augmentation_changes_training_and_repeats_with_the_seed(
+    tmp_path: Path, rng: np.random.Generator
+) -> None:
+    samples = [make_sample(rng, frames=12, label=label) for label in CLASSES]
+    config = Config(num_classes=3, seed=2, hidden_size=8)
+    plain = TrainConfig(epochs=3, batch_size=2, learning_rate=1e-2)
+    augmented = TrainConfig(epochs=3, batch_size=2, learning_rate=1e-2, max_frame_step=6)
+
+    without = train(config, plain, samples, samples, CLASSES, tmp_path / "a.pt")
+    first = train(config, augmented, samples, samples, CLASSES, tmp_path / "b.pt")
+    second = train(config, augmented, samples, samples, CLASSES, tmp_path / "c.pt")
+
+    losses = [item.loss for item in first.history]
+    assert losses == pytest.approx([item.loss for item in second.history])
+    assert losses != pytest.approx([item.loss for item in without.history])
+    saved = torch.load(tmp_path / "b.pt", weights_only=True)
+    assert saved["train_config"]["max_frame_step"] == 6

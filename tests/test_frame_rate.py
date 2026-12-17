@@ -7,6 +7,7 @@ from helpers import make_sample
 from sanket.frame_rate import (
     Result,
     Setting,
+    augment_frame_rate,
     cut,
     drop,
     every_kth,
@@ -250,3 +251,28 @@ def test_interpolation_does_not_change_the_plain_study(rng: np.random.Generator)
 
     assert not any(result.interpolated for result in plain)
     assert [result.mean_frames for result in plain] == [31, 7, 7]
+
+
+def test_augmentation_keeps_a_random_lower_rate_in_order() -> None:
+    sample = _numbered(30)
+    rng = np.random.default_rng(0)
+
+    counts = set()
+    for _ in range(200):
+        result = augment_frame_rate(sample, rng, max_step=6)
+        numbers = _frame_numbers(result)
+        assert numbers == sorted(set(numbers))
+        counts.add(len(numbers))
+
+    assert counts == {30, 15, 10, 8, 6, 5}  # steps 1 to 6: ceil(30 / k) frames
+
+
+def test_augmentation_with_step_one_changes_nothing() -> None:
+    sample = _numbered(9)
+
+    assert augment_frame_rate(sample, np.random.default_rng(0), max_step=1) is sample
+
+
+def test_augmentation_rejects_a_bad_step() -> None:
+    with pytest.raises(ValueError, match="max_step"):
+        augment_frame_rate(_numbered(9), np.random.default_rng(0), max_step=0)

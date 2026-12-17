@@ -15,6 +15,7 @@ from sanket.experiment import (
     SeedResult,
     mean_and_std,
     run_experiment,
+    run_name,
     run_seed,
     sha256_file,
     summarize,
@@ -89,6 +90,27 @@ def test_run_seed_saves_checkpoint_and_scores_val(tmp_path: Path, rng: np.random
     for value in (result.top1, result.top5, result.macro_f1):
         assert 0.0 <= value <= 1.0
     assert result.seconds_per_epoch > 0
+
+
+def test_run_name_adds_the_augmentation_only_when_it_is_on() -> None:
+    assert run_name("transformer", ExperimentProtocol()) == "transformer"
+    augmented = ExperimentProtocol(max_frame_step=6)
+    assert run_name("transformer", augmented) == "transformer-frame-step6"
+    assert augmented.train_config.max_frame_step == 6
+
+
+def test_augmented_run_has_its_own_folder(tmp_path: Path, rng: np.random.Generator) -> None:
+    protocol = ExperimentProtocol(
+        epochs=1, batch_size=4, learning_rate=1e-2, hidden_size=16, seeds=(0,), max_frame_step=3
+    )
+
+    run_seed("gru", 0, protocol, _samples(rng, 2), _samples(rng, 1), CLASSES, tmp_path)
+
+    assert (tmp_path / "gru-frame-step3" / "seed0.pt").is_file()
+    assert not (tmp_path / "gru").exists()
+    assert (
+        load_checkpoint(tmp_path / "gru-frame-step3" / "seed0.pt").train_config.max_frame_step == 3
+    )
 
 
 def test_same_seed_gives_same_result(tmp_path: Path, rng: np.random.Generator) -> None:
