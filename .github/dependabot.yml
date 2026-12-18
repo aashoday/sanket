@@ -26,3 +26,16 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+      timezone: "Asia/Kolkata"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "[CHR]"
+    groups:
+      npm-dependencies:
+        update-types: ["minor", "patch"]
