@@ -1,0 +1,56 @@
+{
+  "model": "transformer",
+  "parameters": 468870,
+  "protocol": {
+    "epochs": 200,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "hidden_size": 128,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "max_frame_step": 6
+  },
+  "manifest_sha256": "8f838c2bcc3f67261e512dc6b722b98349b577b8468cbfc82c625ac36e3e35fa",
+  "classes": 262,
+  "seeds": [
+    {
+      "seed": 0,
+      "best_epoch": 183,
+      "top1": 0.8147058823529412,
+      "top5": 0.961764705882353,
+      "macro_f1": 0.7740437158469946,
+      "seconds_per_epoch": 1.7610429438300002
+    },
+    {
+      "seed": 1,
+      "best_epoch": 171,
+      "top1": 0.7470588235294118,
+      "top5": 0.95,
+      "macro_f1": 0.7038446526151444,
+      "seconds_per_epoch": 1.6761820504899998
+    },
+    {
+      "seed": 2,
+      "best_epoch": 198,
+      "top1": 0.7294117647058823,
+      "top5": 0.9558823529411765,
+      "macro_f1": 0.6739656518345044,
+      "seconds_per_epoch": 1.6435054265849993
+    }
+  ],
+  "mean": {
+    "top1": 0.7637254901960784,
+    "top5": 0.9558823529411765,
+    "macro_f1": 0.7172846734322146,
+    "seconds_per_epoch": 1.6935768069683332
+  },
+  "std": {
+    "top1": 0.04502338236550994,
+    "top5": 0.005882352941176505,
+    "macro_f1": 0.051374899939508195,
+    "seconds_per_epoch": 0.06066877413245718
+  }
+}

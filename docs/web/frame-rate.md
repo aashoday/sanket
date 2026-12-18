@@ -94,3 +94,90 @@ Uneven frames stay far below: random cuts often lose the start and end of a sign
 (fewer mean frames), and long gaps are filled with straight lines. Step 1 is not
 enough, so step 2 (training with frame-rate augmentation) is needed. Interpolation
 can still be used together with a retrained model.
+
+## Step 2 of #169: training with frame-rate augmentation
+
+Each training video is shown, in each epoch, at a random step k from 1 to 6. With
+k = 1 it is unchanged. Otherwise as many frames as every k-th frame would keep are
+chosen at random, in their order, so the model sees both lower and uneven rates.
+Validation videos are not changed. The option is `--max-frame-step` (default 1: off).
+Everything else is the shared protocol: Transformer, full INCLUDE, 200 epochs, batch 16,
+hidden size 128, seeds 0, 1 and 2. Trained on Kaggle (one T4 GPU, about 1.7 s per epoch).
+
+    uv run python scripts/run_experiment.py --model transformer \
+      --manifest src/sanket/include.csv --max-frame-step 6 --learning-rate 3e-4 --device cuda
+
+### Learning rate
+
+Chosen on the validation top-1 of seed 0, as in the shared protocol: 3e-4. Seeds 1 and 2
+at 1e-3 ran in the same Kaggle session to save a second run; they were not used to
+choose. Both summaries are in `docs/results/v0.4.0/`.
+
+| Learning rate | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| 1e-3 | 0.815 | 0.747 | 0.729 | 0.764 |
+| **3e-4 (chosen)** | **0.944** | 0.947 | 0.959 | 0.950 |
+
+### Full rate
+
+Validation top-1 with all frames, against the v0.3.0 Transformer (same protocol and
+learning rate, no augmentation):
+
+| Seed | v0.3.0 | With augmentation | Change |
+|---|---|---|---|
+| 0 | 0.921 | 0.944 | +2.4 points |
+| 1 | 0.918 | 0.947 | +2.9 points |
+| 2 | 0.950 | 0.959 | +0.9 points |
+| Mean | 0.929 | 0.950 | +2.1 points |
+
+The augmentation does not cost accuracy at the full rate: it gains 2.1 points.
+
+### Lower frame rates
+
+The study above, run on each of the 3 new checkpoints (validation split, seed 0 for the
+random cuts, no interpolation):
+
+    for s in 0 1 2; do
+      uv run python scripts/frame_rate_study.py \
+        --checkpoint data/include50/checkpoints/transformer-frame-step6/seed$s.pt
+    done
+
+Top-1:
+
+| Setting | About fps | Seed 0 | Seed 1 | Seed 2 | Mean | Drop from full rate |
+|---|---|---|---|---|---|---|
+| all frames | 25.0 | 0.944 | 0.947 | 0.959 | 0.950 | |
+| even 1/2 | 12.5 | 0.938 | 0.935 | 0.941 | 0.938 | 1.2 points |
+| even 1/3 | 8.3 | 0.929 | 0.947 | 0.944 | 0.940 | 1.0 points |
+| even 1/5 | 5.0 | 0.929 | 0.932 | 0.926 | 0.929 | 2.1 points |
+| even 1/6 | 4.2 | 0.906 | 0.915 | 0.926 | 0.916 | 3.4 points |
+| random 1/2 | 12.5 | 0.935 | 0.932 | 0.941 | 0.936 | 1.4 points |
+| random 1/3 | 8.3 | 0.926 | 0.926 | 0.929 | 0.927 | 2.3 points |
+| random 1/5 | 5.0 | 0.879 | 0.868 | 0.900 | 0.882 | 6.8 points |
+| random 1/6 | 4.2 | 0.879 | 0.844 | 0.876 | 0.867 | 8.3 points |
+
+Rule at about 5 fps (at most 5 points below the full rate of the same seed):
+
+| Seed | even 1/5 | Result | random 1/5 | Result |
+|---|---|---|---|---|
+| 0 | 1.5 points | passes | 6.5 points | fails |
+| 1 | 1.5 points | passes | 7.9 points | fails |
+| 2 | 3.2 points | passes | 5.9 points | fails |
+
+Before the augmentation, the released model fell to 0.471 (even 1/5) and 0.368
+(random 1/5).
+
+With `--interpolate`, the new models do slightly worse at 5 fps (mean 0.916 for even
+1/5, 0.874 for random 1/5), so interpolation is not needed with them.
+
+### Decision
+
+- **Steady 5 fps passes on all 3 seeds** (at most 3.2 points below the full rate), and
+  the full rate gains 2.1 points.
+- Uneven 5 fps misses the rule by 0.9 to 2.9 points. Random cuts can leave long gaps
+  that a browser sending frames at a steady rate does not have. The maintainers decided
+  that steady 5 fps is enough to close #169, with no more tuning for uneven frames.
+- For Practice: the browser should send frames at a steady rate of about 5 fps or more,
+  without interpolation, to the new Transformer seed 2 (the best on validation, 0.959),
+  exported to ONNX as in `onnx.md`. The checkpoints and the ONNX file are not in the
+  repository. The test split was not used.

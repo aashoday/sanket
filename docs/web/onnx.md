@@ -1,8 +1,11 @@
 # The Transformer in ONNX
 
-The browser cannot run PyTorch, so the released Transformer (v0.3.0, seed 2) is
-exported to [ONNX](https://onnx.ai) with `scripts/export_onnx.py`. The ONNX file is
-not in the repository: it is made from the checkpoint with one command.
+The browser cannot run PyTorch, so the Transformer is exported to
+[ONNX](https://onnx.ai) with `scripts/export_onnx.py`. Since #169 this is the model
+trained with frame-rate augmentation, seed 2 (validation top-1 0.959), which still works
+at about 5 frames per second; the v0.3.0 model does not (see `frame-rate.md`). The ONNX
+file and the checkpoint are not in the repository: the file is made from the checkpoint
+with one command.
 
 ## Make the file
 
@@ -10,15 +13,15 @@ Install the optional ONNX packages (they are installed by default with `uv sync`
 `uv sync --no-group onnx` leaves them out), then run:
 
     uv run python scripts/export_onnx.py \
-      --checkpoint data/include50/checkpoints/transformer-colab/seed2.pt \
-      --output data/include50/onnx/transformer-seed2.onnx \
+      --checkpoint data/include50/checkpoints/transformer-frame-step6/seed2.pt \
+      --output data/include50/onnx/transformer-frame-step6-seed2.onnx \
       --manifest src/sanket/include.csv --compare 50 --golden web/lib/fixtures/onnx-golden.json
 
 | | |
 |---|---|
-| Checkpoint SHA-256 | `0c5f2980090664b53cd2ac413b3223b12ea03d9c16c59cdbf8f0fa61f969ea5d` |
-| ONNX file | `transformer-seed2.onnx`, one file, 2,079,453 bytes |
-| ONNX SHA-256 | `ba7d44b12f032210bf1f1f3ef5d07665350428f2d43aa08208c46cdd866a4e2b` |
+| Checkpoint SHA-256 | `2109ffc69c0c33a18360d094ebd3b03686a907d24f3f0d58040879c6ba2648e7` |
+| ONNX file | `transformer-frame-step6-seed2.onnx`, one file, 2,079,453 bytes |
+| ONNX SHA-256 | `39fbb4ff01a2416372f6a088ebcbd4ee9583aa835ac7132c9c36c460c4d06557` |
 | Opset | 18 (made with torch 2.15.0, the dynamo exporter) |
 
 The SHA-256 of the ONNX file can change with another version of torch or onnx.
@@ -45,13 +48,13 @@ ONNX Runtime (CPU). The test split was not used.
 
 | | Result | Needed |
 |---|---|---|
-| Largest difference of a score | 1.53e-05 | 1e-04 or less |
+| Largest difference of a score | 1.34e-05 | 1e-04 or less |
 | Same top-1 sign | 50 of 50 (100%) | 100% |
 
 ## Golden vectors for the web code
 
 [`web/lib/fixtures/onnx-golden.json`](../../web/lib/fixtures/onnx-golden.json)
-(162,679 bytes) holds 5 validation videos, cut to their first 12 frames, with
+(162,615 bytes) holds 5 validation videos, cut to their first 12 frames, with
 coordinates rounded to 6 decimals. For each video it gives the
 inputs (`landmarks`, `mask` as 0/1, `frames`), the expected `scores` from PyTorch
 and the `top1` sign. The web code can run the ONNX file on these inputs and check
