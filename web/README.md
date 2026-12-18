@@ -18,6 +18,22 @@ npm run dev
 
 Open <http://localhost:3000>. Pages: `/`, `/learn`, `/practice`.
 
+## Sign model (ONNX)
+
+The sign model and the ONNX Runtime files are not in git. Make the model first, as in
+`docs/web/onnx.md` (it is written to `data/include50/onnx/`), then run this in `web/`:
+
+    mkdir -p public/models public/ort
+    cp ../data/include50/onnx/transformer-frame-step6-seed2.onnx public/models/
+    cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{wasm,mjs} public/ort/
+
+`lib/classifier.ts` packs a normalised video into the model inputs and gives the scores
+and the top 5 signs. `lib/classifier-client.ts` runs it in a Web Worker
+(`lib/classifier.worker.ts`). The test page `/spike/onnx` checks the model on the golden
+vectors and times it (see `docs/web/onnx-browser.md`). `lib/classes.json` holds the 262
+sign names, in the order of the scores. It is the `classes` list of `onnx-golden.json`,
+and a test checks that the two match.
+
 ## Test and check
 
 ```bash
@@ -34,10 +50,10 @@ npm run build
 web code gives the same results as Python on them. Do not edit them by hand: run the
 script again from the repository root.
 
-| File                    | Made by                                                    | Used by                 |
-| ----------------------- | ---------------------------------------------------------- | ----------------------- |
-| `normalize-golden.json` | `scripts/make_normalize_golden.py`                         | `lib/normalize.test.ts` |
-| `onnx-golden.json`      | `scripts/export_onnx.py --golden` (see `docs/web/onnx.md`) | the ONNX model tests    |
+| File                    | Made by                                                    | Used by                  |
+| ----------------------- | ---------------------------------------------------------- | ------------------------ |
+| `normalize-golden.json` | `scripts/make_normalize_golden.py`                         | `lib/normalize.test.ts`  |
+| `onnx-golden.json`      | `scripts/export_onnx.py --golden` (see `docs/web/onnx.md`) | `lib/classifier.test.ts` |
 
 `normalize-golden.json` holds 5 validation videos, cut to their first 8 frames: the raw
 landmarks (6 decimals), the mask and the output of Python `normalize`. With 12 frames, as
