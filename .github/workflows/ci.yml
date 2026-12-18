@@ -185,7 +185,7 @@ jobs:
       - run: npm test
       - run: npm run format:check
       - run: npm run build
-          
+
   ci-ok:
     name: ci-ok
     runs-on: ubuntu-latest
