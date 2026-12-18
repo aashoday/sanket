@@ -13,7 +13,7 @@ from sanket.config import Config
 from sanket.landmarks import LandmarkSample
 from sanket.metrics import Metrics, classification_metrics
 from sanket.registry import build_model
-from sanket.training import TrainConfig, make_batches
+from sanket.training import TrainConfig, make_batches, saved_train_config
 
 _CHECKPOINT_KEYS = ("model_state", "config", "train_config", "classes", "epoch", "val_accuracy")
 
@@ -125,7 +125,7 @@ def make_report(evaluation: Evaluation, checkpoint: Checkpoint, split: str) -> d
             "epoch": checkpoint.epoch,
             "val_accuracy": checkpoint.val_accuracy,
             "config": asdict(checkpoint.config),
-            "train_config": asdict(checkpoint.train_config),
+            "train_config": saved_train_config(checkpoint.train_config),
         },
     }
 

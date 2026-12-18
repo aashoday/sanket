@@ -134,8 +134,9 @@ The augmentation does not cost accuracy at the full rate: it gains 2.1 points.
 
 ### Lower frame rates
 
-The study above, run on each of the 3 new checkpoints (validation split, seed 0 for the
-random cuts, no interpolation):
+The study above, run on each of the 3 new checkpoints of the 3e-4 run (validation split,
+seed 0 for the random cuts, no interpolation). The 1e-3 trial saves to the same folder
+name, so the SHA-256 of seed 2 in `onnx.md` is the check that the right one is used.
 
     for s in 0 1 2; do
       uv run python scripts/frame_rate_study.py \

@@ -206,6 +206,18 @@ def _to_tensors(
     )
 
 
+def saved_train_config(train_config: TrainConfig) -> dict[str, object]:
+    """The training settings as written to checkpoints and reports.
+
+    ``max_frame_step`` is left out when augmentation is off, so plain checkpoints and
+    reports stay the same as before it was added, and older code can still read them.
+    """
+    saved = asdict(train_config)
+    if train_config.max_frame_step == 1:
+        del saved["max_frame_step"]
+    return saved
+
+
 def _save_checkpoint(
     path: Path,
     model: nn.Module,
@@ -222,7 +234,7 @@ def _save_checkpoint(
         {
             "model_state": {name: value.cpu() for name, value in model.state_dict().items()},
             "config": asdict(config),
-            "train_config": asdict(train_config),
+            "train_config": saved_train_config(train_config),
             "classes": list(classes),
             "epoch": epoch,
             "val_accuracy": val_accuracy,

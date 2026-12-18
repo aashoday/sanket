@@ -9,6 +9,12 @@ with one command.
 
 ## Make the file
 
+The trial at learning rate 1e-3 saves to the same folder name
+(`transformer-frame-step6`), so check first that the checkpoint is the chosen 3e-4 one.
+The SHA-256 must be the one in the table below:
+
+    shasum -a 256 data/include50/checkpoints/transformer-frame-step6/seed2.pt
+
 Install the optional ONNX packages (they are installed by default with `uv sync`;
 `uv sync --no-group onnx` leaves them out), then run:
 

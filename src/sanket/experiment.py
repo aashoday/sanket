@@ -157,13 +157,17 @@ def summarize(
 
     The std is ``None`` (JSON ``null``) when there is only one seed.
     """
+    saved_protocol = asdict(protocol)
+    if protocol.max_frame_step == 1:
+        # Left out when off, so plain summaries match the earlier ones in comparisons.
+        del saved_protocol["max_frame_step"]
     stats = {
         name: mean_and_std([getattr(result, name) for result in results]) for name in _SUMMARISED
     }
     return {
         "model": model,
         "parameters": parameters,
-        "protocol": asdict(protocol),
+        "protocol": saved_protocol,
         "manifest_sha256": manifest_sha256,
         "classes": num_classes,
         "seeds": [asdict(result) for result in results],

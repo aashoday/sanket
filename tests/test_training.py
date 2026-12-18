@@ -79,7 +79,8 @@ def test_model_overfits_a_tiny_set_and_saves_the_best_checkpoint(
     saved = torch.load(checkpoint, weights_only=True)
     assert saved["classes"] == CLASSES
     assert saved["config"] == asdict(config)
-    assert saved["train_config"] == asdict(train_config)
+    # Augmentation is off, so the format is the one from before max_frame_step.
+    assert saved["train_config"] == {"epochs": 100, "batch_size": 3, "learning_rate": 1e-2}
     assert saved["epoch"] == result.best_epoch
     model = SignGRU(saved["config"]["num_classes"], saved["config"]["hidden_size"])
     model.load_state_dict(saved["model_state"])
@@ -116,3 +117,5 @@ def test_frame_rate_augmentation_changes_training_and_repeats_with_the_seed(
     assert losses != pytest.approx([item.loss for item in without.history])
     saved = torch.load(tmp_path / "b.pt", weights_only=True)
     assert saved["train_config"]["max_frame_step"] == 6
+    plain_saved = torch.load(tmp_path / "a.pt", weights_only=True)
+    assert "max_frame_step" not in plain_saved["train_config"]  # readable by older code

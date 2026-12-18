@@ -149,6 +149,15 @@ def test_summary_mean_and_std() -> None:
     assert summary["manifest_sha256"] == "abc"
 
 
+def test_summary_writes_the_frame_step_only_when_augmentation_is_on() -> None:
+    plain = summarize("gru", PROTOCOL, "abc", 4, 123, [_result(0, 0.8)])
+    augmented = ExperimentProtocol(max_frame_step=6)
+    with_step = summarize("gru", augmented, "abc", 4, 123, [_result(0, 0.8)])
+
+    assert "max_frame_step" not in plain["protocol"]  # same as summaries made before it
+    assert with_step["protocol"]["max_frame_step"] == 6
+
+
 def test_summary_with_one_seed_is_json_safe() -> None:
     summary = summarize("gru", PROTOCOL, "abc", 4, 123, [_result(0, 0.8)])
 
