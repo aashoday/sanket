@@ -8,41 +8,60 @@ import { saveFrames } from "./report";
 
 export default function LandmarkSpikePage() {
     const videoRef = useRef<HTMLVideoElement>(null);
-    const [file, setFile] = useState<File | null>(null);
+    const [files, setFiles] = useState<File[]>([]);
     const [label, setLabel] = useState("");
     const [fps, setFps] = useState(25);
     const [delegate, setDelegate] = useState<Delegate>("CPU");
     const [status, setStatus] = useState("Choose a video.");
     const [busy, setBusy] = useState(false);
 
+    /** One JSON per video, named after the video file. Several files: batch mode (#160). */
     async function extract() {
         const video = videoRef.current;
-        if (!video || !file) return;
+        if (!video || !files.length) return;
         setBusy(true);
-        setStatus("Loading the model...");
-        try {
-            const { frames, detectMs } = await extractVideo(video, file, fps, delegate, setStatus);
-            const name = file.name.replace(/\.[^.]+$/, "");
-            const hands = saveFrames(frames, label, name);
-            const speed = ((1000 * frames.length) / detectMs).toFixed(1);
-            setStatus(`${delegate}: ${frames.length} frames, ${speed} fps, ${hands}`);
-        } catch (error) {
-            setStatus(error instanceof Error ? error.message : String(error));
-        } finally {
-            setBusy(false);
+        const failed: string[] = [];
+        let last = "";
+        for (const [index, file] of files.entries()) {
+            const prefix = files.length > 1 ? `Video ${index + 1}/${files.length}: ` : "";
+            setStatus(`${prefix}loading the model...`);
+            try {
+                const { frames, detectMs } = await extractVideo(
+                    video,
+                    file,
+                    fps,
+                    delegate,
+                    (message) => setStatus(prefix + message),
+                );
+                const name = file.name.replace(/\.[^.]+$/, "");
+                const hands = saveFrames(frames, label, name);
+                const speed = ((1000 * frames.length) / detectMs).toFixed(1);
+                last = `${delegate}: ${frames.length} frames, ${speed} fps, ${hands}`;
+            } catch (error) {
+                const reason = error instanceof Error ? error.message : String(error);
+                failed.push(`${file.name} (${reason})`);
+            }
         }
+        if (files.length === 1) setStatus(failed.length ? failed[0] : last);
+        else {
+            const saved = files.length - failed.length;
+            const errors = failed.length ? ` Failed: ${failed.join(", ")}` : "";
+            setStatus(`Saved ${saved} of ${files.length} JSON files.${errors}`);
+        }
+        setBusy(false);
     }
 
     return (
         <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
             <h1 className="text-2xl font-semibold">Landmark spike</h1>
             <label>
-                Video file
+                Video files (choose several for batch mode)
                 <input
                     type="file"
                     accept="video/*"
+                    multiple
                     className="block w-full"
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
                 />
             </label>
             <label>
@@ -76,10 +95,10 @@ export default function LandmarkSpikePage() {
             </label>
             <button
                 className="rounded border p-2 font-medium disabled:opacity-50"
-                disabled={!file || busy || fps <= 0}
+                disabled={!files.length || busy || fps <= 0}
                 onClick={extract}
             >
-                Extract
+                {files.length > 1 ? `Extract ${files.length} videos` : "Extract"}
             </button>
             <p role="status">{status}</p>
             <video ref={videoRef} className="w-full" muted playsInline preload="auto" />
