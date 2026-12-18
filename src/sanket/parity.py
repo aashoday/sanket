@@ -79,11 +79,12 @@ class VideoResult:
 
     @property
     def agree(self) -> bool:
-        return self.browser.top1 == self.python.top1
+        """Both landmarks were usable and give the same sign."""
+        return self.python.top1 is not None and self.browser.top1 == self.python.top1
 
     @property
     def drop(self) -> float:
-        """How much lower the browser's probability for the right sign is."""
+        """How much lower the browser's probability for the right sign is (negative: higher)."""
         return self.python.true_probability - self.browser.true_probability
 
 
@@ -154,8 +155,8 @@ def summarize(results: Sequence[VideoResult]) -> dict[str, object]:
 
 
 def biggest_differences(results: Sequence[VideoResult], count: int) -> list[VideoResult]:
-    """The videos where the browser lowers the right sign's probability the most."""
-    return sorted(results, key=lambda r: r.drop, reverse=True)[:count]
+    """The videos where the browser changes the right sign's probability the most."""
+    return sorted(results, key=lambda r: abs(r.drop), reverse=True)[:count]
 
 
 def as_dict(result: VideoResult) -> dict[str, object]:

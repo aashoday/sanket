@@ -44,9 +44,13 @@ export default function LandmarkSpikePage() {
         }
         if (files.length === 1) setStatus(failed.length ? failed[0] : last);
         else {
-            const saved = files.length - failed.length;
+            // The browser may still block a download, so count the files in Downloads.
+            const requested = files.length - failed.length;
             const errors = failed.length ? ` Failed: ${failed.join(", ")}` : "";
-            setStatus(`Saved ${saved} of ${files.length} JSON files.${errors}`);
+            setStatus(
+                `Requested ${requested} of ${files.length} JSON downloads. ` +
+                    `Check that all ${requested} files are in Downloads.${errors}`,
+            );
         }
         setBusy(false);
     }

@@ -16,8 +16,10 @@ signs on both.
 - Model: `transformer-frame-step6-seed2.onnx` (#169), run with ONNX Runtime on the CPU.
   Both sets of landmarks are normalised the same way before scoring.
 
-Videos and JSON files are not committed. To run it again, save the 50 JSON files in
-`data/include50/parity-browser/`, then:
+Videos and JSON files are not committed. To run it again, start from an empty
+`data/include50/parity-browser/` and an empty Downloads folder, so that no old file is
+read. The page only asks Chrome to download each file, so check that exactly 50 JSON
+files arrived and move them to that folder, then:
 
     uv run python scripts/compare_browser_landmarks.py --browser data/include50/parity-browser
 
@@ -35,17 +37,21 @@ Videos and JSON files are not committed. To run it again, save the 50 JSON files
 landmarks for every video. The one wrong video is wrong on both: MVI_5139, "cold",
 read as "hot".
 
-The 5 videos where the browser lowers the probability of the right sign the most:
+The videos where the browser changes the probability of the right sign the most. A
+positive drop means the browser gives the right sign a lower probability than Python;
+a negative drop, a higher one.
 
 | Video | Sign | Top-1 (both) | Drop in p(sign) |
 |---|---|---|---|
-| MVI_5301 | warm | warm | 0.21 |
-| MVI_9622 | flat | flat | 0.12 |
-| MVI_9228 | wide | wide | 0.04 |
-| MVI_9719 | sad | sad | 0.01 |
-| MVI_9218 | long | long | 0.00 |
+| MVI_5301 | warm | warm | +0.21 |
+| MVI_9622 | flat | flat | +0.12 |
+| MVI_9228 | wide | wide | +0.04 |
+| MVI_9823 | dead | dead | -0.03 |
+| MVI_5150 | new | new | -0.01 |
+| MVI_9719 | sad | sad | +0.01 |
+| MVI_9850 | Deaf | Deaf | -0.01 |
 
-In the other 45 videos, the browser lowers it by less than 0.005, or not at all.
+In the other 43 videos, the probability changes by less than 0.005.
 
 ## Decision
 

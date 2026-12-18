@@ -124,6 +124,19 @@ def test_browser_landmarks_without_shoulders_count_as_unusable(rng: np.random.Ge
     assert result.python.top1 == "sign_a"
 
 
+def test_two_unusable_samples_do_not_agree(rng: np.random.Generator) -> None:
+    python, browser = _video(rng), _video(rng)
+    for sample in (python, browser):
+        sample.mask[:, LEFT_SHOULDER] = False
+        sample.landmarks[:, LEFT_SHOULDER] = 0
+
+    result = compare_video("a/MVI_1.MOV", "sign_a", python, browser, CLASSES, _picks(0))
+
+    assert result.python.top1 is None
+    assert result.browser.top1 is None
+    assert not result.agree
+
+
 def test_a_model_with_the_wrong_number_of_scores_is_rejected(rng: np.random.Generator) -> None:
     with pytest.raises(ValueError, match="3 scores"):
         compare_video(
@@ -178,3 +191,14 @@ def test_biggest_differences_come_first(rng: np.random.Generator) -> None:
     worst = biggest_differences(results, 1)
 
     assert [r.path for r in worst] == ["a/MVI_1.MOV"]
+
+
+def test_biggest_differences_include_browser_improvements(rng: np.random.Generator) -> None:
+    lower = _results(rng, [False])[0]  # browser lowers p(sign)
+    higher = VideoResult("a/MVI_9.MOV", "sign_a", lower.browser, lower.python)
+    small = _results(rng, [True])[0]
+
+    worst = biggest_differences([small, lower, higher], 2)
+
+    assert higher.drop == pytest.approx(-lower.drop)
+    assert {r.path for r in worst} == {lower.path, higher.path}
