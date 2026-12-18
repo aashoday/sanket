@@ -61,3 +61,13 @@ in `onnx-golden.json`, the file would be over the 200 KB limit. To make it again
 this from the repository root:
 
     uv run python scripts/make_normalize_golden.py
+
+## CI
+
+Every pull request runs the `web` job in `.github/workflows/ci.yml`. It has no path filter, so it always runs. It uses the Node version in `.nvmrc` and runs `npm ci`, then lint, typecheck, test, format check and build. The `ci-ok` gate fails if any of them fails.
+
+Run the same checks locally from `web/`:
+
+```bash
+npm ci && npm run lint && npm run typecheck && npm test && npm run format:check && npm run build
+```
