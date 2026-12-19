@@ -118,6 +118,19 @@ describe("validateContent", () => {
         expect(pathsOf({})).toEqual(["units", "lessons", "signs"]);
         expect(pathsOf(null)).toEqual(["(root)"]);
     });
+    it("rejects a reviewer and a step that are only spaces", () => {
+        const content = makeContent();
+        content.signs[2].status = "approved";
+        content.signs[2].reviewer = "   ";
+        content.signs[2].steps = ["  "];
+        expect(pathsOf(content)).toEqual(["signs[2].steps[0]", "signs[2].reviewer"]);
+    });
+
+    it("rejects a word that is only spaces", () => {
+        const content = makeContent();
+        content.signs[0].word = " ";
+        expect(pathsOf(content)).toEqual(["signs[0].word"]);
+    });
 });
 
 describe("changeClip", () => {

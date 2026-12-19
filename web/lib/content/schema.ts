@@ -14,46 +14,49 @@ export const slugSchema = z
         "Use lowercase letters, digits and single hyphens, for example thank-you.",
     );
 
+/** Text that cannot be empty and cannot be only spaces. */
+const textSchema = z.string().trim().min(1, "Write some text. Spaces alone are not text.");
+
 export const REVIEW_STATUSES = ["draft", "in_review", "approved"] as const;
 
 export const reviewStatusSchema = z.enum(REVIEW_STATUSES);
 
 /** The avatar clip of one sign. The version goes up each time the clip changes. */
 export const clipSchema = z.object({
-    file: z.string().min(1),
+    file: textSchema,
     version: z.number().int().positive(),
 });
 
 export const signSchema = z.object({
     slug: slugSchema,
     /** The English word that the learner sees. */
-    word: z.string().min(1),
+    word: textSchema,
     /** The INCLUDE class, for example "48. Hello". It is null if no class matches. */
-    includeClass: z.string().min(1).nullable(),
+    includeClass: textSchema.nullable(),
     /** False if Practice must not offer this sign (see docs/web/curriculum.md). */
     practice: z.boolean().default(true),
     /** "How to sign it": short numbered steps, written for the learner. */
-    steps: z.array(z.string().min(1)),
+    steps: z.array(textSchema),
     /** The avatar clip. It is null until the creator delivers it. */
     clip: clipSchema.nullable(),
-    regionalNote: z.string().min(1).nullable(),
+    regionalNote: textSchema.nullable(),
     status: reviewStatusSchema,
     /** The signer who approved the sign. */
-    reviewer: z.string().min(1).nullable(),
+    reviewer: textSchema.nullable(),
     /** The date of the last change, as YYYY-MM-DD. */
     updated: z.iso.date(),
 });
 
 export const lessonSchema = z.object({
     id: slugSchema,
-    title: z.string().min(1),
+    title: textSchema,
     /** Sign slugs, in the order that the lesson shows them. */
     signs: z.array(slugSchema).min(1),
 });
 
 export const unitSchema = z.object({
     id: slugSchema,
-    title: z.string().min(1),
+    title: textSchema,
     /** Lesson ids, in the order that the course map shows them. */
     lessons: z.array(slugSchema).min(1),
 });

@@ -50,6 +50,7 @@ learner sees.
 A slug has lowercase letters, digits and single hyphens, for example `thank-you`. It cannot start or
 end with a hyphen. It cannot have two hyphens together. This is a little stricter than the rule in
 `avatar-spec.md`.
+Text fields cannot be empty or only spaces. A field that can be `null` is `null` when it has no text.
 
 ## Rules
 
