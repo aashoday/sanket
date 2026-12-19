@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { frameArrays } from "./landmarks";
+import { assignHands, frameArrays, frameArraysFromPoseHands } from "./landmarks";
 
 const point = { x: 0.5, y: 0.25, z: -0.1, visibility: 1 };
 const region = (length: number) => [Array.from({ length }, () => point)];
@@ -32,5 +32,68 @@ describe("frameArrays", () => {
         expect(() => frameArrays({ ...empty, leftHandLandmarks: region(20) }, 1)).toThrow(
             "leftHandLandmarks has 20 points, expected 21",
         );
+    });
+});
+
+// Pose with both wrists at y = 0.5: left wrist (index 15) at x = 0.8, right (16) at x = 0.2.
+const pose = Array.from({ length: 33 }, (_, i) => ({
+    x: i === 15 ? 0.8 : i === 16 ? 0.2 : 0.5,
+    y: 0.5,
+    z: 0,
+    visibility: 1,
+}));
+// A hand whose 21 points all sit at (x, 0.5), so its wrist is at x.
+const handAt = (x: number) =>
+    Array.from({ length: 21 }, () => ({ x, y: 0.5, z: 0, visibility: 1 }));
+
+describe("assignHands", () => {
+    it("gives a single hand to the nearer wrist", () => {
+        const near = handAt(0.8);
+        expect(assignHands(pose, [near])).toEqual({ left: near });
+        expect(assignHands(pose, [handAt(0.2)])).toEqual({ right: expect.any(Array) });
+    });
+
+    it("pairs two hands by total wrist distance, whatever their order", () => {
+        const nearRight = handAt(0.2);
+        const nearLeft = handAt(0.8);
+        // Straight pairing costs 0.6 + 0.6 = 1.2; swapped costs 0 + 0 = 0.
+        expect(assignHands(pose, [nearRight, nearLeft])).toEqual({
+            left: nearLeft,
+            right: nearRight,
+        });
+    });
+
+    it("drops hands when there is no pose or no hand", () => {
+        expect(assignHands(undefined, [handAt(0.8)])).toEqual({});
+        expect(assignHands([], [handAt(0.8)])).toEqual({});
+        expect(assignHands(pose, [])).toEqual({});
+    });
+
+    it("rejects a pose with the wrong number of points", () => {
+        expect(() => assignHands(pose.slice(0, 32), [handAt(0.8)])).toThrow(
+            "pose has 32 points, expected 33",
+        );
+    });
+});
+
+describe("frameArraysFromPoseHands", () => {
+    it("fills pose and left-hand slots and scales x by the aspect", () => {
+        const { points, mask } = frameArraysFromPoseHands(
+            { landmarks: [pose] },
+            { landmarks: [handAt(0.8)] },
+            2,
+        );
+
+        expect(mask.filter(Boolean)).toHaveLength(33 + 21);
+        expect(mask.slice(33, 54).every(Boolean)).toBe(true);
+        expect(mask.slice(54).some(Boolean)).toBe(false);
+        expect(points[15][0]).toBeCloseTo(1.6);
+        expect(points[33][0]).toBeCloseTo(1.6);
+    });
+
+    it("returns an all-false mask when nothing is detected", () => {
+        const { mask } = frameArraysFromPoseHands({ landmarks: [] }, { landmarks: [] }, 1);
+
+        expect(mask.some(Boolean)).toBe(false);
     });
 });
