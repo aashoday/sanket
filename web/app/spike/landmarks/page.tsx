@@ -16,12 +16,14 @@ export default function LandmarkSpikePage() {
     const [extractor, setExtractor] = useState<"holistic" | "pose-lite" | "pose-full">("holistic");
     const [status, setStatus] = useState("Choose a video.");
     const [busy, setBusy] = useState(false);
+    const [log, setLog] = useState<string[]>([]);
 
     /** One JSON per video, named after the video file. Several files: batch mode (#160). */
     async function extract() {
         const video = videoRef.current;
         if (!video || !files.length) return;
         setBusy(true);
+        setLog([]);
         const failed: string[] = [];
         let last = "";
         for (const [index, file] of files.entries()) {
@@ -63,6 +65,7 @@ export default function LandmarkSpikePage() {
                 const reason = error instanceof Error ? error.message : String(error);
                 failed.push(`${file.name} (${reason})`);
             }
+            setLog((lines) => [...lines, `${name}: ${last}`]);
         }
         if (files.length === 1) setStatus(failed.length ? failed[0] : last);
         else {
@@ -139,6 +142,7 @@ export default function LandmarkSpikePage() {
                 {files.length > 1 ? `Extract ${files.length} videos` : "Extract"}
             </button>
             <p role="status">{status}</p>
+            <pre className="overflow-x-auto text-xs">{log.join("\n")}</pre>
             <video ref={videoRef} className="w-full" muted playsInline preload="auto" />
             <Camera delegate={delegate} label={label} />
         </main>
