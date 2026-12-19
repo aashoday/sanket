@@ -11,6 +11,7 @@ Status: draft. The validation results are in. The signer review is pending.
 - Each lesson has 4 to 6 signs. Unit 1, lesson 2 has 4 signs.
 - Signs come from the categories Greetings, People, Colours and Days_and_Time.
 - No sign comes from the 18 classes that have no validation video.
+- The `Slug` column is the name of the avatar clip file for each sign (see `docs/web/avatar-spec.md`). Do not change a slug after the creator starts work.
 
 | Unit | Name | Lesson 1 | Lesson 2 |
 |---|---|---|---|
@@ -39,45 +40,45 @@ Status: draft. The validation results are in. The signer review is pending.
 
 ## Signs
 
-| # | English word | INCLUDE class | Category | Unit | Lesson | Val (seed 2) | Practice | Review note |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Hello | 48. Hello | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
-| 2 | How are you | 49. How are you | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
-| 3 | Alright | 50. Alright | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
-| 4 | Thank you | 55. Thank you | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
-| 5 | Pleased | 56. Pleased | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
-| 6 | Good Morning | 51. Good Morning | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
-| 7 | Good afternoon | 52. Good afternoon | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
-| 8 | Good evening | 53. Good evening | Greetings | 1 | 2 | 1/1 | yes | Needs fluent signer |
-| 9 | Good night | 54. Good night | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
-| 10 | Mother | 60. Mother | People | 2 | 1 | 1/2 | no (weak) | Needs fluent signer |
-| 11 | Father | 61. Father | People | 2 | 1 | 1/2 | no (weak) | Needs fluent signer |
-| 12 | Brother | 66. Brother | People | 2 | 1 | 1/2 | no (weak) | Needs fluent signer |
-| 13 | Sister | 67. Sister | People | 2 | 1 | 2/2 | yes | Needs fluent signer |
-| 14 | Baby | 63. Baby | People | 2 | 1 | 0/2 | no (weak) | Needs fluent signer |
-| 15 | Son | 58. Son | People | 2 | 2 | 1/1 | yes | Needs fluent signer |
-| 16 | Daughter | 59. Daughter | People | 2 | 2 | 2/2 | yes | Needs fluent signer |
-| 17 | Grandfather | 69. Grandfather | People | 2 | 2 | 1/1 | yes | Needs fluent signer |
-| 18 | Grandmother | 70. Grandmother | People | 2 | 2 | 1/1 | yes | Needs fluent signer |
-| 19 | Friend | 81. Friend | People | 2 | 2 | 2/2 | yes | Needs fluent signer |
-| 20 | Family | 68. Family | People | 2 | 2 | 1/1 | yes | Needs fluent signer |
-| 21 | Red | 47. Red | Colours | 3 | 1 | 1/1 | yes | Needs fluent signer |
-| 22 | Green | 48. Green | Colours | 3 | 1 | 2/2 | yes | Needs fluent signer |
-| 23 | Blue | 49. Blue | Colours | 3 | 1 | 2/2 | yes | Needs fluent signer |
-| 24 | Yellow | 50. Yellow | Colours | 3 | 1 | 1/2 | no (weak) | Needs fluent signer |
-| 25 | Black | 54. Black | Colours | 3 | 1 | 2/2 | yes | Needs fluent signer |
-| 26 | White | 55. White | Colours | 3 | 2 | 1/1 | yes | Needs fluent signer |
-| 27 | Brown | 51. Brown | Colours | 3 | 2 | 2/2 | yes | Needs fluent signer |
-| 28 | Pink | 52. Pink | Colours | 3 | 2 | 2/2 | yes | Needs fluent signer |
-| 29 | Orange | 53. Orange | Colours | 3 | 2 | 1/2 | no (weak) | Needs fluent signer |
-| 30 | Grey | 56. Grey | Colours | 3 | 2 | 2/2 | yes | Needs fluent signer |
-| 31 | Monday | 67. Monday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
-| 32 | Tuesday | 68. Tuesday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
-| 33 | Wednesday | 69. Wednesday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
-| 34 | Thursday | 70. Thursday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
-| 35 | Friday | 71. Friday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
-| 36 | Saturday | 72. Saturday | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
-| 37 | Sunday | 66. Sunday | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
-| 38 | Today | 73. Today | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
-| 39 | Tomorrow | 74. Tomorrow | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
-| 40 | Yesterday | 75. Yesterday | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
+| # | English word | Slug | INCLUDE class | Category | Unit | Lesson | Val (seed 2) | Practice | Review note |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Hello | hello | 48. Hello | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
+| 2 | How are you | how-are-you | 49. How are you | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
+| 3 | Alright | alright | 50. Alright | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
+| 4 | Thank you | thank-you | 55. Thank you | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
+| 5 | Pleased | pleased | 56. Pleased | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
+| 6 | Good Morning | good-morning | 51. Good Morning | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
+| 7 | Good afternoon | good-afternoon | 52. Good afternoon | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
+| 8 | Good evening | good-evening | 53. Good evening | Greetings | 1 | 2 | 1/1 | yes | Needs fluent signer |
+| 9 | Good night | good-night | 54. Good night | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
+| 10 | Mother | mother | 60. Mother | People | 2 | 1 | 1/2 | no (weak) | Needs fluent signer |
+| 11 | Father | father | 61. Father | People | 2 | 1 | 1/2 | no (weak) | Needs fluent signer |
+| 12 | Brother | brother | 66. Brother | People | 2 | 1 | 1/2 | no (weak) | Needs fluent signer |
+| 13 | Sister | sister | 67. Sister | People | 2 | 1 | 2/2 | yes | Needs fluent signer |
+| 14 | Baby | baby | 63. Baby | People | 2 | 1 | 0/2 | no (weak) | Needs fluent signer |
+| 15 | Son | son | 58. Son | People | 2 | 2 | 1/1 | yes | Needs fluent signer |
+| 16 | Daughter | daughter | 59. Daughter | People | 2 | 2 | 2/2 | yes | Needs fluent signer |
+| 17 | Grandfather | grandfather | 69. Grandfather | People | 2 | 2 | 1/1 | yes | Needs fluent signer |
+| 18 | Grandmother | grandmother | 70. Grandmother | People | 2 | 2 | 1/1 | yes | Needs fluent signer |
+| 19 | Friend | friend | 81. Friend | People | 2 | 2 | 2/2 | yes | Needs fluent signer |
+| 20 | Family | family | 68. Family | People | 2 | 2 | 1/1 | yes | Needs fluent signer |
+| 21 | Red | red | 47. Red | Colours | 3 | 1 | 1/1 | yes | Needs fluent signer |
+| 22 | Green | green | 48. Green | Colours | 3 | 1 | 2/2 | yes | Needs fluent signer |
+| 23 | Blue | blue | 49. Blue | Colours | 3 | 1 | 2/2 | yes | Needs fluent signer |
+| 24 | Yellow | yellow | 50. Yellow | Colours | 3 | 1 | 1/2 | no (weak) | Needs fluent signer |
+| 25 | Black | black | 54. Black | Colours | 3 | 1 | 2/2 | yes | Needs fluent signer |
+| 26 | White | white | 55. White | Colours | 3 | 2 | 1/1 | yes | Needs fluent signer |
+| 27 | Brown | brown | 51. Brown | Colours | 3 | 2 | 2/2 | yes | Needs fluent signer |
+| 28 | Pink | pink | 52. Pink | Colours | 3 | 2 | 2/2 | yes | Needs fluent signer |
+| 29 | Orange | orange | 53. Orange | Colours | 3 | 2 | 1/2 | no (weak) | Needs fluent signer |
+| 30 | Grey | grey | 56. Grey | Colours | 3 | 2 | 2/2 | yes | Needs fluent signer |
+| 31 | Monday | monday | 67. Monday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
+| 32 | Tuesday | tuesday | 68. Tuesday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
+| 33 | Wednesday | wednesday | 69. Wednesday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
+| 34 | Thursday | thursday | 70. Thursday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
+| 35 | Friday | friday | 71. Friday | Days_and_Time | 4 | 1 | 1/1 | yes | Needs fluent signer |
+| 36 | Saturday | saturday | 72. Saturday | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
+| 37 | Sunday | sunday | 66. Sunday | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
+| 38 | Today | today | 73. Today | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
+| 39 | Tomorrow | tomorrow | 74. Tomorrow | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
+| 40 | Yesterday | yesterday | 75. Yesterday | Days_and_Time | 4 | 2 | 1/1 | yes | Needs fluent signer |
