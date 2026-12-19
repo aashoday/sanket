@@ -4,7 +4,7 @@ import { frameArrays, type FrameArrays } from "@/lib/landmarks";
 
 export type Delegate = "CPU" | "GPU";
 
-function waitFor(video: HTMLVideoElement, name: "loadeddata" | "seeked") {
+export function waitFor(video: HTMLVideoElement, name: "loadeddata" | "seeked") {
     return new Promise<void>((resolve, reject) => {
         const settle = (event: Event) => {
             video.removeEventListener(name, settle);
