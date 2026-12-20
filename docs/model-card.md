@@ -46,7 +46,8 @@ validation top-1 of the three seeds (0.959), so it is the released checkpoint.
 
 ### Validation at lower frame rates
 
-Validation split, 340 videos, top-1 mean of the 3 seeds. "Even 1/k" keeps every k-th
+Validation split, 340 videos, top-1 mean of the 3 seeds. The validation split covers 244
+of the 262 classes; the other 18 classes were not checked. "Even 1/k" keeps every k-th
 frame; "random 1/k" keeps as many frames, chosen at random in their order.
 
 | Setting | About fps | v0.3.0 seed 2 | v0.4.0 mean |
@@ -110,8 +111,9 @@ All the limits of v0.3.0 (see "Limits" below) still apply. In addition:
 
 - **Uneven frame rates.** At an uneven 5 fps the model loses 5.9 to 7.9 points on
   validation. The browser must send frames at a steady rate.
-- **Lower frame rates were checked on validation only**, 340 videos with 1 or 2 videos for
-  each class. The test numbers above are for the full frame rate.
+- **Lower frame rates were checked on validation only**: 340 videos, 1 or 2 for each of
+  244 classes, and none for the other 18 classes. The test numbers above are for the full
+  frame rate.
 - **Browser landmarks were checked on 50 videos only**, all adjectives, in Chrome on a
   laptop with the CPU delegate ([web/parity.md](web/parity.md)).
 
@@ -133,13 +135,15 @@ Training, from the repository root, on a GPU:
     uv run python scripts/run_experiment.py --model transformer \
       --manifest src/sanket/include.csv --max-frame-step 6 --learning-rate 3e-4 --device cuda
 
-The test split was read once, with this command for each seed N (0, 1 and 2). Do not use it
-to choose or tune anything.
+The test split was read once for this model, with this command for each seed N (0, 1 and
+2), writing to `docs/results/v0.4.0/test/`. Do not run it again for this model, and do not
+use it to choose or tune anything. If you must check a file, write it outside
+`docs/results`, as here, so the reported results stay as they are.
 
     uv run python scripts/evaluate_include50.py --split test \
       --manifest src/sanket/include.csv \
       --checkpoint data/include50/checkpoints/transformer-frame-step6/seedN.pt \
-      --output docs/results/v0.4.0/test/transformer-frame-step6-seedN.json
+      --output data/include50/results/transformer-frame-step6-seedN-test.json
 
 The rest of this card describes the v0.3.0 model.
 
