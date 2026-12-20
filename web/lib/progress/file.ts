@@ -14,7 +14,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** The text of a "Save a copy" file. */
 export function serialize(state: ProgressState): string {
-    return JSON.stringify({ format: FILE_FORMAT, state }, null, 2);
+    return JSON.stringify({ format: FILE_FORMAT, state });
 }
 
 /**

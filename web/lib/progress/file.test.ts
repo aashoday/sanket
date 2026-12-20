@@ -25,6 +25,17 @@ describe("serialize", () => {
         const state = makeState();
         expect(JSON.parse(serialize(state))).toEqual({ format: FILE_FORMAT, state });
     });
+
+    it("writes compact JSON, so a copy stays under the size limit of parse", () => {
+        const viewsSeen = Object.fromEntries(
+            Array.from({ length: 5000 }, (_, i) => [`sign-${i}`, ["front", "side"]]),
+        );
+        const state = { ...createInitialState(), counters: { halfSpeedWatches: {}, viewsSeen } };
+        const text = serialize(state);
+        expect(text).not.toContain("\n");
+        expect(text.length).toBeLessThan(MAX_FILE_CHARS);
+        expect(parse(text)).toEqual({ ok: true, value: state });
+    });
 });
 
 describe("parse", () => {
