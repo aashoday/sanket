@@ -1,0 +1,54 @@
+{
+  "units": [
+    {
+      "id": "greetings",
+      "title": "Greetings",
+      "lessons": ["greetings-1"]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "greetings-1",
+      "title": "Hello and thank you",
+      "signs": ["hello", "how-are-you", "thank-you"]
+    }
+  ],
+  "signs": [
+    {
+      "slug": "hello",
+      "word": "Hello",
+      "includeClass": "48. Hello",
+      "practice": true,
+      "steps": ["SAMPLE TEXT. A fluent signer must write the real steps."],
+      "clip": { "file": "hello.glb", "version": 1 },
+      "regionalNote": null,
+      "status": "in_review",
+      "reviewer": null,
+      "updated": "2026-12-19"
+    },
+    {
+      "slug": "how-are-you",
+      "word": "How are you",
+      "includeClass": "49. How are you",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": "SAMPLE TEXT. This sign may differ by region.",
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-19"
+    },
+    {
+      "slug": "thank-you",
+      "word": "Thank you",
+      "includeClass": "55. Thank you",
+      "practice": true,
+      "steps": ["SAMPLE TEXT. A fluent signer must write the real steps."],
+      "clip": { "file": "thank-you.glb", "version": 1 },
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-19"
+    }
+  ]
+}
