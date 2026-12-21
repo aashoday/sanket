@@ -13,4 +13,7 @@ describe("Button", () => {
         );
         expect(html).toContain("text-red-500");
     });
+    it("is at least 44 px tall", () => {
+        expect(renderToStaticMarkup(createElement(Button))).toContain("min-h-target");
+    });
 });
