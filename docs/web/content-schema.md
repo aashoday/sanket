@@ -1,0 +1,95 @@
+# Content schema
+
+This page describes how the Sanket course content is stored. Learn, Practice and the maintainer
+area read the same data. The code is in `web/lib/content/`. A sample is in `web/content/sample.json`.
+
+The exercises are not stored. The lesson engine makes them (8 for each lesson, see `design.md`).
+
+## Shape
+
+All content is one object with three lists:
+
+```json
+{ "units": [], "lessons": [], "signs": [] }
+```
+
+A unit lists lesson ids. A lesson lists sign slugs. The order of each list is the order that the
+learner sees.
+
+### Unit
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | slug | The unit id, for example `greetings`. |
+| `title` | text | The title that the learner sees. |
+| `lessons` | list of slugs | Lesson ids, at least 1. |
+
+### Lesson
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | slug | The lesson id, for example `greetings-1`. |
+| `title` | text | The title that the learner sees. |
+| `signs` | list of slugs | Sign slugs, at least 1. |
+
+### Sign
+
+| Field | Type | Meaning |
+|---|---|---|
+| `slug` | slug | The sign id. It is also the name of the avatar clip (see `avatar-spec.md`). |
+| `word` | text | The English word that the learner sees. |
+| `includeClass` | text or `null` | The INCLUDE class, for example `48. Hello`. `null` if no class matches. |
+| `practice` | true or false | False if Practice must not offer the sign. The default is true. |
+| `steps` | list of text | "How to sign it", in short steps. It can be empty in a draft. |
+| `clip` | `{ file, version }` or `null` | The avatar clip. `null` until the creator delivers it. |
+| `regionalNote` | text or `null` | A note about regional variants. |
+| `status` | `draft`, `in_review` or `approved` | The review status. |
+| `reviewer` | text or `null` | The signer who approved the sign. |
+| `updated` | date | The date of the last change, as `YYYY-MM-DD`. |
+
+A slug has lowercase letters, digits and single hyphens, for example `thank-you`. It cannot start or
+end with a hyphen. It cannot have two hyphens together. This is a little stricter than the rule in
+`avatar-spec.md`.
+Text fields cannot be empty or only spaces. A field that can be `null` is `null` when it has no text.
+
+## Rules
+
+`validateContent(input)` checks all rules. It returns a list of `{ path, message }`. It never
+throws. A path looks like `lessons[0].signs[2]`. If the shape is wrong, it returns only the shape
+errors, because the other rules need a valid shape.
+
+- Slugs are unique. Lesson ids are unique. Unit ids are unique.
+- Every lesson in a unit exists.
+- Every sign in a lesson exists. A sign is in one lesson only once.
+- An INCLUDE class exists in `web/lib/classes.json`.
+- A sign that is `in_review` or `approved` has a clip.
+- An `approved` sign has a reviewer and at least one step.
+
+Two functions keep the review status honest:
+
+- `changeClip(sign, clip, updated)` sets a new clip. If the version or the file changes, the sign
+  goes back to `draft` and loses its reviewer. A signer has not seen the new clip.
+- `reviewChip(sign)` gives the text of the review chip. It says "Reviewed by a signer" only for
+  `approved`. Every other status gives "Not yet reviewed by a fluent signer".
+
+`offeredInPractice(sign)` is true only if `practice` is on and the sign has an INCLUDE class.
+`docs/web/curriculum.md` lists the signs that Practice does not offer.
+
+## Example
+
+```json
+{
+    "slug": "hello",
+    "word": "Hello",
+    "includeClass": "48. Hello",
+    "practice": true,
+    "steps": ["SAMPLE TEXT. A fluent signer must write the real steps."],
+    "clip": { "file": "hello.glb", "version": 1 },
+    "regionalNote": null,
+    "status": "in_review",
+    "reviewer": null,
+    "updated": "2026-12-19"
+}
+```
+
+The steps in the sample are not real instructions. Only a fluent signer can write them.

@@ -1,8 +1,151 @@
-# Model card: Sanket Transformer (v0.3.0)
+# Model card: Sanket Transformer
 
-This card describes the model released with v0.3.0. It is a **research model**. It
-recognises 262 isolated Indian Sign Language (ISL) signs from pose landmarks. It is not a
-translator and it is not a finished product.
+This card describes two models: the frame-rate Transformer of v0.4.0, which Practice uses,
+and the Transformer released with v0.3.0. Both are **research models**. They recognise 262
+isolated Indian Sign Language (ISL) signs from pose landmarks. They are not translators and
+they are not finished products.
+
+## v0.4.0: frame-rate Transformer
+
+This model was made in #169 so that it works at the low frame rates of a browser. It has
+the same architecture, data, preprocessing and splits as the v0.3.0 model below. Only the
+training changed. The details of the frame-rate work are in
+[web/frame-rate.md](web/frame-rate.md).
+
+| | |
+|---|---|
+| Model | `SignTransformer`, the same as v0.3.0: 468,870 parameters |
+| Training change | Frame-rate augmentation, `max_frame_step` 6 |
+| Test result | Top-1 0.937 ± 0.009, top-5 0.995 ± 0.001, macro-F1 0.939 ± 0.010 (816 videos, 3 seeds) |
+| Released checkpoint | Seed 2, chosen on validation. Test top-1 0.945 |
+| Used by | Practice, through the ONNX file in [web/onnx.md](web/onnx.md) |
+
+### Training
+
+The shared protocol of v0.3.0 (Adam, cross-entropy, batch size 16, 200 epochs, seeds 0, 1
+and 2, the checkpoint of the best validation epoch), with one change: in each epoch, each
+training video is shown at a random frame step k from 1 to 6. With k = 1 it is unchanged.
+Otherwise as many frames as every k-th frame would keep are chosen at random, in their
+order. Validation and test videos are not changed.
+
+| | |
+|---|---|
+| `max_frame_step` | 6 |
+| Learning rate | 3e-4, chosen on the validation top-1 of seed 0 (1e-3 gave 0.815) |
+| Best epochs | 145, 120 and 195 for seeds 0, 1 and 2 |
+| Device | GPU (T4) on Kaggle, about 1.6 s per epoch |
+
+The summaries are in `docs/results/v0.4.0/`.
+
+### Model choice
+
+The rule was fixed in #173 before the test run: the model is chosen on validation, and the
+test result only reports it. The frame-rate model has the higher validation top-1 (0.950
+against 0.929 for v0.3.0), so Practice uses it instead of v0.3.0. Seed 2 has the best
+validation top-1 of the three seeds (0.959), so it is the released checkpoint.
+
+### Validation at lower frame rates
+
+Validation split, 340 videos, top-1 mean of the 3 seeds. The validation split covers 244
+of the 262 classes; the other 18 classes were not checked. "Even 1/k" keeps every k-th
+frame; "random 1/k" keeps as many frames, chosen at random in their order.
+
+| Setting | About fps | v0.3.0 seed 2 | v0.4.0 mean |
+|---|---|---|---|
+| all frames | 25.0 | 0.950 | 0.950 |
+| even 1/2 | 12.5 | 0.624 | 0.938 |
+| even 1/5 | 5.0 | 0.471 | 0.929 |
+| random 1/2 | 12.5 | 0.588 | 0.936 |
+| random 1/5 | 5.0 | 0.368 | 0.882 |
+
+At a steady 5 fps the model is within 5 points of its full rate on all 3 seeds. At an
+uneven 5 fps it is 5.9 to 7.9 points below. The maintainers accepted this in #169: the
+browser sends frames at a steady rate. These numbers come from validation only. The test
+split was not used for lower frame rates.
+
+### Results on the test split
+
+The test split was used one time for this model, for its three checkpoints, at the full
+frame rate only (#173). No setting was changed after the test results.
+
+| Seed | Val top-1 | Test top-1 | Test top-5 | Test macro-F1 |
+|---|---|---|---|---|
+| 0 | 0.944 | 0.939 | 0.995 | 0.945 |
+| 1 | 0.947 | 0.926 | 0.995 | 0.927 |
+| 2 (released) | 0.959 | 0.945 | 0.994 | 0.945 |
+| Mean ± std | 0.950 ± 0.008 | **0.937 ± 0.009** | 0.995 ± 0.001 | 0.939 ± 0.010 |
+
+Against the v0.3.0 Transformer (top-1 0.922 ± 0.007), the mean test top-1 is 1.5 points
+higher and top-5 is 1.1 points higher. Each seed is higher than the v0.3.0 seed with the
+same number. Quote the mean of the three seeds. One test video is 0.12 percentage points of
+top-1.
+
+The files are in `docs/results/v0.4.0/test/`.
+
+### Weakest classes on the test split
+
+The classes with the lowest mean accuracy over the 3 seeds:
+
+| Class | Test videos | Mean accuracy |
+|---|---|---|
+| 62. Parent | 4 | 0.25 |
+| 72. Wife | 4 | 0.33 |
+| 38. Dress | 4 | 0.50 |
+| 40. I | 4 | 0.50 |
+| 38. Page | 3 | 0.56 |
+| 60. Mother | 4 | 0.58 |
+| 93. young | 4 | 0.58 |
+
+The next classes have 0.67. In 196 of the 262 classes, all test
+videos were right for all three seeds (181 for v0.3.0). In seed 2, 230 of the 262 classes
+have all test videos right, and 12 classes have an accuracy of 0.50 or lower: 79. Hour (1
+video, 0.00), 62. Parent and 72. Wife (0.25), 28. Window, 44. Telephone and 61. Summer
+(0.33), and 38. Dress, 40. I, 57. Colour, 65. Woman, 79. Child and 93. young (0.50).
+
+These results do not change the curriculum or the Practice list in
+[web/curriculum.md](web/curriculum.md). Those were chosen on validation.
+
+### Limits
+
+All the limits of v0.3.0 (see "Limits" below) still apply. In addition:
+
+- **Uneven frame rates.** At an uneven 5 fps the model loses 5.9 to 7.9 points on
+  validation. The browser must send frames at a steady rate.
+- **Lower frame rates were checked on validation only**: 340 videos, 1 or 2 for each of
+  244 classes, and none for the other 18 classes. The test numbers above are for the full
+  frame rate.
+- **Browser landmarks were checked on 50 videos only**, all adjectives, in Chrome on a
+  laptop with the CPU delegate ([web/parity.md](web/parity.md)).
+
+### Released checkpoint
+
+| | |
+|---|---|
+| File | `transformer-frame-step6-seed2.pt`, in a zip attached to the GitHub release v0.4.0 |
+| SHA-256 | `2109ffc69c0c33a18360d094ebd3b03686a907d24f3f0d58040879c6ba2648e7` |
+| Model | `transformer`, hidden size 128, 262 classes, 200 epochs, best epoch 195 |
+| ONNX | The ONNX file in [web/onnx.md](web/onnx.md) was exported from this checkpoint |
+
+The checksum is also in `docs/results/v0.4.0/test/released-checkpoint.sha256`.
+
+### Reproduce
+
+Training, from the repository root, on a GPU:
+
+    uv run python scripts/run_experiment.py --model transformer \
+      --manifest src/sanket/include.csv --max-frame-step 6 --learning-rate 3e-4 --device cuda
+
+The test split was read once for this model, with this command for each seed N (0, 1 and
+2), writing to `docs/results/v0.4.0/test/`. Do not run it again for this model, and do not
+use it to choose or tune anything. If you must check a file, write it outside
+`docs/results`, as here, so the reported results stay as they are.
+
+    uv run python scripts/evaluate_include50.py --split test \
+      --manifest src/sanket/include.csv \
+      --checkpoint data/include50/checkpoints/transformer-frame-step6/seedN.pt \
+      --output data/include50/results/transformer-frame-step6-seedN-test.json
+
+The rest of this card describes the v0.3.0 model.
 
 ## Summary
 
