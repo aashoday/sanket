@@ -64,6 +64,7 @@
     --danger: #b3261e;
     --danger-soft: #fbe3e1;
     --focus: #c2410c;
+    --color-scheme: light;
 }
 
 .dark {
@@ -86,6 +87,7 @@
     --danger: #ff9086;
     --danger-soft: #3d1a18;
     --focus: #f5c451;
+    --color-scheme: dark;
 }
 
 @layer base {

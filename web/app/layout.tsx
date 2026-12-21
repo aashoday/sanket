@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
+import { themeScript } from "@/lib/theme";
 
 const body = Atkinson_Hyperlegible_Next({
     variable: "--font-body",
@@ -21,7 +22,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
-        <html lang="en" className={`${body.variable} ${display.variable} h-full antialiased`}>
+        <html
+            lang="en"
+            suppressHydrationWarning
+            className={`${body.variable} ${display.variable} h-full antialiased`}
+        >
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            </head>
             <body className="min-h-full flex flex-col">{children}</body>
         </html>
     );
