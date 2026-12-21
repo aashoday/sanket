@@ -40,7 +40,14 @@ export class FastExtractor {
             if (event.data.ok) waiting.resolve(event.data);
             else waiting.reject(new Error(event.data.error));
         };
-        worker.onerror = (event) => this.failAll(new Error(event.message || "worker error"));
+        worker.onerror = (event) =>
+            this.failAll(
+                new Error(
+                    `worker error: ${event.message || "no message"} at ${event.filename}:${event.lineno}`,
+                ),
+            );
+        worker.onmessageerror = () =>
+            this.failAll(new Error("worker message could not be decoded"));
     }
 
     /** Start the worker and load both models. Gives the load time in ms. */
