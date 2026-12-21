@@ -21,7 +21,7 @@ export function AlertDialog({ trigger, title, description, confirm, onConfirm }:
                 <Dialog.Backdrop className="fixed inset-0 bg-black/60" />
                 <Dialog.Popup
                     initialFocus={cancel}
-                    className="fixed top-1/2 left-1/2 flex w-[calc(100%-2rem)] max-w-sm -translate-1/2 flex-col gap-3 rounded-xl bg-card p-6"
+                    className="fixed top-1/2 left-1/2 flex w-[calc(100%-2rem)] max-w-sm -translate-1/2 flex-col gap-3 rounded-xl bg-card p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto"
                 >
                     <Dialog.Title className="font-heading text-2xl font-bold">{title}</Dialog.Title>
                     <Dialog.Description>{description}</Dialog.Description>
