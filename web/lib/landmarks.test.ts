@@ -96,6 +96,17 @@ describe("frameArraysFromPoseHands", () => {
 
         expect(mask.some(Boolean)).toBe(false);
     });
+
+    it("drops the hands when no pose is detected", () => {
+        const { points, mask } = frameArraysFromPoseHands(
+            { landmarks: [] },
+            { landmarks: [handAt(0.8)] },
+            1,
+        );
+
+        expect(mask.some(Boolean)).toBe(false);
+        expect(points.flat().every((value) => value === 0)).toBe(true);
+    });
 });
 
 describe("assignHands with the frame aspect", () => {
