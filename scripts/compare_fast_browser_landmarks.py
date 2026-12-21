@@ -56,6 +56,8 @@ def main() -> None:
         "left hand": [0, 0, 0],
         "right hand": [0, 0, 0],
     }  # both, only reference, only candidate
+    print(f"reference: {args.reference}")
+    print(f"candidate: {args.candidate} (suffix {args.suffix})")
     print(f"{'video':10} {'pose':>8} {'left hand':>10} {'right hand':>11}  (x, y; shoulder widths)")
     ref_paths = sorted(args.reference.glob("*.json"))
     if not ref_paths:
