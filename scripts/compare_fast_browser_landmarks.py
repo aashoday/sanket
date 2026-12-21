@@ -36,7 +36,10 @@ def shoulder_width(points: FloatArray, mask: BoolArray) -> float:
     if not both.any():
         raise ValueError("no frame has both shoulders detected")
     gap = points[both, LEFT_SHOULDER, :2] - points[both, RIGHT_SHOULDER, :2]
-    return float(np.median(np.linalg.norm(gap, axis=1)))
+    width = float(np.median(np.linalg.norm(gap, axis=1)))
+    if not np.isfinite(width) or width <= 0:
+        raise ValueError(f"shoulder width must be positive and finite, got {width}")
+    return width
 
 
 def main() -> None:
