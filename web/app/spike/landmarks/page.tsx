@@ -28,9 +28,10 @@ export default function LandmarkSpikePage() {
         let last = "";
         for (const [index, file] of files.entries()) {
             const prefix = files.length > 1 ? `Video ${index + 1}/${files.length}: ` : "";
+            const name = file.name.replace(/\.[^.]+$/, "");
+            last = "";
             setStatus(`${prefix}loading the model...`);
             try {
-                const name = file.name.replace(/\.[^.]+$/, "");
                 if (extractor === "holistic") {
                     const { frames, detectMs } = await extractVideo(
                         video,
@@ -64,6 +65,7 @@ export default function LandmarkSpikePage() {
             } catch (error) {
                 const reason = error instanceof Error ? error.message : String(error);
                 failed.push(`${file.name} (${reason})`);
+                last = `failed: ${reason}`;
             }
             setLog((lines) => [...lines, `${name}: ${last}`]);
         }
