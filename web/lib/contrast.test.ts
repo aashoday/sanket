@@ -29,7 +29,7 @@ const pairs: [string, string[], number][] = [
     ["ink", [...page, "surface-sunken", "stage", "brand-soft"], 4.5],
     ["ink", ["match-soft", "nomatch-soft", "unsure-soft", "danger-soft"], 4.5],
     ["ink-muted", [...page, "surface-sunken"], 4.5],
-    ["brand", page, 4.5],
+    ["brand", [...page, "brand-soft"], 4.5],
     ["surface-raised", ["brand"], 4.5], // primary button text
     ["accent-ink", page, 4.5],
     ["match", [...page, "match-soft"], 4.5],
