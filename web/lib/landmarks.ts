@@ -52,8 +52,9 @@ const POSE_RIGHT_WRIST = 16;
 
 type Hand = NormalizedLandmark[];
 
-function wristDistance(hand: Hand, wrist: NormalizedLandmark): number {
-    return Math.hypot(hand[0].x - wrist.x, hand[0].y - wrist.y);
+function wristDistance(hand: Hand, wrist: NormalizedLandmark, aspect: number): number {
+    // x is scaled by the aspect, so that one unit of x and of y are the same length.
+    return Math.hypot((hand[0].x - wrist.x) * aspect, hand[0].y - wrist.y);
 }
 
 /**
@@ -66,6 +67,7 @@ function wristDistance(hand: Hand, wrist: NormalizedLandmark): number {
 export function assignHands(
     pose: NormalizedLandmark[] | undefined,
     hands: Hand[],
+    aspect: number,
 ): { left?: Hand; right?: Hand } {
     if (!pose?.length || hands.length === 0) return {};
     if (pose.length !== 33) throw new Error(`pose has ${pose.length} points, expected 33`);
@@ -74,13 +76,13 @@ export function assignHands(
 
     if (hands.length === 1) {
         const [only] = hands;
-        return wristDistance(only, leftWrist) <= wristDistance(only, rightWrist)
+        return wristDistance(only, leftWrist, aspect) <= wristDistance(only, rightWrist, aspect)
             ? { left: only }
             : { right: only };
     }
     const [a, b] = hands;
-    const straight = wristDistance(a, leftWrist) + wristDistance(b, rightWrist);
-    const swapped = wristDistance(a, rightWrist) + wristDistance(b, leftWrist);
+    const straight = wristDistance(a, leftWrist, aspect) + wristDistance(b, rightWrist, aspect);
+    const swapped = wristDistance(a, rightWrist, aspect) + wristDistance(b, leftWrist, aspect);
     return straight <= swapped ? { left: a, right: b } : { left: b, right: a };
 }
 
@@ -91,7 +93,7 @@ export function frameArraysFromPoseHands(
     aspect: number,
 ): FrameArrays {
     const pose = poseResult.landmarks[0];
-    const { left, right } = assignHands(pose, handResult.landmarks);
+    const { left, right } = assignHands(pose, handResult.landmarks, aspect);
     return frameArrays(
         {
             poseLandmarks: pose ? [pose] : [],

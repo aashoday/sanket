@@ -49,28 +49,28 @@ const handAt = (x: number) =>
 describe("assignHands", () => {
     it("gives a single hand to the nearer wrist", () => {
         const near = handAt(0.8);
-        expect(assignHands(pose, [near])).toEqual({ left: near });
-        expect(assignHands(pose, [handAt(0.2)])).toEqual({ right: expect.any(Array) });
+        expect(assignHands(pose, [near], 1)).toEqual({ left: near });
+        expect(assignHands(pose, [handAt(0.2)], 1)).toEqual({ right: expect.any(Array) });
     });
 
     it("pairs two hands by total wrist distance, whatever their order", () => {
         const nearRight = handAt(0.2);
         const nearLeft = handAt(0.8);
         // Straight pairing costs 0.6 + 0.6 = 1.2; swapped costs 0 + 0 = 0.
-        expect(assignHands(pose, [nearRight, nearLeft])).toEqual({
+        expect(assignHands(pose, [nearRight, nearLeft], 1)).toEqual({
             left: nearLeft,
             right: nearRight,
         });
     });
 
     it("drops hands when there is no pose or no hand", () => {
-        expect(assignHands(undefined, [handAt(0.8)])).toEqual({});
-        expect(assignHands([], [handAt(0.8)])).toEqual({});
-        expect(assignHands(pose, [])).toEqual({});
+        expect(assignHands(undefined, [handAt(0.8)], 1)).toEqual({});
+        expect(assignHands([], [handAt(0.8)], 1)).toEqual({});
+        expect(assignHands(pose, [], 1)).toEqual({});
     });
 
     it("rejects a pose with the wrong number of points", () => {
-        expect(() => assignHands(pose.slice(0, 32), [handAt(0.8)])).toThrow(
+        expect(() => assignHands(pose.slice(0, 32), [handAt(0.8)], 1)).toThrow(
             "pose has 32 points, expected 33",
         );
     });
@@ -95,5 +95,17 @@ describe("frameArraysFromPoseHands", () => {
         const { mask } = frameArraysFromPoseHands({ landmarks: [] }, { landmarks: [] }, 1);
 
         expect(mask.some(Boolean)).toBe(false);
+    });
+});
+
+describe("assignHands with the frame aspect", () => {
+    it("measures the wrist distance in the same units on both axes", () => {
+        const point = (x: number, y: number) => ({ x, y, z: 0, visibility: 1 });
+        const pose = Array.from({ length: 33 }, () => point(0, 0));
+        pose[15] = point(0.65, 0.5);
+        pose[16] = point(0.6, 0.69);
+        const hand = Array.from({ length: 21 }, () => point(0.5, 0.5));
+        expect(assignHands(pose, [hand], 1)).toEqual({ left: hand });
+        expect(assignHands(pose, [hand], 1.78)).toEqual({ right: hand });
     });
 });
