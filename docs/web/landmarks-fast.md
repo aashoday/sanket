@@ -61,7 +61,7 @@ Means over the 10 videos.
 | Pose lite + Hand | CPU | 4.56 (75 + 147) | 2.04 (157 + 336) |
 | Pose lite + Hand | GPU | 12.0 (34 + 48) | 3.34 (133 + 166) |
 | Pose full + Hand | CPU | 4.07 (103 + 145) | 1.62 (251 + 373) |
-| Holistic (#146, video) | CPU / GPU | 4.1 / 4.5 | not measured on these videos |
+| Holistic (#146, video) | CPU / GPU | 4.56 (10 videos) / 4.5 (one video) | not measured on these videos |
 | Holistic (#146, camera) | CPU / GPU | 4.1 / not run | 2.3 / 1.5 |
 
 Model load time per video: laptop 560 to 790 ms (first run 1417 ms). Phone: 1.0 to 1.5 s on CPU
@@ -106,7 +106,7 @@ Left / right, in percent of frames.
 | MVI_5448 | 68.5 / 85.2 | 27.8 / 85.2 | 59.3 / 83.3 |
 | MVI_8561 | 29.9 / 41.8 | 14.9 / 41.8 | 22.4 / 43.3 |
 | MVI_9013 | 75.0 / 73.6 | 65.3 / 59.7 | 61.1 / 59.7 |
-| Mean | 78.4 / 72.7 | 68.3 / 72.9 | 71.6 / 71.7 |
+| Mean | 78.4 / 72.7 | 68.3 / 71.5 | 71.6 / 71.7 |
 
 The GPU delegate gives different hand rates from the CPU delegate, and the phone GPU differs from
 the laptop GPU on some videos (MVI_5448 left: 59.3% on the phone, 31.5% on the laptop;
@@ -141,9 +141,9 @@ Model loading (about 0.6 to 2.2 s) must happen before the recording to stay out 
 
 ## Findings
 
-- On CPU, Pose + Hand gives no speedup over Holistic: laptop 4.56 vs 4.1 fps (video), phone
+- On CPU, Pose + Hand gives no speedup over Holistic: laptop 4.56 vs 4.56 fps (same 10 videos), phone
   2.04 fps (video) vs 2.3 fps (Holistic, camera).
-- On GPU, Pose lite + Hand is 2.7 times faster than Holistic on the laptop (12.0 vs 4.5 fps) and
+- On GPU, Pose lite + Hand is 2.7 times faster than Holistic on the laptop (12.0 fps on 10 videos vs 4.5 fps on one video) and
   2.1 times on the phone (3.1 fps camera vs 1.5 fps Holistic camera).
 - The Hand Landmarker takes 56% to 68% of the time per frame in every configuration and does not
   depend on the pose model.
@@ -160,12 +160,14 @@ Model loading (about 0.6 to 2.2 s) must happen before the recording to stay out 
 
 ## Limits
 
-- Every configuration was run once. On the phone, an earlier run of two of the videos with
+- Each configuration was run once on all 10 videos, except Holistic on the laptop GPU (one video). On the phone, an earlier run of two of the videos with
   Pose lite + Hand on CPU gave 1.2 and 1.0 fps, against a mean of 2.04 fps in the full run. The
   cause was not found.
 - Holistic was not run on the phone on these 10 videos. Its phone numbers are single camera runs
   of 24 and 33 frames.
 - Pose full was not run on GPU.
+- The landmark JSONs do not record the delegate. The comparison script takes it from the folder
+  that is passed in, and prints both folder paths at the top of its output.
 - Whether a classifier trained on Holistic landmarks keeps its accuracy on these landmarks was
   not tested.
 - In dev mode, the phone batch failed from the second video on, after the USB connection to the
