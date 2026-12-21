@@ -17,7 +17,7 @@ LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
 def load_sample(path: Path) -> tuple[FloatArray, BoolArray]:
     """Read one landmark JSON as points (T, 75, 3) and mask (T, 75)."""
     try:
-        raw = json.loads(path.read_text())
+        raw = json.loads(path.read_text(encoding="utf-8"))
         points = np.asarray(raw["landmarks"], dtype=np.float64)
         mask = np.asarray(raw["mask"], dtype=bool)
     except (KeyError, json.JSONDecodeError) as error:
@@ -54,7 +54,10 @@ def main() -> None:
         "right hand": [0, 0, 0],
     }  # both, only reference, only candidate
     print(f"{'video':10} {'pose':>8} {'left hand':>10} {'right hand':>11}  (x, y; shoulder widths)")
-    for ref_path in sorted(args.reference.glob("*.json")):
+    ref_paths = sorted(args.reference.glob("*.json"))
+    if not ref_paths:
+        raise SystemExit(f"No JSON files found in {args.reference}")
+    for ref_path in ref_paths:
         cand_path = args.candidate / f"{ref_path.stem}.{args.suffix}.json"
         ref, ref_mask = load_sample(ref_path)
         cand, cand_mask = load_sample(cand_path)
