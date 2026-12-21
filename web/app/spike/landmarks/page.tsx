@@ -144,7 +144,7 @@ export default function LandmarkSpikePage() {
             <p role="status">{status}</p>
             <pre className="overflow-x-auto text-xs">{log.join("\n")}</pre>
             <video ref={videoRef} className="w-full" muted playsInline preload="auto" />
-            <Camera delegate={delegate} label={label} />
+            <Camera delegate={delegate} label={label} extractor={extractor} />
         </main>
     );
 }
