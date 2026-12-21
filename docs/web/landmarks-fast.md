@@ -149,7 +149,10 @@ Model loading (about 0.6 to 2.2 s) must happen before the recording to stay out 
   depend on the pose model.
 - Pose full is slower than lite on CPU (laptop 4.07 vs 4.56 fps, phone 1.62 vs 2.04 fps) and
   differs more from Holistic (0.067 vs 0.038).
-- Where both extractors find a hand, hand points differ by at most 0.015 of a shoulder width.
+- Where both extractors find a hand, the pooled mean distance is 0.010 to 0.015 (left) and
+  0.009 to 0.012 (right) of a shoulder width. Per video, apart from MVI_5448, the left hand
+  reaches 0.019 and the right hand 0.020. MVI_5448 is the outlier: left 0.127 to 0.165,
+  right 0.026 to 0.034.
 - The Hand Landmarker misses the left hand in 13% of the frames where Holistic finds it (right
   hand: 4% to 5%).
 - Left/right assignment by wrist matching swapped 2 to 3 of about 350 two-hand frames, and did not
