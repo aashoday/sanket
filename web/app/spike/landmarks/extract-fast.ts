@@ -12,6 +12,10 @@ export async function extractVideoFast(
     poseModel: PoseModel,
     onProgress: (message: string) => void,
 ) {
+    // Timestamps are whole milliseconds and must increase, so 1000 fps is the limit.
+    if (!(fps > 0 && fps <= 1000)) {
+        throw new Error(`fps must be above 0 and at most 1000, got ${fps}`);
+    }
     // A new extractor per video, so tracking does not carry over.
     const { extractor, loadMs } = await FastExtractor.load(delegate, poseModel);
     const url = URL.createObjectURL(file);
