@@ -170,6 +170,8 @@ Model loading (about 0.6 to 2.2 s) must happen before the recording to stay out 
   not tested.
 - In dev mode, the phone batch failed from the second video on, after the USB connection to the
   dev server was lost. The phone numbers above were measured on the production build.
+- The left/right assignment was measured before the aspect fix in the wrist matching
+  (review of #183). A few left/right choices may change; the numbers were not re-measured.
 
 ## Recommendation
 
