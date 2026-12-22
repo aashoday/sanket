@@ -18,6 +18,12 @@ const apply = () => {
 apply();
 media.addEventListener("change", apply);
 window.addEventListener("${THEME_EVENT}", apply);
+window.addEventListener("storage", (e) => {
+    if (e.key !== null && e.key !== "${THEME_KEY}") return;
+    if (e.newValue) root.dataset.theme = e.newValue;
+    else delete root.dataset.theme;
+    apply();
+});
 })();`;
 
 export function currentTheme(): Theme {
@@ -38,5 +44,9 @@ export function setTheme(theme: Theme): void {
 
 export function subscribeTheme(onChange: () => void): () => void {
     window.addEventListener(THEME_EVENT, onChange);
-    return () => window.removeEventListener(THEME_EVENT, onChange);
+    window.addEventListener("storage", onChange);
+    return () => {
+        window.removeEventListener(THEME_EVENT, onChange);
+        window.removeEventListener("storage", onChange);
+    };
 }

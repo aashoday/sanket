@@ -3,7 +3,7 @@
 import { Toggle as Primitive } from "@base-ui/react/toggle";
 
 export const pill =
-    "min-h-target rounded-full border-2 border-input bg-card px-4 text-sm font-bold";
+    "min-h-target min-w-target rounded-full border-2 border-input bg-card px-4 text-sm font-bold";
 
 export function Toggle(props: Omit<Primitive.Props, "className">) {
     return (
