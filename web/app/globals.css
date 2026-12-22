@@ -87,7 +87,7 @@
     --danger: #ff9086;
     --danger-soft: #3d1a18;
     --focus: #f5c451;
-    --color-scheme: dark;
+    color-scheme: dark;
 }
 
 @layer base {
