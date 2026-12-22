@@ -20,7 +20,9 @@ media.addEventListener("change", apply);
 window.addEventListener("${THEME_EVENT}", apply);
 window.addEventListener("storage", (e) => {
     if (e.key !== null && e.key !== "${THEME_KEY}") return;
-    if (e.newValue) root.dataset.theme = e.newValue;
+    let current = e.newValue;
+    try { current = localStorage.getItem("${THEME_KEY}"); } catch {}
+    if (current) root.dataset.theme = current;
     else delete root.dataset.theme;
     apply();
 });
