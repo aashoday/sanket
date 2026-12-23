@@ -241,6 +241,10 @@ nothing is taken away for a wrong answer.
 **Limit:** practising the same sign counts for XP at most **3 times a day**, so
 XP stays a sign of learning, not of repeating one sign.
 
+The limit counts every Practice result for the sign ("Looks like", "Does not look like" and
+"I'm not sure"). After the 3rd practice of a sign on one day, more practice of that sign gives 0 XP
+until the next day.
+
 ## Daily goal and streak rule
 
 - **Daily goal:** 10, 20, **30** (default) or 50 XP a day, chosen on Progress
@@ -249,6 +253,10 @@ XP stays a sign of learning, not of repeating one sign.
 - **Streak rule (shown as "days in a row"):** "Do a lesson, a review or a
   practice on any day to keep your streak. If you miss a day, it starts again
   from 1. You never lose your XP or signs."
+- **How days in a row are counted:** if you earned XP today, the count is the days in a row that
+  end today. If you have not earned XP yet today, it is the days in a row that end yesterday, so you
+  can still keep it. If yesterday had no XP either, it shows 0. Your next XP makes it 1.
+- **"This week"** starts on Monday.
 - A day is the learner's local calendar day. There are no notifications or
   reminders about streaks.
 - "This week" shows each day: a tick for a day with XP, a dashed circle for a

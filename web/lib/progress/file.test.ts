@@ -10,6 +10,7 @@ function makeState(): ProgressState {
         xpByDay: { "2026-12-19": 5, "2026-12-20": 2 },
         signs: { hello: { firstSeen: "2026-12-19", lastSeen: "2026-12-20", correct: 2, box: 2 } },
         practice: { hello: { outcome: "looks_like", day: "2026-12-20" } },
+        practiceToday: { day: "2026-12-20", counts: { hello: 2 } },
         badges: { "first-lesson": "2026-12-19" },
         counters: { halfSpeedWatches: { hello: 3 }, viewsSeen: { hello: ["front", "side"] } },
         settings: { dailyGoal: 20 },
