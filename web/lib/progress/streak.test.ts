@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { localDay } from "@/lib/progress/day";
+import { addDays, localDay } from "@/lib/progress/day";
 import { createInitialState } from "@/lib/progress/state";
 import { streakLength, weekRow } from "@/lib/progress/streak";
 import { awardXp } from "@/lib/progress/xp";
@@ -164,9 +164,9 @@ describe("weekRow", () => {
             const row = weekRow({}, today);
             expect(row).toHaveLength(7);
             expect(marks(row).filter((mark) => mark === "ring")).toHaveLength(1);
-            expect(row.map((entry) => entry.day)).toEqual(
-                [...row.map((entry) => entry.day)].sort(),
-            );
+            row.slice(1).forEach((entry, index) => {
+                expect(entry.day).toBe(addDays(row[index].day, 1));
+            });
         }
     });
 });
