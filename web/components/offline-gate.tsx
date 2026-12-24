@@ -22,7 +22,7 @@ export function OfflineGate({ children }: { children: React.ReactNode }) {
     return (
         <>
             {!online && (
-                <div role="alert">
+                <div role="alert" data-offline>
                     <PageHeading>You are offline</PageHeading>
                     <p className="mt-2">Your saved progress is still on this device.</p>
                     <button

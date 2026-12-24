@@ -17,6 +17,7 @@ export function RouteFocus() {
         // A hidden heading from the previous page cannot take focus, so try each one.
         const focusHeading = () =>
             Array.from(main.querySelectorAll("h1")).some((heading) => {
+                if (heading.closest("[data-offline]")) return false;
                 heading.focus();
                 return document.activeElement === heading;
             });

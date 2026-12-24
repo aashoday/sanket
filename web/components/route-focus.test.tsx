@@ -58,3 +58,26 @@ it("skips a heading that cannot take focus", () => {
     rerender(view());
     expect(document.activeElement).toBe(screen.getByText("New"));
 });
+
+it("waits past the offline heading for the page heading", async () => {
+    pathname = "/";
+    const view = (online: boolean) => (
+        <main>
+            {online ? (
+                <h1 tabIndex={-1}>Page</h1>
+            ) : (
+                <div data-offline>
+                    <h1 tabIndex={-1}>Offline</h1>
+                </div>
+            )}
+            <RouteFocus />
+        </main>
+    );
+    const { rerender } = render(view(false));
+
+    pathname = "/learn";
+    rerender(view(false));
+    expect(document.activeElement).toBe(document.body);
+    rerender(view(true));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Page")));
+});
