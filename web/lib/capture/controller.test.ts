@@ -130,6 +130,30 @@ describe("starting the camera", () => {
         expect(controller.getState()).toEqual({ status: "asking" });
     });
 
+    it("detaches a video that finishes starting after the component went away", async () => {
+        const camera = fakeStream();
+        const source = fakeSource({ value: 120 });
+        let finishAttach: (value: typeof source) => void = () => {};
+        let attaching = false;
+        const controller = new CaptureController<string>({
+            mediaDevices: () => devices(camera.stream),
+            attach: () =>
+                new Promise((resolve) => {
+                    attaching = true;
+                    finishAttach = resolve;
+                }),
+            now: () => 0,
+        });
+        const started = controller.start();
+        await vi.waitFor(() => expect(attaching).toBe(true));
+        controller.dispose();
+        finishAttach(source);
+        await started;
+        expect(source.detach).toHaveBeenCalled();
+        expect(camera.track.stop).toHaveBeenCalled();
+        expect(controller.getState()).toEqual({ status: "asking" });
+    });
+
     it("fails and stops the camera when the video cannot be shown", async () => {
         const camera = fakeStream();
         const controller = new CaptureController<string>({
@@ -176,7 +200,7 @@ describe("recording", () => {
             vi.advanceTimersByTime(40);
         }
 
-        expect(badges).toEqual([3, 2, 1]);
+        expect(badges).toEqual([3, 2, 1, 0]);
         const state = controller.getState();
         expect(state.status).toBe("done");
         if (state.status !== "done") return;
@@ -202,6 +226,32 @@ describe("recording", () => {
         luma.value = 130;
         vi.advanceTimersByTime(500);
         expect(controller.getState()).toEqual({ status: "ready", tooDark: false });
+    });
+
+    it("forgets the light checks that already ran", async () => {
+        const { controller } = setUp();
+        await controller.start();
+        vi.advanceTimersByTime(60_000);
+        const timers = (controller as unknown as { timers: Set<unknown> }).timers;
+        expect(timers.size).toBe(1);
+        expect(vi.getTimerCount()).toBe(1);
+    });
+
+    it("handles a timer that runs at once", async () => {
+        const ran: string[] = [];
+        const controller = new CaptureController<string>({
+            mediaDevices: () => devices(fakeStream().stream),
+            attach: async () => fakeSource({ value: 120 }),
+            now: () => 0,
+            setTimer: (run, ms) => {
+                if (ms === 0) run();
+                ran.push(String(ms));
+                return () => {};
+            },
+        });
+        await controller.start();
+        expect(ran).toContain("500");
+        expect((controller as unknown as { timers: Set<unknown> }).timers.size).toBe(1);
     });
 
     it("is not too dark before the preview has a picture", async () => {

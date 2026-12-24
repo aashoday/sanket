@@ -108,4 +108,15 @@ describe("CaptureView", () => {
         expect(html).toContain(`aria-valuenow="${percent}"`);
         expect(html).toContain(TEXTS.recordingBusy);
     });
+
+    it("fills the bar at the end of the recording, with no badge", () => {
+        const html = render({ status: "recording", secondsLeft: 0 });
+        expect(html).toContain('aria-valuenow="100"');
+        expect(html).toContain("width:100%");
+        expect(html).not.toMatch(/>\d s<\/span>/);
+    });
+
+    it("lets the countdown be announced politely", () => {
+        expect(render({ status: "countdown", step: "2" })).not.toContain("aria-live");
+    });
 });

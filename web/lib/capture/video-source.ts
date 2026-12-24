@@ -20,39 +20,7 @@ export async function videoSource(
     const smallContext = small.getContext("2d", { willReadFrequently: true });
 
     return {
-        watch(onFrame) {
-            let stopped = false;
-            if (typeof video.requestVideoFrameCallback === "function") {
-                // The time the camera took the frame, when the browser gives it.
-                let id = 0;
-                const next = (now: number, metadata: VideoFrameCallbackMetadata) => {
-                    if (stopped) return;
-                    onFrame(metadata.captureTime ?? now);
-                    id = video.requestVideoFrameCallback(next);
-                };
-                id = video.requestVideoFrameCallback(next);
-                return () => {
-                    stopped = true;
-                    video.cancelVideoFrameCallback(id);
-                };
-            }
-            // Older browsers: check for a new frame at each screen refresh.
-            let id = 0;
-            let lastTime = -1;
-            const next = () => {
-                if (stopped) return;
-                if (video.currentTime !== lastTime) {
-                    lastTime = video.currentTime;
-                    onFrame(performance.now());
-                }
-                id = requestAnimationFrame(next);
-            };
-            id = requestAnimationFrame(next);
-            return () => {
-                stopped = true;
-                cancelAnimationFrame(id);
-            };
-        },
+        watch: (onFrame) => watchFrames(video, onFrame),
         copy() {
             const canvas = document.createElement("canvas");
             canvas.width = video.videoWidth;
@@ -66,8 +34,52 @@ export async function videoSource(
             return meanLuma(smallContext.getImageData(0, 0, ...LIGHT_SIZE).data);
         },
         detach() {
+            // Leave the video alone if a newer stream already uses it.
+            if (video.srcObject !== stream) return;
             video.pause();
             video.srcObject = null;
         },
+    };
+}
+
+type FrameVideo = Pick<HTMLVideoElement, "requestVideoFrameCallback" | "cancelVideoFrameCallback"> &
+    Partial<Pick<HTMLVideoElement, "getVideoPlaybackQuality">>;
+
+/**
+ * Call `onFrame` with the time of each new camera frame, until the returned function is
+ * called. With `requestVideoFrameCallback`, the time is the capture time when the browser
+ * gives it. Without it, a frame is new only when the count of presented frames goes up, so
+ * a paused camera gives no frames even if the playback clock runs on.
+ */
+export function watchFrames(video: FrameVideo, onFrame: (time: number) => void): () => void {
+    let stopped = false;
+    let id = 0;
+    if (typeof video.requestVideoFrameCallback === "function") {
+        const next = (now: number, metadata: VideoFrameCallbackMetadata) => {
+            if (stopped) return;
+            onFrame(metadata.captureTime ?? now);
+            id = video.requestVideoFrameCallback(next);
+        };
+        id = video.requestVideoFrameCallback(next);
+        return () => {
+            stopped = true;
+            video.cancelVideoFrameCallback(id);
+        };
+    }
+    const presented = () => video.getVideoPlaybackQuality?.().totalVideoFrames ?? 0;
+    let count = presented();
+    const next = (now: number) => {
+        if (stopped) return;
+        const latest = presented();
+        if (latest > count) {
+            count = latest;
+            onFrame(now);
+        }
+        id = requestAnimationFrame(next);
+    };
+    id = requestAnimationFrame(next);
+    return () => {
+        stopped = true;
+        cancelAnimationFrame(id);
     };
 }

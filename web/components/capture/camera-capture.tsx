@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, type ReactNode, type Ref } from "react";
+import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { cn } from "cn";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -146,7 +146,6 @@ export function CaptureView<T>({ state, videoRef, onStart, onRecord }: ViewProps
                 {state.status === "countdown" && (
                     <div
                         role="status"
-                        aria-live="assertive"
                         className="absolute inset-0 grid place-items-center bg-black/40"
                     >
                         <span
@@ -188,12 +187,14 @@ function RecordingBar({ secondsLeft }: { secondsLeft: number }) {
     const percent = Math.round(((total - secondsLeft) / total) * 100);
     return (
         <>
-            <span
-                role="status"
-                className="absolute top-2 right-2 rounded-full bg-destructive px-3 py-1 text-[13px] font-bold text-white"
-            >
-                {secondsLeft === total ? `Recording ${secondsLeft} s` : `${secondsLeft} s`}
-            </span>
+            {secondsLeft > 0 && (
+                <span
+                    role="status"
+                    className="absolute top-2 right-2 rounded-full bg-destructive px-3 py-1 text-[13px] font-bold text-white"
+                >
+                    {secondsLeft === total ? `Recording ${secondsLeft} s` : `${secondsLeft} s`}
+                </span>
+            )}
             <div
                 role="progressbar"
                 aria-label="Recording"
@@ -218,8 +219,12 @@ export function CameraCapture({
     onDone?: (state: Extract<CaptureState<HTMLCanvasElement>, { status: "done" }>) => void;
 }) {
     const { state, videoRef, start, record, again } = useCapture();
+    // Each recording is given to onDone once, even if onDone changes later.
+    const delivered = useRef<CaptureState<HTMLCanvasElement> | null>(null);
     useEffect(() => {
-        if (state.status === "done") onDone?.(state);
+        if (state.status !== "done" || delivered.current === state) return;
+        delivered.current = state;
+        onDone?.(state);
     }, [state, onDone]);
     if (state.status === "done") {
         return (

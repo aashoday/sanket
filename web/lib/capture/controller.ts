@@ -3,9 +3,9 @@
  *
  * States: asking (before the learner turns the camera on), starting (the browser asks for
  * permission), blocked, no camera, failed, ready, countdown ("Get ready", 3, 2, 1),
- * recording (3 s, 2 s, 1 s) and done. The camera stops when the capture is done and when
- * `dispose` is called. Nothing is saved or sent: the picked frames are only kept in memory
- * and given to the caller.
+ * recording (3 s, 2 s, 1 s, then 0 s for the last 100 ms) and done. The camera stops when
+ * the capture is done and when `dispose` is called. Nothing is saved or sent: the picked
+ * frames are only kept in memory and given to the caller.
  */
 
 import { isTooDark } from "./brightness";
@@ -71,7 +71,8 @@ export class CaptureController<T> {
     private readonly listeners = new Set<() => void>();
     private stream: MediaStream | null = null;
     private source: FrameSource<T> | null = null;
-    private timers: Array<() => void> = [];
+    /** Cancels of the timers that have not fired yet. */
+    private readonly timers = new Set<() => void>();
     private unwatch: (() => void) | null = null;
     private picker: FramePicker<T> | null = null;
     private frameTimes: number[] = [];
@@ -117,8 +118,9 @@ export class CaptureController<T> {
         for (const track of stream.getVideoTracks()) {
             track.addEventListener("ended", () => this.lost(run), { once: true });
         }
+        let source: FrameSource<T>;
         try {
-            this.source = await this.deps.attach(stream);
+            source = await this.deps.attach(stream);
         } catch {
             if (run === this.run) {
                 this.stopCamera();
@@ -126,7 +128,12 @@ export class CaptureController<T> {
             }
             return;
         }
-        if (run !== this.run) return;
+        if (run !== this.run) {
+            // The capture was stopped while the video was starting: this source is not used.
+            source.detach();
+            return;
+        }
+        this.source = source;
         this.set({ status: "ready", tooDark: false });
         this.checkLight(run);
     }
@@ -166,7 +173,7 @@ export class CaptureController<T> {
             this.frameTimes.push(time);
             this.picker?.offer(time, () => source.copy());
         });
-        for (let second = 1; second < RECORD_MS / STEP_MS; second += 1) {
+        for (let second = 1; second <= RECORD_MS / STEP_MS; second += 1) {
             this.after(second * STEP_MS, () =>
                 this.set({ status: "recording", secondsLeft: RECORD_MS / STEP_MS - second }),
             );
@@ -215,14 +222,21 @@ export class CaptureController<T> {
         this.stream = null;
     }
 
+    /** Run after a delay. A fired timer is forgotten, so checks while ready do not pile up. */
     private after(ms: number, run: () => void): void {
         const setTimer = this.deps.setTimer ?? defaultTimer;
-        this.timers.push(setTimer(run, ms));
+        const timer = { fired: false, cancel: () => {} };
+        timer.cancel = setTimer(() => {
+            timer.fired = true;
+            this.timers.delete(timer.cancel);
+            run();
+        }, ms);
+        if (!timer.fired) this.timers.add(timer.cancel);
     }
 
     private clearTimers(): void {
         for (const cancel of this.timers) cancel();
-        this.timers = [];
+        this.timers.clear();
     }
 
     private set(state: CaptureState<T>): void {
