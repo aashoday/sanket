@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { localDay } from "@/lib/progress/day";
+import { addDays, localDay } from "@/lib/progress/day";
 
 describe("localDay", () => {
     it("gives the local day of a moment", () => {
@@ -36,5 +36,22 @@ describe("localDay", () => {
 
     it("throws for a time zone that does not exist", () => {
         expect(() => localDay(new Date(), "Not/AZone")).toThrow(RangeError);
+    });
+});
+
+describe("addDays", () => {
+    it.each([
+        ["2026-12-20", 0, "2026-12-20"],
+        ["2026-12-20", 1, "2026-12-21"],
+        ["2026-12-31", 1, "2027-01-01"],
+        ["2026-12-01", -1, "2026-11-30"],
+        ["2027-02-28", 1, "2027-03-01"],
+        ["2028-02-28", 1, "2028-02-29"],
+        ["2028-02-29", 1, "2028-03-01"],
+        ["2026-12-20", 7, "2026-12-27"],
+        ["2026-12-20", -20, "2026-11-30"],
+        ["2026-12-20", 365, "2027-12-20"],
+    ])("adds %s + %i days to give %s", (day, count, expected) => {
+        expect(addDays(day, count)).toBe(expected);
     });
 });
