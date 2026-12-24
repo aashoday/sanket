@@ -48,3 +48,9 @@ it("updates the streak after midnight", () => {
     expect(screen.getByText("Streak: 0 · XP: 20")).toBeDefined();
     vi.useRealTimers();
 });
+
+it("says when saved progress cannot be read", () => {
+    vi.stubGlobal("localStorage", { getItem: () => "{" });
+    render(<ProgressSummary />);
+    expect(screen.getByText("Saved progress cannot be read")).toBeDefined();
+});

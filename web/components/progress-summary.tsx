@@ -27,9 +27,11 @@ function subscribe(onChange: () => void) {
 }
 
 /** A string, so that React sees the same value until the progress changes. */
-function getSnapshot(): string | null {
-    const { state, status } = createProgressStore().load();
-    if (status === "unreadable" || status === "unavailable") return null;
+function getSnapshot(): string {
+    const store = createProgressStore();
+    const { state, status } = store.load();
+    if (status === "unreadable") return "Saved progress cannot be read";
+    if (status === "unavailable" || !store.persistent) return "Progress cannot be saved";
     return `Streak: ${streakLength(state.xpByDay, localDay(new Date()))} · XP: ${state.xp}`;
 }
 
