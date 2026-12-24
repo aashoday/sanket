@@ -11,7 +11,19 @@ create schema if not exists private;
 create domain public.slug as text
     constraint slug_format check (value ~ '^[a-z0-9]+(-[a-z0-9]+)*$');
 
--- True when no item of the list is empty or only spaces. (A CHECK cannot have a subquery,
+-- True when the text is empty or has only white space. This matches `trim()` in the content
+-- schema (web/lib/content/schema.ts): tabs, line breaks and the Unicode space characters count.
+-- `btrim()` alone removes only the space character.
+create function private.is_blank(value text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+    select value !~ '[^[:space:]\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
+$$;
+
+-- True when no item of the list is empty or only white space. (A CHECK cannot have a subquery,
 -- so the check calls this function.)
 create function private.texts_not_blank(items text[])
 returns boolean
@@ -20,19 +32,19 @@ immutable
 set search_path = ''
 as $$
     select not exists (
-        select 1 from unnest(items) as item where item is null or btrim(item) = ''
+        select 1 from unnest(items) as item where item is null or private.is_blank(item)
     )
 $$;
 
-revoke all on function private.texts_not_blank(text[]) from public;
+revoke all on function private.is_blank(text), private.texts_not_blank(text[]) from public;
 grant usage on schema private to authenticated;
-grant execute on function private.texts_not_blank(text[]) to authenticated;
+grant execute on function private.is_blank(text), private.texts_not_blank(text[]) to authenticated;
 
 -- Units of the course.
 create table public.units (
     id public.slug primary key,
     title text not null
-        constraint units_title_not_blank check (btrim(title) <> ''),
+        constraint units_title_not_blank check (not private.is_blank(title)),
     position integer not null
         constraint units_position_not_negative check (position >= 0),
     -- The check of a unique position waits until the end of the transaction, so that
@@ -46,7 +58,7 @@ create table public.lessons (
     unit_id public.slug not null
         references public.units (id) on update restrict on delete restrict,
     title text not null
-        constraint lessons_title_not_blank check (btrim(title) <> ''),
+        constraint lessons_title_not_blank check (not private.is_blank(title)),
     position integer not null
         constraint lessons_position_not_negative check (position >= 0),
     constraint lessons_unit_position_key unique (unit_id, position) deferrable initially deferred
@@ -71,12 +83,14 @@ create table public.signs (
         references auth.users (id) on update restrict on delete restrict,
     updated_at timestamptz not null default now(),
 
-    constraint signs_word_not_blank check (btrim(word) <> ''),
+    constraint signs_word_not_blank check (not private.is_blank(word)),
     constraint signs_include_class_not_blank
-        check (include_class is null or btrim(include_class) <> ''),
+        check (include_class is null or not private.is_blank(include_class)),
     constraint signs_regional_note_not_blank
-        check (regional_note is null or btrim(regional_note) <> ''),
+        check (regional_note is null or not private.is_blank(regional_note)),
     constraint signs_steps_not_blank check (private.texts_not_blank(steps)),
+    -- The steps are a flat list. (An empty list has no dimension.)
+    constraint signs_steps_one_dimension check (array_ndims(steps) is null or array_ndims(steps) = 1),
     -- The clip has a file and a version, or neither.
     constraint signs_clip_both_or_none check ((clip_file is null) = (clip_version is null)),
     constraint signs_clip_version_positive check (clip_version is null or clip_version > 0),
@@ -89,7 +103,7 @@ create table public.signs (
     constraint signs_approved_needs_review_data check (
         status <> 'approved'
         or (
-            reviewer is not null and btrim(reviewer) <> ''
+            reviewer is not null and not private.is_blank(reviewer)
             and reviewer_id is not null
             and cardinality(steps) >= 1
         )
@@ -122,7 +136,7 @@ create table public.team (
     is_signer boolean not null default false,
     -- The name that the site may show for an approval. A real name only with the signer's consent.
     public_name text not null default 'A fluent signer'
-        constraint team_public_name_not_blank check (btrim(public_name) <> ''),
+        constraint team_public_name_not_blank check (not private.is_blank(public_name)),
     created_at timestamptz not null default now()
 );
 
@@ -142,7 +156,7 @@ create table public.sign_review_log (
     to_status text not null
         constraint sign_review_log_to_valid check (to_status in ('draft', 'in_review', 'approved')),
     note text
-        constraint sign_review_log_note_not_blank check (note is null or btrim(note) <> ''),
+        constraint sign_review_log_note_not_blank check (note is null or not private.is_blank(note)),
     at timestamptz not null default now()
 );
 

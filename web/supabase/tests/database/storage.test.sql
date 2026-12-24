@@ -282,6 +282,34 @@ SELECT is(
     'one file is left'
 );
 
+-- 7. The clip of a sign in review or approved is locked ----------------------
+SELECT tests.act_as_admin();
+INSERT INTO storage.objects (bucket_id, name)
+VALUES ('avatar', 'clips/test-storage-locked.glb');
+INSERT INTO public.signs (slug, word, clip_file, clip_version, steps, status)
+VALUES ('test-storage-locked', 'x', 'test-storage-locked.glb', 1, ARRAY['One'], 'in_review');
+SELECT tests.act_as('a0000000-0000-0000-0000-000000000001');
+SELECT is_empty(
+    $$UPDATE storage.objects
+      SET metadata = '{}'::jsonb
+      WHERE bucket_id = 'avatar' AND name = 'clips/test-storage-locked.glb'
+      RETURNING name$$,
+    'a locked clip cannot be replaced'
+);
+SELECT is_empty(
+    $$DELETE FROM storage.objects
+      WHERE bucket_id = 'avatar' AND name = 'clips/test-storage-locked.glb'
+      RETURNING name$$,
+    'a locked clip cannot be deleted'
+);
+SELECT public.return_to_draft('test-storage-locked');
+SELECT isnt_empty(
+    $$DELETE FROM storage.objects
+      WHERE bucket_id = 'avatar' AND name = 'clips/test-storage-locked.glb'
+      RETURNING name$$,
+    'after return_to_draft, the clip can be deleted'
+);
+
 SELECT * FROM finish();
 
 ROLLBACK;

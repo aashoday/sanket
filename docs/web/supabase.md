@@ -110,9 +110,17 @@ The `avatar` bucket is public: anyone can download a file by its address. The li
 - Address of a clip: `<project url>/storage/v1/object/public/avatar/clips/<slug>.glb?v=<clip_version>`.
   The `?v=` makes a replaced clip fresh in every cache.
 - Only maintainers can list, add, replace and delete files.
-- The database does not check that an uploaded file exists. After an upload, a maintainer sets
-  `clip_file` and `clip_version` on the sign. Raise `clip_version` for each new upload.
+- The clip of a sign that is `in_review` or `approved` is locked. Nobody can upload, replace,
+  move or delete it through the API with a sign-in.
+- The database does not check that an uploaded file exists.
 - Do not commit avatar files to the repo before the licence is agreed (#148).
+
+To replace the clip of a sign:
+
+1. If the sign is not a draft, call `return_to_draft('<slug>')`.
+2. Upload the new file.
+3. Set `clip_file` and `clip_version` on the sign. Raise `clip_version` for each new upload.
+4. Call `request_review('<slug>')`.
 
 ## 8. Add a maintainer or a signer
 
@@ -120,15 +128,24 @@ Only someone with the SQL editor of the project can do this. The API cannot chan
 
 1. In the dashboard, create the user (Authentication, add user) or let the person sign up.
    Copy the user id (a UUID).
-2. In the SQL editor:
+2. In the SQL editor, run **one** of these.
+
+A maintainer:
 
 ```sql
 insert into public.team (user_id, is_maintainer, is_signer, public_name)
 values ('<user id>', true, false, 'A fluent signer');
 ```
 
-Set `is_signer` to `true` for a signer. Use a real `public_name` only with the written consent of
-the signer (see issue #194). To remove a role:
+A signer:
+
+```sql
+insert into public.team (user_id, is_maintainer, is_signer, public_name)
+values ('<user id>', false, true, 'A fluent signer');
+```
+
+Give both roles (`true, true`) only when the person must have both. Use a real `public_name` only
+with the written consent of the signer (see issue #194). To remove a role:
 
 ```sql
 update public.team set is_signer = false where user_id = '<user id>';
@@ -167,14 +184,14 @@ If a key may have been seen by someone who should not have it:
 Run in `web/`, with the local stack up:
 
 ```
-supabase test db               # pgTAP tests in web/supabase/tests/database/ (108 checks)
+supabase test db               # pgTAP tests in web/supabase/tests/database/ (114 checks)
 bash supabase/http-smoke.sh    # the public API over HTTP, with the publishable key only
 ```
 
 - `access.test.sql`: table rules, and who can read and write each table.
 - `review.test.sql`: the review functions, the reviewer, the reset on a change, the log.
-- `storage.test.sql`: the bucket and its policies.
-- `http-smoke.sh`: public reads work. `select *` on signs, the team list and the log are refused.
+- `storage.test.sql`: the bucket, its policies and the lock of reviewed clips.
+- `http-smoke.sh`: public reads return the sample rows of `web/supabase/seed.sql`. `select *` on signs, the team list and the log are refused.
   An anonymous insert, update, delete, approval and upload all fail.
 
 The CI job `supabase` runs all of this on an empty database for every pull request. It is part of
@@ -188,5 +205,6 @@ To test on a fresh database: `supabase db reset` (local only).
 - The log can only be changed by the project owner (SQL editor), not through the API.
 - Maintainers can change any content. The review functions and the reset protect the review
   status, not the content.
+- The dashboard and the secret key ignore the clip lock. Do not replace a reviewed clip there.
 - A date that goes back (a changed clock) does not matter here: the database uses its own clock.
 - The learner app must name the columns it reads (see section 6).

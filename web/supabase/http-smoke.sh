@@ -28,11 +28,16 @@ fail() {
     failed=1
 }
 
-# A read must give HTTP 200 and a JSON list.
+# A read must give HTTP 200 and the sample rows of supabase/seed.sql.
+# FILTER is a jq expression that must be true for the JSON body.
 expect_read() {
-    local name="$1" path="$2"
+    local name="$1" path="$2" filter="$3"
     call GET "$path"
-    if [ "$CODE" = "200" ] && [[ "$BODY" == \[* ]]; then pass "$name"; else fail "$name"; fi
+    if [ "$CODE" = "200" ] && jq -e "$filter" <<<"$BODY" >/dev/null 2>&1; then
+        pass "$name"
+    else
+        fail "$name"
+    fi
 }
 
 # Anything else must be refused with the Postgres error 42501 (permission denied).
@@ -43,11 +48,18 @@ expect_denied() {
     if [[ "$BODY" == *'"code":"42501"'* ]]; then pass "$name"; else fail "$name"; fi
 }
 
-expect_read "anyone can read units" "/rest/v1/units?select=id"
-expect_read "anyone can read lessons" "/rest/v1/lessons?select=id"
-expect_read "anyone can read the signs of a lesson" "/rest/v1/lesson_signs?select=lesson_id"
+expect_read "anyone can read units" \
+    "/rest/v1/units?select=id,title&id=eq.sample-unit" \
+    '. == [{"id":"sample-unit","title":"Sample unit"}]'
+expect_read "anyone can read lessons" \
+    "/rest/v1/lessons?select=id,unit_id&id=eq.sample-lesson" \
+    '. == [{"id":"sample-lesson","unit_id":"sample-unit"}]'
+expect_read "anyone can read the signs of a lesson" \
+    "/rest/v1/lesson_signs?select=sign_slug&lesson_id=eq.sample-lesson" \
+    '. == [{"sign_slug":"sample-hello"}]'
 expect_read "anyone can read the public columns of signs" \
-    "/rest/v1/signs?select=slug,word,status,reviewer"
+    "/rest/v1/signs?select=slug,word,status,reviewer&slug=eq.sample-hello" \
+    '. == [{"slug":"sample-hello","word":"Hello","status":"draft","reviewer":null}]'
 
 expect_denied "select * on signs is refused" GET "/rest/v1/signs?select=*"
 expect_denied "the reviewer account is private" GET "/rest/v1/signs?select=reviewer_id"

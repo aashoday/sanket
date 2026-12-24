@@ -114,6 +114,20 @@ SELECT throws_ok(
 );
 
 SELECT throws_ok(
+    $$INSERT INTO public.signs (slug, word, steps)
+      VALUES ('tab-step', 'x', ARRAY[E'\t\n'])$$,
+    '23514', NULL,
+    'a step that is only tabs and newlines is refused'
+);
+
+SELECT throws_ok(
+    $$INSERT INTO public.signs (slug, word, steps)
+      VALUES ('nested-step', 'x', ARRAY[ARRAY['Step']])$$,
+    '23514', NULL,
+    'steps with two dimensions are refused'
+);
+
+SELECT throws_ok(
     $$INSERT INTO public.signs (slug, word, clip_file, clip_version)
       VALUES ('abc', 'x', 'wrong.glb', 1)$$,
     '23514', NULL,
@@ -404,6 +418,7 @@ SELECT is(
     1::bigint,
     'a maintainer sees only their own team row'
 );
+
 
 SELECT throws_ok(
     $$INSERT INTO public.team (user_id, is_signer)

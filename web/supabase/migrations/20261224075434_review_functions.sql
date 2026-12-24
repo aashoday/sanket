@@ -157,7 +157,7 @@ begin
     where slug = p_slug;
     insert into public.sign_review_log (sign_slug, actor_id, event, from_status, to_status, note)
     values (p_slug, (select auth.uid()), 'returned_to_draft', v_status, 'draft',
-            nullif(btrim(p_note), ''));
+            case when p_note ~ '\S' then btrim(p_note, E' \t\r\n') end);
 end;
 $$;
 
