@@ -182,3 +182,41 @@ With `--interpolate`, the new models do slightly worse at 5 fps (mean 0.916 for 
   without interpolation, to the new Transformer seed 2 (the best on validation, 0.959),
   exported to ONNX as in `onnx.md`. The checkpoints and the ONNX file are not in the
   repository. The test split was not used.
+
+## Camera capture in the browser (#191)
+
+Practice records 3 seconds and keeps, for every 200 ms, the camera frame nearest to that
+time (`web/lib/capture/schedule.ts`). That is 15 frames at a steady 5 fps when the camera
+is fast enough. A time with no frame within half an interval (100 ms) is missing.
+
+The gaps between the picked frames were measured with the spike page
+`/spike/capture` (`npm run dev`, then record). Each line is one recording of 3 seconds.
+Frame times come from `requestVideoFrameCallback` (the capture time when the browser
+gives it).
+
+| Device | Recordings | Picked | Mean gap | Shortest and longest gap | Largest distance from the schedule | Camera rate |
+|---|---|---|---|---|---|---|
+| MacBook Air M1, built-in camera, Chrome 159 | 3 | 45 of 45 | 197.5 to 199.9 ms | 166.9 to 202.8 ms | 28.3 ms | 29.6 to 30 fps |
+| vivo Y100A, front camera, Chrome 159 (Android) | 3 | 45 of 45 | 194.6 to 200.2 ms | 129.2 to 256.7 ms | 48.9 ms | 13.1 to 15.1 fps |
+
+The phone test used the Chrome flag "Insecure origins treated as secure" for the Mac's
+address on the Wi-Fi, because a camera needs HTTPS or localhost.
+
+What this means:
+
+- No time of the schedule was missing on either device.
+- On the laptop the frames are almost steady: every gap is within 34 ms of 200 ms.
+- The phone camera gives only about 15 fps indoors, so a picked frame can be up to about
+  33 ms from its time even with a perfect camera, and its frames come less evenly. The
+  gaps vary from 129 to 257 ms.
+- That is much closer to the steady case than to the "random 1/5" setting of the study
+  above. Random cuts keep 1 frame in 5 anywhere, so their gaps are often 400 ms or more,
+  and they lose 6.8 points. The steady case loses 2 points on average. So the real gaps
+  are not much worse than the steady case. The accuracy with these frames is not
+  measured here: that needs the checker (M8) and the landmarks of #190.
+- Only 3 recordings on one laptop and one phone. A slower phone, or a dark room where the
+  camera drops to a lower rate, can leave times missing. The capture reports missing
+  times; M8 decides what to do with them.
+
+The "too dark" check (mean brightness below 40 of 255 on a 32 × 24 copy of the preview)
+showed "It is too dark" on the laptop with the room light off, and the recording waited.
