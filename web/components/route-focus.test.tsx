@@ -41,3 +41,20 @@ it("focuses a heading that appears after loading", async () => {
     rerender(view(true));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading")));
 });
+
+it("skips a heading that cannot take focus", () => {
+    pathname = "/";
+    // jsdom can focus hidden elements, so a heading without tabIndex stands in for one.
+    const view = () => (
+        <main>
+            <h1>Old</h1>
+            <h1 tabIndex={-1}>New</h1>
+            <RouteFocus />
+        </main>
+    );
+    const { rerender } = render(view());
+
+    pathname = "/learn";
+    rerender(view());
+    expect(document.activeElement).toBe(screen.getByText("New"));
+});

@@ -14,11 +14,12 @@ export function RouteFocus() {
         const main = document.querySelector("main");
         if (!main) return;
 
-        const focusHeading = () => {
-            const heading = main.querySelector("h1");
-            heading?.focus();
-            return heading !== null;
-        };
+        // A hidden heading from the previous page cannot take focus, so try each one.
+        const focusHeading = () =>
+            Array.from(main.querySelectorAll("h1")).some((heading) => {
+                heading.focus();
+                return document.activeElement === heading;
+            });
         if (focusHeading()) return;
 
         // The loading screen has no heading, so wait for the page to arrive.
