@@ -5,10 +5,25 @@ import { localDay } from "@/lib/progress/day";
 import { createProgressStore } from "@/lib/progress/storage";
 import { streakLength } from "@/lib/progress/streak";
 
-/** Re-reads when another tab changes the saved progress. */
+/** Re-reads on a save in another tab, at local midnight, and when the tab is shown again. */
 function subscribe(onChange: () => void) {
+    let timer: ReturnType<typeof setTimeout>;
+    const waitForMidnight = () => {
+        const midnight = new Date();
+        midnight.setHours(24, 0, 0, 0);
+        timer = setTimeout(() => {
+            onChange();
+            waitForMidnight();
+        }, midnight.getTime() - Date.now());
+    };
+    waitForMidnight();
     window.addEventListener("storage", onChange);
-    return () => window.removeEventListener("storage", onChange);
+    document.addEventListener("visibilitychange", onChange);
+    return () => {
+        clearTimeout(timer);
+        window.removeEventListener("storage", onChange);
+        document.removeEventListener("visibilitychange", onChange);
+    };
 }
 
 /** A string, so that React sees the same value until the progress changes. */
