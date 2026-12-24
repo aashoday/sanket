@@ -81,3 +81,22 @@ it("waits past the offline heading for the page heading", async () => {
     rerender(view(true));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Page")));
 });
+
+it("does not take focus back after the user moves it", async () => {
+    pathname = "/";
+    const view = (ready: boolean) => (
+        <main>
+            <button type="button">Other</button>
+            {ready && <h1 tabIndex={-1}>Title</h1>}
+            <RouteFocus />
+        </main>
+    );
+    const { rerender } = render(view(false));
+
+    pathname = "/learn";
+    rerender(view(false));
+    screen.getByRole("button").focus();
+    rerender(view(true));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(document.activeElement).toBe(screen.getByRole("button"));
+});

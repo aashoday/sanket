@@ -24,11 +24,17 @@ export function RouteFocus() {
         if (focusHeading()) return;
 
         // The loading screen has no heading, so wait for the page to arrive.
+        // Stop waiting if focus moves, because the user chose another place.
+        const cancel = () => {
+            observer.disconnect();
+            document.removeEventListener("focusin", cancel);
+        };
         const observer = new MutationObserver(() => {
-            if (focusHeading()) observer.disconnect();
+            if (focusHeading()) cancel();
         });
         observer.observe(main, { childList: true, subtree: true });
-        return () => observer.disconnect();
+        document.addEventListener("focusin", cancel);
+        return cancel;
     }, [pathname]);
 
     return null;
