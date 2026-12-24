@@ -3,6 +3,7 @@
 import { BookOpen, ChartColumn, Hand, House } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ProgressSummary } from "./progress-summary";
 
 const TABS = [
     { href: "/", label: "Home", Icon: House },
@@ -23,8 +24,8 @@ const CURRENT = "bg-primary font-bold text-primary-foreground";
 export function TopNav() {
     const isCurrent = useIsCurrent();
     return (
-        <header className="hidden border-b md:block">
-            <nav aria-label="Main" className="mx-auto flex max-w-280 gap-2 px-8 py-2">
+        <header className="hidden border-b md:flex md:pr-8">
+            <nav aria-label="Main" className="mx-auto flex w-full max-w-280 gap-2 px-8 py-2">
                 {[...TABS, { href: "/about", label: "About" }].map(({ href, label }) => (
                     <Link
                         key={href}
@@ -36,6 +37,7 @@ export function TopNav() {
                     </Link>
                 ))}
             </nav>
+            <ProgressSummary />
         </header>
     );
 }
