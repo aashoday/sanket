@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RouteFocus } from "./route-focus";
 
@@ -24,4 +24,20 @@ it("focuses the heading only after the route changes", () => {
     pathname = "/learn";
     rerender(<Page />);
     expect(document.activeElement).toBe(screen.getByRole("heading"));
+});
+
+it("focuses a heading that appears after loading", async () => {
+    pathname = "/";
+    const view = (ready: boolean) => (
+        <main>
+            {ready && <h1 tabIndex={-1}>Title</h1>}
+            <RouteFocus />
+        </main>
+    );
+    const { rerender } = render(view(false));
+
+    pathname = "/learn";
+    rerender(view(false));
+    rerender(view(true));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading")));
 });
