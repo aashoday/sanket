@@ -45,6 +45,14 @@ export const progressSchema = z
         signs: z.record(slugSchema, signProgressSchema),
         /** The last Practice result for each sign. */
         practice: z.record(slugSchema, practiceResultSchema),
+        /**
+         * How many times the learner practised each sign on `day`. It holds only the day of the
+         * last practice. On a new day, the counts start again from zero (see awardXp).
+         * Practising a sign gives XP at most 3 times a day.
+         */
+        practiceToday: z
+            .object({ day: daySchema, counts: z.record(slugSchema, countSchema) })
+            .nullable(),
         /** Badge id and the day the badge was earned. */
         badges: z.record(slugSchema, daySchema),
         counters: z.object({
@@ -77,6 +85,7 @@ export function createInitialState(): ProgressState {
         xpByDay: {},
         signs: {},
         practice: {},
+        practiceToday: null,
         badges: {},
         counters: { halfSpeedWatches: {}, viewsSeen: {} },
         settings: { dailyGoal: DEFAULT_DAILY_GOAL },
