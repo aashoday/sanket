@@ -297,16 +297,20 @@ There is no account. Progress is kept only on this device (browser storage).
 ## Info pages
 
 About, Privacy, Limits and Credits. Tabs on mobile, a side menu on desktop.
-**All text on these pages is a draft for the team to check** (each page says so).
+The text is in `web/app/(site)/`. The numbers follow [curriculum.md](curriculum.md): 4 units,
+8 lessons and 40 signs, and Practice offers 34 of them.
 
 - **About:** what Learn and Practice do, who makes Sanket, and "Learn from people
   too" (join a class or a Deaf community event).
-- **Privacy:** the camera video never leaves the device; no account; save, load
-  and delete; what is downloaded (lessons, clips, the 2 MB sign checker).
-- **Limits:** single signs only; 48 signs for now; Sanket mostly looks at hands,
-  not face and body; signs differ by place; tips for best results.
-- **Credits:** signers and reviewers, sign data, fonts, open-source licence.
-  Names, dataset and licence are placeholders in [square brackets].
+- **Privacy:** the camera video never leaves the device; MediaPipe sends usage and
+  speed data (not the video) to Google; no account for learners; progress is only in
+  the browser; the server holds the course, the team accounts and the review log.
+  Save, load and delete are added with their screens (#214).
+- **Limits:** Sanket can be wrong; single signs only; 40 signs for now; no check of
+  facial expressions; signs differ by place; the avatar can be wrong; what "Reviewed
+  by a signer" means; tips for best results.
+- **Credits:** sign data, MediaPipe, fonts, open-source licence. The avatar credit
+  (#148) and the reviewer names (#194) are placeholders in [square brackets].
 
 ## Maintainer area
 
@@ -376,7 +380,7 @@ For aashoday, Harish and Sanskar:
 
 1. Are the XP numbers, the daily limit and the 30 XP default goal right?
 2. Are the 10 badges right? Should "Greetings done" follow the real Unit 1 name?
-3. The info page texts and the Credits placeholders need the team's words.
+3. The Credits placeholders need the avatar credit (#148) and the reviewer names (#194).
 4. Who is on the signer list for the maintainer area?
 
 For the Deaf reviewer or fluent signer (please review **Learn** and
