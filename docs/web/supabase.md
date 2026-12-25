@@ -1,0 +1,217 @@
+# Supabase
+
+Sanket keeps the course content and the avatar files in Supabase (issue #166). Learners read
+without an account. Only people on the team can change anything.
+
+## 1. The projects
+
+- **Production:** one Supabase project (free plan, region Mumbai). Data API on. "Automatically
+  expose new tables" is **off**, and "Enable RLS on new tables" is **on**. Every table and every
+  function therefore needs an explicit grant in a migration.
+- **Local:** the Supabase CLI runs a copy in Docker. Everything below works locally first.
+
+## 2. Environment variables
+
+`web/.env.example` has the names. The values go in `web/.env.local` (never committed).
+
+| Name | Value | Secret? |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | the project URL | no |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key (`sb_publishable_…`) | no |
+
+The **secret key** and the **service role key** bypass every rule. Never put them in the repo, in
+a workflow, in a name that starts with `NEXT_PUBLIC_`, or in browser code. Nothing in Sanket needs
+them.
+
+## 3. Local development
+
+You need Docker and the Supabase CLI (version 3.8.0 is pinned in CI). The config is
+`web/supabase/config.jsonc`. Run all CLI commands in `web/`.
+
+```
+supabase start -x studio,imgproxy,mailpit,logflare,vector,edge-runtime,realtime,postgres-meta
+supabase status -o env      # URL and keys of the local stack (shared demo keys, not secrets)
+supabase stop
+```
+
+Never run `supabase db reset --linked`: it would erase the production database.
+
+## 4. The schema
+
+| Table | Holds |
+|---|---|
+| `units` | units of the course (`id` is the slug, `position` is the order) |
+| `lessons` | lessons. A lesson belongs to one unit |
+| `signs` | signs: word, steps, clip, review status. `slug` never changes |
+| `lesson_signs` | which signs are in a lesson, and in which order |
+| `team` | people who can work on content (`is_maintainer`, `is_signer`, `public_name`) |
+| `sign_review_log` | every review decision. Rows are only added |
+
+The columns follow `docs/web/content-schema.md`. The database repeats the rules of
+`web/lib/content/rules.ts`, except that INCLUDE class names are checked only in the app
+(`validateContent`, in the seed script and in the maintainer area).
+
+## 5. Migrations
+
+They are in `web/supabase/migrations/`, in this order:
+
+1. `create_content_tables`: tables, constraints, row level security on, no grants.
+2. `access_rules`: grants, policies and the helpers `private.is_maintainer()` and
+   `private.is_signer()`.
+3. `review_functions`: `request_review`, `approve_sign`, `return_to_draft`, and the trigger that
+   sends a changed sign back to draft.
+4. `avatar_storage`: the `avatar` bucket and its policies.
+
+Do not edit a migration that is merged. Add a new one.
+
+To apply them to production (a maintainer does this by hand, after the PR is merged):
+
+```
+supabase link --project-ref <the project reference>
+supabase db push --dry-run     # shows what would run
+supabase db push
+```
+
+## 6. Who can do what
+
+| | Anyone | Signed in, not on the team | Maintainer | Signer |
+|---|---|---|---|---|
+| Read units, lessons, signs (public columns) | yes | yes | yes | yes |
+| Read the reviewer account, the team list, the log | no | no | log: yes | log: yes |
+| Add or change units, lessons, signs | no | no | yes (content columns) | no |
+| Ask for a review (`request_review`) | no | no | yes | no |
+| Approve (`approve_sign`) | no | no | no | yes |
+| Send back to draft (`return_to_draft`) | no | no | yes | yes |
+| Upload, replace or delete avatar files | no | no | yes | no |
+
+A person can be both a maintainer and a signer.
+
+Rules that hold for everyone:
+
+- Nobody writes `status`, `reviewer` or `reviewer_id` through the API. Only the three functions
+  change them. The functions take the person from the sign-in (`auth.uid()`), never from the
+  request, so a reviewer name cannot be faked.
+- If the words, the steps, the regional note or the clip of a sign that is not a draft change, the
+  sign goes back to draft, the reviewer is cleared, and the log gets a `content_changed` row. A
+  signer must see the new content again. Changing `practice` or `include_class` does not do this.
+- Drafts are public on purpose. The site shows every sign with a review chip.
+- `reviewer` is the public name that the signer agreed to (`team.public_name`, default "A fluent
+  signer"). The signer's account stays private.
+- Select the columns by name. `select=*` on `signs` is refused, because `reviewer_id` is not
+  readable. Example:
+  `signs?select=slug,word,include_class,practice,steps,clip_file,clip_version,regional_note,status,reviewer,updated_at`
+
+## 7. Avatar files
+
+The `avatar` bucket is public: anyone can download a file by its address. The limit is 5 MB.
+
+- Clips: `clips/<slug>.glb`. The database requires `clip_file` to be `<slug>.glb`.
+- The avatar model: `model/<name>.glb`.
+- Address of a clip: `<project url>/storage/v1/object/public/avatar/clips/<slug>.glb?v=<clip_version>`.
+  The `?v=` makes a replaced clip fresh in every cache.
+- Only maintainers can list, add, replace and delete files.
+- The clip of a sign that is `in_review` or `approved` is locked. Nobody can upload, replace,
+  move or delete it through the API with a sign-in.
+- The database does not check that an uploaded file exists.
+- Do not commit avatar files to the repo before the licence is agreed (#148).
+
+To replace the clip of a sign:
+
+1. If the sign is not a draft, call `return_to_draft('<slug>')`.
+2. Upload the new file with a direct signed-in `upload()` with `upsert: true`, or with `update()`.
+   For a REST request, send the header `x-upsert: true`. Without this, the upload fails because the
+   file already exists. Do not use a signed upload URL (see section 13).
+3. Set `clip_file` and `clip_version` on the sign. Raise `clip_version` for each new upload.
+4. Call `request_review('<slug>')`.
+
+## 8. Add a maintainer or a signer
+
+Only someone with the SQL editor of the project can do this. The API cannot change `team`.
+
+1. In the dashboard, create the user (Authentication, add user) or let the person sign up.
+   Copy the user id (a UUID).
+2. In the SQL editor, run **one** of these.
+
+A maintainer:
+
+```sql
+insert into public.team (user_id, is_maintainer, is_signer, public_name)
+values ('<user id>', true, false, 'A fluent signer');
+```
+
+A signer:
+
+```sql
+insert into public.team (user_id, is_maintainer, is_signer, public_name)
+values ('<user id>', false, true, 'A fluent signer');
+```
+
+Give both roles (`true, true`) only when the person must have both. Use a real `public_name` only
+with the written consent of the signer (see issue #194). To remove a role:
+
+```sql
+update public.team set is_signer = false where user_id = '<user id>';
+```
+
+An account that has approved signs cannot be deleted. The delete is refused on purpose.
+
+## 9. How an approval works
+
+1. A maintainer sets the steps and the clip, and calls `request_review('<slug>')`. The sign must
+   have a clip and at least one step.
+2. A signer calls `approve_sign('<slug>', '<updated_at>')`. `updated_at` is the value of the sign
+   that the signer saw. Send the text exactly as the API returned it (a JavaScript `Date` loses
+   precision). If the sign changed, the approval is refused. In one transaction the function locks the sign,
+   checks the clip and the steps again, writes the reviewer from the sign-in, and adds the log row.
+3. A signer or a maintainer can call `return_to_draft('<slug>', '<note>')`.
+
+## 10. Keep the free project awake
+
+`.github/workflows/supabase-keepalive.yml` reads one row of `units` with the publishable key every
+day. A free project is paused after a time with little use, and a weekly request is not enough. Set
+two secrets in the GitHub repository: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. The job runs
+from the default branch. Start it once by hand (Run workflow) after the merge. If it goes red, check
+that the project is not paused and that the migrations are applied.
+
+## 11. Rotate a key
+
+If a key may have been seen by someone who should not have it:
+
+1. Make a new publishable key in the dashboard (API keys) and delete the old one.
+2. Change `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the host of the site and in
+   `SUPABASE_PUBLISHABLE_KEY` in the GitHub secrets.
+3. If the **secret** or **service role** key was exposed, rotate it at once. Then look at the
+   `team` table and at the log for changes that nobody made.
+
+## 12. Tests
+
+Run in `web/`, with the local stack up:
+
+```
+supabase test db               # pgTAP tests in web/supabase/tests/database/ (115 checks)
+bash supabase/http-smoke.sh    # the public API over HTTP, with the publishable key only
+```
+
+- `access.test.sql`: table rules, and who can read and write each table.
+- `review.test.sql`: the review functions, the reviewer, the reset on a change, the log.
+- `storage.test.sql`: the bucket, its policies and the lock of reviewed clips.
+- `http-smoke.sh`: public reads return the sample rows of `web/supabase/seed.sql`. `select *` on signs, the team list and the log are refused.
+  An anonymous insert, update, delete, approval and upload all fail.
+
+The CI job `supabase` runs all of this on an empty database for every pull request. It is part of
+the `ci-ok` gate.
+
+To test on a fresh database: `supabase db reset` (local only).
+
+## 13. Known limits
+
+- The SQL editor can change `team` and the log. That is how the first maintainers are added.
+- The log can only be changed by the project owner (SQL editor), not through the API.
+- Maintainers can change any content. The review functions and the reset protect the review
+  status, not the content.
+- The clip lock does not cover signed upload URLs. Storage checks the policies when it creates the
+  URL, not when someone uses it. A URL made for a draft still works after the sign enters review,
+  until it expires. Do not create signed upload URLs for clips.
+- The dashboard and the secret key ignore the clip lock. Do not replace a reviewed clip there.
+- A date that goes back (a changed clock) does not matter here: the database uses its own clock.
+- The learner app must name the columns it reads (see section 6).
