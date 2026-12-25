@@ -118,7 +118,9 @@ The `avatar` bucket is public: anyone can download a file by its address. The li
 To replace the clip of a sign:
 
 1. If the sign is not a draft, call `return_to_draft('<slug>')`.
-2. Upload the new file.
+2. Upload the new file with a direct signed-in `upload()` with `upsert: true`, or with `update()`.
+   For a REST request, send the header `x-upsert: true`. Without this, the upload fails because the
+   file already exists. Do not use a signed upload URL (see section 13).
 3. Set `clip_file` and `clip_version` on the sign. Raise `clip_version` for each new upload.
 4. Call `request_review('<slug>')`.
 
@@ -205,6 +207,9 @@ To test on a fresh database: `supabase db reset` (local only).
 - The log can only be changed by the project owner (SQL editor), not through the API.
 - Maintainers can change any content. The review functions and the reset protect the review
   status, not the content.
+- The clip lock does not cover signed upload URLs. Storage checks the policies when it creates the
+  URL, not when someone uses it. A URL made for a draft still works after the sign enters review,
+  until it expires. Do not create signed upload URLs for clips.
 - The dashboard and the secret key ignore the clip lock. Do not replace a reviewed clip there.
 - A date that goes back (a changed clock) does not matter here: the database uses its own clock.
 - The learner app must name the columns it reads (see section 6).

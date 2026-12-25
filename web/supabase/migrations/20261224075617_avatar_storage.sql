@@ -5,6 +5,8 @@
 -- approved is locked: first send the sign back to draft (return_to_draft). File names follow a fixed pattern:
 --   clips/<slug>.glb     one animation clip for each sign (about 100 KB)
 --   model/<name>.glb     the avatar itself (up to 5 MB)
+-- Limit: Storage checks these policies when it creates a signed upload URL, not when someone uses
+-- it. So do not create signed upload URLs for clips (docs/web/supabase.md).
 -- The web app adds `?v=<clip_version>` to a clip address, so a replaced clip is not stale in a cache.
 -- Do not put avatar files in the Git repo before the licence is agreed (#148).
 
