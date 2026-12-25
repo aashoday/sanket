@@ -68,9 +68,9 @@ export default function AvatarSpikePage() {
                         <Bounds fit clip observe>
                             <Model playing={playing} loop={loop} slow={slow} onEnd={onEnd} />
                         </Bounds>
+                        <Fps onReading={setFps} />
                     </Suspense>
                     <OrbitControls makeDefault />
-                    <Fps onReading={setFps} />
                 </Canvas>
             </div>
             <div className="flex gap-2">

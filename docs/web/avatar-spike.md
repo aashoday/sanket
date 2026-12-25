@@ -14,8 +14,8 @@ to build on. Measure again with the real test avatar.
 
 | Device              | Browser   | Average FPS | Lowest FPS | Time |
 | ------------------- | --------- | ----------- | ---------- | ---- |
-| Laptop (Omarchy) | <browser> | 30.1        | 29.8       | 62 s |
-| Oppo A58            | <browser> | 60.0        | 59.4       | 60 s |
+| Laptop (Omarchy) | <browser> | 50.7        | 3.7       | 100 s |
+| Oppo A58            | <browser> | 60.4        | 58.5       | 100 s |
 
 Both values are very steady, so they look like frame rate caps rather than the limit
 of the device. We did not check the cause of the 30 FPS cap on the laptop.
