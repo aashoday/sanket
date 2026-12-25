@@ -1,0 +1,59 @@
+# Avatar spike (issue #145)
+
+**Result: go.** three.js with @react-three/fiber and drei runs the sample well enough
+to build on. Measure again with the real test avatar.
+
+## Setup
+
+- Page: `/spike/avatar`, production build (`npm run build`, `npm run start`).
+- Sample: RobotExpressive, CC0 1.0, by Tomás Laulhé, changes by Don McCurdy.
+  Source: three.js r188, `examples/models/gltf/RobotExpressive`.
+- Clip: `Wave`, with play, loop and 0.5x speed.
+
+## Frame rate
+
+| Device              | Browser   | Average FPS | Lowest FPS | Time |
+| ------------------- | --------- | ----------- | ---------- | ---- |
+| Laptop (Omarchy) | <browser> | 30.1        | 29.8       | 62 s |
+| Oppo A58            | <browser> | 60.0        | 59.4       | 60 s |
+
+Both values are very steady, so they look like frame rate caps rather than the limit
+of the device. We did not check the cause of the 30 FPS cap on the laptop.
+
+## Size
+
+| Item                                    | Size                         |
+| --------------------------------------- | ---------------------------- |
+| Model GLB                               | 453 KiB                      |
+| Face stub GLB                           | 940 bytes                    |
+| Extra JavaScript compared with `/about` | 266 KB gzipped (1006 KB raw) |
+
+The JavaScript size is from a Node 22 build with the web fonts removed.
+
+## Readability on the phone
+
+Separate fingers are visible, and the face change is visible. The sample has 4 short
+fingers on each hand, so this does not prove that ISL handshapes are readable.
+
+## Face animation storage
+
+The stub mesh method in `avatar-spec.md` section 6 works, with one rule for the app.
+An avatar mesh with several materials loads as several meshes, and a plain load of
+the clip then moves nothing. `addFaceTracks` copies the face track to each mesh.
+It checks the number of morph targets, not their names or order.
+
+## Limits
+
+The sample is much lighter than the limits of the avatar spec: 3,237 triangles,
+43 joints and no textures, against up to 50,000 triangles, 2048 px textures and
+15 bones in each hand.
+
+## 2D fallback
+
+Not needed for now. The mid-range phone ran at 60 FPS. Decide again after the test
+avatar (issue #147) is measured, also on a weaker phone.
+
+## Note
+
+The console shows a `THREE.Clock` deprecation warning from a library. It has no
+visible effect.
