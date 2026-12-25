@@ -159,7 +159,9 @@ An account that has approved signs cannot be deleted. The delete is refused on p
 
 1. A maintainer sets the steps and the clip, and calls `request_review('<slug>')`. The sign must
    have a clip and at least one step.
-2. A signer calls `approve_sign('<slug>')`. In one transaction the function locks the sign,
+2. A signer calls `approve_sign('<slug>', '<updated_at>')`. `updated_at` is the value of the sign
+   that the signer saw. Send the text exactly as the API returned it (a JavaScript `Date` loses
+   precision). If the sign changed, the approval is refused. In one transaction the function locks the sign,
    checks the clip and the steps again, writes the reviewer from the sign-in, and adds the log row.
 3. A signer or a maintainer can call `return_to_draft('<slug>', '<note>')`.
 
@@ -186,7 +188,7 @@ If a key may have been seen by someone who should not have it:
 Run in `web/`, with the local stack up:
 
 ```
-supabase test db               # pgTAP tests in web/supabase/tests/database/ (114 checks)
+supabase test db               # pgTAP tests in web/supabase/tests/database/ (115 checks)
 bash supabase/http-smoke.sh    # the public API over HTTP, with the publishable key only
 ```
 

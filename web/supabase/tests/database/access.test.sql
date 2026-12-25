@@ -286,7 +286,7 @@ SELECT throws_ok(
 );
 
 SELECT throws_ok(
-    $$SELECT public.approve_sign('test-access-hello')$$,
+    $$SELECT public.approve_sign('test-access-hello', now())$$,
     '42501', NULL,
     'anyone who is not signed in cannot call approve_sign'
 );

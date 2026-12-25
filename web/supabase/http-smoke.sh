@@ -72,7 +72,7 @@ expect_denied "an anonymous update is refused" PATCH "/rest/v1/units?id=eq.x" \
     -H "Content-Type: application/json" -d '{"title":"Hacked"}'
 expect_denied "an anonymous delete is refused" DELETE "/rest/v1/units?id=eq.x"
 expect_denied "an anonymous approval is refused" POST "/rest/v1/rpc/approve_sign" \
-    -H "Content-Type: application/json" -d '{"p_slug":"hello"}'
+    -H "Content-Type: application/json" -d '{"p_slug":"hello","p_updated_at":"2000-01-01T00:00:00Z"}'
 
 # An anonymous upload to the avatar bucket must fail.
 call POST "/storage/v1/object/avatar/clips/hello.glb" \

@@ -86,7 +86,7 @@ end;
 $$;
 
 -- 4. A signer approves a sign: in_review -> approved. The reviewer is the signed-in person.
-create function public.approve_sign(p_slug public.slug)
+create function public.approve_sign(p_slug public.slug, p_updated_at timestamptz)
 returns void
 language plpgsql
 security definer
@@ -98,6 +98,7 @@ declare
     v_status text;
     v_clip text;
     v_steps text[];
+    v_updated timestamptz;
 begin
     if not (select private.is_signer()) then
         raise exception 'Only signers can approve a sign.' using errcode = '42501';
@@ -106,13 +107,17 @@ begin
     select t.public_name into v_name from public.team as t where t.user_id = v_actor;
 
     -- The lock keeps a change of the clip from running at the same time as the approval.
-    select s.status, s.clip_file, s.steps into v_status, v_clip, v_steps
+    select s.status, s.clip_file, s.steps, s.updated_at into v_status, v_clip, v_steps, v_updated
     from public.signs as s where s.slug = p_slug for update;
     if not found then
         raise exception 'The sign "%" does not exist.', p_slug using errcode = 'P0002';
     end if;
     if v_status <> 'in_review' then
         raise exception 'Only a sign that is in review can be approved. The sign is %.', v_status;
+    end if;
+    -- The signer sends the `updated_at` of the content that they saw.
+    if v_updated is distinct from p_updated_at then
+        raise exception 'The sign changed after you opened it. Load it again and check it.';
     end if;
     if v_clip is null then
         raise exception 'The sign has no avatar clip.';
@@ -164,9 +169,9 @@ $$;
 -- 6. Who can call the functions. Postgres gives `execute` to everyone by default, so we take it away
 --    first, and then we give it to signed-in people. The functions check the role themselves.
 revoke all on function public.request_review(public.slug) from public, anon, authenticated;
-revoke all on function public.approve_sign(public.slug) from public, anon, authenticated;
+revoke all on function public.approve_sign(public.slug, timestamptz) from public, anon, authenticated;
 revoke all on function public.return_to_draft(public.slug, text) from public, anon, authenticated;
 
 grant execute on function public.request_review(public.slug) to authenticated;
-grant execute on function public.approve_sign(public.slug) to authenticated;
+grant execute on function public.approve_sign(public.slug, timestamptz) to authenticated;
 grant execute on function public.return_to_draft(public.slug, text) to authenticated;

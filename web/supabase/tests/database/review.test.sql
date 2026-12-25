@@ -148,7 +148,7 @@ SELECT throws_ok(
 -- 2. Approving ----------------------------------------------------------------
 
 SELECT throws_ok(
-    $$SELECT public.approve_sign('test-review-hello')$$,
+    $$SELECT public.approve_sign('test-review-hello', (SELECT updated_at FROM public.signs WHERE slug = 'test-review-hello'))$$,
     '42501', NULL,
     'a maintainer who is not a signer cannot approve'
 );
@@ -156,7 +156,7 @@ SELECT throws_ok(
 SELECT tests.act_as('a0000000-0000-0000-0000-000000000004');
 
 SELECT throws_ok(
-    $$SELECT public.approve_sign('test-review-hello')$$,
+    $$SELECT public.approve_sign('test-review-hello', (SELECT updated_at FROM public.signs WHERE slug = 'test-review-hello'))$$,
     '42501', NULL,
     'a person who is not on the team cannot approve'
 );
@@ -164,7 +164,7 @@ SELECT throws_ok(
 SELECT tests.act_as('a0000000-0000-0000-0000-000000000002');
 
 SELECT throws_ok(
-    $$SELECT public.approve_sign('test-review-thank-you')$$,
+    $$SELECT public.approve_sign('test-review-thank-you', (SELECT updated_at FROM public.signs WHERE slug = 'test-review-thank-you'))$$,
     'P0001',
     'Only a sign that is in review can be approved. The sign is draft.',
     'a draft cannot be approved'
@@ -177,8 +177,15 @@ SELECT throws_ok(
     'a signer cannot write a reviewer name by hand'
 );
 
+SELECT throws_ok(
+    $$SELECT public.approve_sign('test-review-hello', '2000-01-01')$$,
+    'P0001',
+    'The sign changed after you opened it. Load it again and check it.',
+    'a signer cannot approve content that they did not see'
+);
+
 SELECT lives_ok(
-    $$SELECT public.approve_sign('test-review-hello')$$,
+    $$SELECT public.approve_sign('test-review-hello', (SELECT updated_at FROM public.signs WHERE slug = 'test-review-hello'))$$,
     'a signer can approve a sign that is in review'
 );
 
