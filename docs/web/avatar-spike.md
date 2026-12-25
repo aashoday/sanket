@@ -17,8 +17,9 @@ to build on. Measure again with the real test avatar.
 | Laptop (Omarchy) | <browser> | 50.7        | 3.7       | 100 s |
 | Oppo A58            | <browser> | 60.4        | 58.5       | 100 s |
 
-Both values are very steady, so they look like frame rate caps rather than the limit
-of the device. We did not check the cause of the 30 FPS cap on the laptop.
+The phone was steady at about 60 FPS. The laptop showed 60 FPS at the end, but its
+average was 50.7 and its lowest one-second value was 3.7. An earlier run showed a
+steady 30 FPS. We did not find the cause of the stall or of the lower rate.
 
 ## Size
 
