@@ -1,19 +1,30 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Bounds, OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
 import { LoopOnce, LoopRepeat } from "three";
 
+import { addFaceTracks } from "./face";
+
 // CC0 1.0, model by Tomás Laulhé, changes by Don McCurdy (three.js examples, r188).
 const MODEL = "/spike/RobotExpressive.glb";
+const FACE = "/spike/face-stub.glb";
 const CLIP = "Wave";
 
 type ModelProps = { playing: boolean; loop: boolean; slow: boolean; onEnd: () => void };
 
 function Model({ playing, loop, slow, onEnd }: ModelProps) {
     const { scene, animations } = useGLTF(MODEL, false);
-    const { actions, mixer } = useAnimations(animations, scene);
+    const face = useGLTF(FACE, false).animations[0];
+    const clips = useMemo(
+        () =>
+            animations.map((clip) =>
+                clip.name === CLIP ? addFaceTracks(clip, face, scene) : clip,
+            ),
+        [animations, face, scene],
+    );
+    const { actions, mixer } = useAnimations(clips, scene);
 
     useEffect(() => {
         mixer.addEventListener("finished", onEnd);
