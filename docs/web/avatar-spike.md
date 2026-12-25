@@ -14,8 +14,8 @@ to build on. Measure again with the real test avatar.
 
 | Device              | Browser   | Average FPS | Lowest FPS | Time |
 | ------------------- | --------- | ----------- | ---------- | ---- |
-| Laptop (Omarchy) | <browser> | 50.7        | 3.7       | 100 s |
-| Oppo A58            | <browser> | 60.4        | 58.5       | 100 s |
+| Laptop (Omarchy) | Chromium: 159.0.8154.112 | 50.7        | 3.7       | 100 s |
+| Oppo A58            | Google Chrome: 158.0.8127.107 | 60.4        | 58.5       | 100 s |
 
 The phone was steady at about 60 FPS. The laptop showed 60 FPS at the end, but its
 average was 50.7 and its lowest one-second value was 3.7. An earlier run showed a
