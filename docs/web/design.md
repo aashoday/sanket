@@ -96,7 +96,7 @@ pill. **Touch targets:** at least 44 × 44 px.
 - **Desktop (1440 px):** a top bar with the same four items plus About, and the
   streak and XP on the right. Content is at most 1120 px wide; lessons at most
   640 px for the reading column.
-- The footer on desktop links to About, Privacy, Limits and Credits and repeats
+- The footer (mobile and desktop) links to About, Privacy, Limits and Credits and repeats
   "Sanket helps you practise. It can be wrong."
 
 ## Learn
