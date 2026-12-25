@@ -75,6 +75,12 @@ describe("info pages", () => {
         expect(page.metadata.title).toBe(`${current[0]?.textContent} | Sanket`);
     });
 
+    // Remove this test together with the note in info-page.tsx (#210 and #212).
+    it.each(INFO_PAGES)("$href says that Learn and Practice are not ready", ({ Page }) => {
+        const text = render(<Page />).container.textContent;
+        expect(text).toContain("Learn and Practice are not ready yet");
+    });
+
     it("gives the numbers of docs/web/curriculum.md", () => {
         const table = readFileSync(webFile("../docs/web/curriculum.md"), "utf8")
             .split("\n")
