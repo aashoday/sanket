@@ -6,6 +6,7 @@ import { Bounds, OrbitControls, useAnimations, useGLTF } from "@react-three/drei
 import { LoopOnce, LoopRepeat } from "three";
 
 import { addFaceTracks } from "./face";
+import { Fps, type FpsReading } from "./fps";
 
 // CC0 1.0, model by Tomás Laulhé, changes by Don McCurdy (three.js examples, r188).
 const MODEL = "/spike/RobotExpressive.glb";
@@ -51,6 +52,7 @@ export default function AvatarSpikePage() {
     const [playing, setPlaying] = useState(true);
     const [loop, setLoop] = useState(true);
     const [slow, setSlow] = useState(false);
+    const [fps, setFps] = useState<FpsReading | null>(null);
     const [onEnd] = useState(() => () => setPlaying(false));
     const button =
         "rounded-md border px-4 py-2 aria-pressed:bg-foreground aria-pressed:text-background";
@@ -68,6 +70,7 @@ export default function AvatarSpikePage() {
                         </Bounds>
                     </Suspense>
                     <OrbitControls makeDefault />
+                    <Fps onReading={setFps} />
                 </Canvas>
             </div>
             <div className="flex gap-2">
@@ -91,6 +94,11 @@ export default function AvatarSpikePage() {
                     0.5×
                 </button>
             </div>
+            <p>
+                {fps
+                    ? `FPS ${fps.now.toFixed(0)}, average ${fps.average.toFixed(1)}, lowest ${fps.lowest.toFixed(1)} (${fps.seconds} s)`
+                    : "Measuring FPS…"}
+            </p>
         </main>
     );
 }
