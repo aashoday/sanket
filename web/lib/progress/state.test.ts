@@ -16,6 +16,7 @@ function makeState(): ProgressState {
         xpByDay: { "2026-12-19": 5, "2026-12-20": 2 },
         signs: { hello: { firstSeen: "2026-12-19", lastSeen: "2026-12-20", correct: 2, box: 2 } },
         practice: { hello: { outcome: "looks_like", day: "2026-12-20" } },
+        practiceToday: { day: "2026-12-20", counts: { hello: 2 } },
         badges: { "first-lesson": "2026-12-19" },
         counters: { halfSpeedWatches: { hello: 3 }, viewsSeen: { hello: ["front", "side"] } },
         settings: { dailyGoal: 20 },
@@ -61,6 +62,14 @@ describe("progressSchema", () => {
         [
             "a negative correct count",
             { signs: { hello: { ...makeState().signs.hello, correct: -1 } } },
+        ],
+        [
+            "a negative practice count",
+            { practiceToday: { day: "2026-12-20", counts: { hello: -1 } } },
+        ],
+        [
+            "a practice day that does not exist",
+            { practiceToday: { day: "2026-02-30", counts: {} } },
         ],
     ])("rejects %s", (_name, change) => {
         expect(progressSchema.safeParse({ ...makeState(), ...change }).success).toBe(false);
