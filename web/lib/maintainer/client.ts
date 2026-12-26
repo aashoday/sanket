@@ -4,7 +4,7 @@ let client: SupabaseClient | null = null;
 
 /**
  * The Supabase client of the maintainer area. It keeps the session in the browser
- * (docs/web/supabase.md, section 14). Learner code must not import it: they read the course
+ * (docs/web/supabase.md, section 15). Learner code must not import it: they read the course
  * with `lib/content/client.ts`, which has no session.
  *
  * It is null if Supabase is not set up, or if the key is not a publishable key. All callers

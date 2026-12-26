@@ -51,6 +51,7 @@ A slug has lowercase letters, digits and single hyphens, for example `thank-you`
 end with a hyphen. It cannot have two hyphens together. This is a little stricter than the rule in
 `avatar-spec.md`.
 Text fields cannot be empty or only spaces. A field that can be `null` is `null` when it has no text.
+They cannot have the character U+0000, because Postgres cannot store it.
 
 ## Rules
 

@@ -216,7 +216,60 @@ To test on a fresh database: `supabase db reset` (local only).
 - A date that goes back (a changed clock) does not matter here: the database uses its own clock.
 - The learner app must name the columns it reads (see section 6).
 
-## 14. Sign-in and sessions
+## 14. Load the course (seed)
+
+`web/scripts/seed-sql.mjs` checks `web/content/course.json` with `validateContent` and prints SQL.
+It connects to nothing, so it needs no key. The owner of the project runs the SQL by hand. If the
+file is not valid, the script prints the errors and no SQL, and its exit code is 1.
+
+To run it, after the migrations of section 5 are applied:
+
+1. In `web/`, run `node scripts/seed-sql.mjs > seed-course.sql`. Git ignores this file.
+2. Open the SQL editor of the project, paste the whole file and run it.
+3. The last result is a table of counts. For the first 40 signs on an empty database it is:
+
+| units | lessons | lesson_signs | signs | drafts |
+|---|---|---|---|---|
+| 4 | 8 | 40 | 40 | 40 |
+
+To see the signs of each lesson in order:
+
+```sql
+select l.unit_id, l.id, string_agg(ls.sign_slug, ', ' order by ls.position) as signs
+from public.lessons as l
+join public.lesson_signs as ls on ls.lesson_id = l.id
+join public.units as u on u.id = l.unit_id
+group by u.position, l.unit_id, l.id, l.position
+order by u.position, l.position;
+```
+
+You can run it again at any time. It is one transaction: if one part fails, nothing changes.
+
+- A new sign is a draft with no clip. A row that did not change is not touched.
+- The titles, the order, the word, `practice` and `include_class` of the file replace the ones in
+  the database. So change these in the file too, or the next run takes your change back.
+- The steps and the regional note of the file replace the ones in the database only if the file has
+  them. If they are empty in the file, the database keeps what the signer wrote.
+- A change of the word, the steps or the note sends a sign that is not a draft back to draft
+  (section 6).
+- It never writes `status`, `reviewer`, `reviewer_id`, `clip_file` or `clip_version`.
+- It does not delete units, lessons or signs that are not in the file. It removes a sign from a
+  lesson when the file does not have it there.
+- A unit or lesson that is not in the file stays on the site. If the file needs its position, it
+  goes after the ones of the file.
+- It stops and changes nothing if a unit would have no lessons, or a lesson no signs. The site
+  cannot read such a course, and would show the bundled one. This happens when you move all the
+  lessons of a unit and take the unit out of the file. If you really want to delete the unit, add
+  this line to `seed-course.sql`, just before `do $check$`:
+
+```sql
+delete from public.units where id = '<unit id>';
+```
+
+Do not put this SQL in `web/supabase/seed.sql`. That file is the sample for local work and CI, and
+the tests expect it.
+
+## 15. Sign-in and sessions
 
 Only maintainers and signers sign in, with email and password. Public sign-up is off (section 8).
 
