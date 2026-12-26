@@ -192,7 +192,7 @@ export function ProgressDashboard() {
                         </p>
                         <div className="flex flex-wrap gap-3">
                             <Link
-                                href={`/learn/${COURSE_UNITS[0].lessons[0]}`}
+                                href={`/learn/${COURSE_UNITS[0].lessons[0].id}`}
                                 className={buttonVariants({ variant: "night", size: "lg" })}
                             >
                                 Start lesson 1

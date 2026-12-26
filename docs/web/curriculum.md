@@ -15,7 +15,7 @@ Status: draft. The validation results are in. The signer review is pending.
 
 | Unit | Name | Lesson 1 | Lesson 2 |
 |---|---|---|---|
-| 1 | Greetings | Hello, How are you, Alright, Thank you, Pleased | Good Morning, Good afternoon, Good evening, Good night |
+| 1 | Greetings | Hello, How are you, Alright, Thank you, Pleased | Good morning, Good afternoon, Good evening, Good night |
 | 2 | Family | Mother, Father, Brother, Sister, Baby | Son, Daughter, Grandfather, Grandmother, Friend, Family |
 | 3 | Colours | Red, Green, Blue, Yellow, Black | White, Brown, Pink, Orange, Grey |
 | 4 | Days | Monday, Tuesday, Wednesday, Thursday, Friday | Saturday, Sunday, Today, Tomorrow, Yesterday |
@@ -47,7 +47,7 @@ Status: draft. The validation results are in. The signer review is pending.
 | 3 | Alright | alright | 50. Alright | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
 | 4 | Thank you | thank-you | 55. Thank you | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
 | 5 | Pleased | pleased | 56. Pleased | Greetings | 1 | 1 | 2/2 | yes | Needs fluent signer |
-| 6 | Good Morning | good-morning | 51. Good Morning | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
+| 6 | Good morning | good-morning | 51. Good Morning | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
 | 7 | Good afternoon | good-afternoon | 52. Good afternoon | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |
 | 8 | Good evening | good-evening | 53. Good evening | Greetings | 1 | 2 | 1/1 | yes | Needs fluent signer |
 | 9 | Good night | good-night | 54. Good night | Greetings | 1 | 2 | 2/2 | yes | Needs fluent signer |

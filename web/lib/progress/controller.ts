@@ -1,4 +1,4 @@
-import { COURSE_UNITS } from "@/lib/course-outline";
+import { UNITS } from "@/lib/course-outline";
 import { awardBadges } from "@/lib/progress/badges";
 import { localDay } from "@/lib/progress/day";
 import { createInitialState, type ProgressState } from "@/lib/progress/state";
@@ -101,7 +101,7 @@ export class ProgressController {
         // Read again first, because another tab can have saved a moment ago.
         this.load();
         const changed = change(this.snapshot.state);
-        const { state } = awardBadges(changed, COURSE_UNITS, localDay(this.now()));
+        const { state } = awardBadges(changed, UNITS, localDay(this.now()));
         const { status, problem, raw } = this.snapshot;
         if (status === "unreadable") {
             this.show({ state, status, problem, raw });

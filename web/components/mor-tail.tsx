@@ -1,8 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { FIRST_SIGNS } from "@/lib/first-signs";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { OutlineUnit } from "@/lib/course-outline";
 import { reducedMotion } from "@/lib/motion";
 import { playFeather } from "@/lib/sound";
 import { Feather } from "./feather";
@@ -21,33 +21,45 @@ const ROWS = [
     { radius: 592, size: 1.28 },
 ];
 
-const FEATHERS = FIRST_SIGNS.flatMap(({ unit, colour, signs }, row) =>
-    signs.map((word, i) => {
-        const angle = -86 + (172 / (signs.length - 1)) * i;
-        const radians = (angle * Math.PI) / 180;
-        const x = Math.round(X + ROWS[row].radius * Math.sin(radians));
-        const y = Math.round(Y - ROWS[row].radius * Math.cos(radians));
-        return {
-            word,
-            unit,
-            colour,
-            row,
-            x,
-            y,
-            transform: `translate(${x} ${y}) rotate(${angle.toFixed(1)}) scale(${ROWS[row].size})`,
-            // The tail opens from the middle to the sides, and a wave goes from left to right.
-            openAt: Math.round((ROWS[row].radius - ROWS[0].radius) * 0.9 + Math.abs(x - X) * 0.4),
-            waveAt: Math.round((x / (2 * X)) * 420),
-            /** The notes go up along a row, and each row starts higher. */
-            note: Math.round((i / (signs.length - 1)) * 9) - 3 + row * 2,
-        };
-    }),
-);
-/** Drawn first to last, so the near rows go on top. */
-const BACK_TO_FRONT = FEATHERS.map((_, i) => i).reverse();
+const place = (units: readonly OutlineUnit[]) =>
+    units.slice(0, ROWS.length).flatMap(({ title, colour, signs }, row) =>
+        signs.map(({ slug, word }, i) => {
+            const part = i / Math.max(1, signs.length - 1);
+            const angle = -86 + 172 * part;
+            const radians = (angle * Math.PI) / 180;
+            const { radius, size } = ROWS[row];
+            const x = Math.round(X + radius * Math.sin(radians));
+            const y = Math.round(Y - radius * Math.cos(radians));
+            return {
+                slug,
+                word,
+                unit: title,
+                colour,
+                x,
+                y,
+                transform: `translate(${x} ${y}) rotate(${angle.toFixed(1)}) scale(${size})`,
+                // The tail opens from the middle to the sides, and a wave goes from left to right.
+                openAt: Math.round((radius - ROWS[0].radius) * 0.9 + Math.abs(x - X) * 0.4),
+                waveAt: Math.round((x / (2 * X)) * 420),
+                /** The notes go up along a row, and each row starts higher. */
+                note: Math.round(part * 9) - 3 + row * 2,
+            };
+        }),
+    );
 
-/** Mor's tail, with one feather for each of the first 40 signs. Home also has the signs as a list. */
-export function MorTail({ className = "" }: { className?: string }) {
+type Props = {
+    /** The tail has a row for each of the first 4 units. */
+    units: readonly OutlineUnit[];
+    /** The slugs of the signs that the learner knows. Only their feathers are lit. Without it, all are lit. */
+    learned?: ReadonlySet<string>;
+    className?: string;
+};
+
+/** Mor's tail, with one feather for each sign. The page must also have the signs as a list. */
+export function MorTail({ units, learned, className = "" }: Props) {
+    const feathers = useMemo(() => place(units), [units]);
+    const total = feathers.length;
+    const lit = learned && feathers.filter(({ slug }) => learned.has(slug)).length;
     const [picked, setPicked] = useState<number | null>(null);
     const [waves, setWaves] = useState(0);
     const svg = useRef<SVGSVGElement>(null);
@@ -80,27 +92,27 @@ export function MorTail({ className = "" }: { className?: string }) {
     }, []);
 
     function pick(i: number) {
-        if (i !== picked) playFeather(FEATHERS[i].note);
+        if (i !== picked) playFeather(feathers[i].note);
         setPicked(i);
     }
 
     /** The next (1) or the previous (-1) sign. It starts at the first or the last one. */
     function move(by: 1 | -1) {
         const start = picked ?? (by === 1 ? -1 : 0);
-        const next = (start + by + FEATHERS.length) % FEATHERS.length;
+        const next = (start + by + total) % total;
         pick(next);
-        look(FEATHERS[next].x - X, FEATHERS[next].y - Y);
+        look(feathers[next].x - X, feathers[next].y - Y);
     }
 
     function surprise() {
-        const step = 1 + Math.floor(Math.random() * (FEATHERS.length - 1));
-        const next = ((picked ?? 0) + step) % FEATHERS.length;
+        const step = 1 + Math.floor(Math.random() * (total - 1));
+        const next = ((picked ?? 0) + step) % total;
         pick(next);
         setWaves(waves + 1);
-        look(FEATHERS[next].x - X, FEATHERS[next].y - Y);
+        look(feathers[next].x - X, feathers[next].y - Y);
     }
 
-    const sign = picked === null ? null : FEATHERS[picked];
+    const sign = picked === null ? null : feathers[picked];
     return (
         <div className={className}>
             <div className="relative">
@@ -108,19 +120,28 @@ export function MorTail({ className = "" }: { className?: string }) {
                     ref={svg}
                     viewBox="0 0 1400 886"
                     role="img"
-                    aria-label="Mor, a blue peacock, with 40 bright tail feathers"
+                    aria-label={
+                        learned
+                            ? `Mor, a blue peacock. ${lit} of ${total} tail feathers are lit`
+                            : `Mor, a blue peacock, with ${total} bright tail feathers`
+                    }
                     className="block w-full overflow-visible select-none"
                 >
                     <defs>
-                        {FIRST_SIGNS.map(({ colour }) => (
-                            <Feather key={colour} id={`feather-${colour}`} colour={colour} />
-                        ))}
+                        {[...new Set(units.map(({ colour }) => colour)), "night-off" as const].map(
+                            (colour) => (
+                                <Feather key={colour} id={`feather-${colour}`} colour={colour} />
+                            ),
+                        )}
                     </defs>
-                    {BACK_TO_FRONT.map((i) => {
-                        const { word, colour, transform, openAt, waveAt } = FEATHERS[i];
+                    {/* Drawn last to first, so the near rows go on top. */}
+                    {feathers.map((_, n) => {
+                        const i = total - 1 - n;
+                        const { slug, colour, transform, openAt, waveAt } = feathers[i];
+                        const shown = !learned || learned.has(slug) ? colour : "night-off";
                         return (
                             <g
-                                key={word}
+                                key={slug}
                                 transform={transform}
                                 className={`${styles.feather} ${i === picked ? styles.picked : ""}`}
                                 onPointerEnter={() => pick(i)}
@@ -132,7 +153,7 @@ export function MorTail({ className = "" }: { className?: string }) {
                                         className={waves ? styles.wave : styles.open}
                                         style={{ animationDelay: `${waves ? waveAt : openAt}ms` }}
                                     >
-                                        <use href={`#feather-${colour}`} />
+                                        <use href={`#feather-${shown}`} />
                                     </g>
                                 </g>
                             </g>
