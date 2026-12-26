@@ -55,7 +55,7 @@ function wrong(exercise: Exercise): Answer {
     }
 }
 
-type Choice = "right" | "wrong" | "skip";
+type Choice = "right" | "wrong" | "unsure" | "skip";
 
 /** Plays a lesson. `choose` decides each answer from the exercise and its place in the queue. */
 function play(state: LessonState, choose: (exercise: Exercise, step: number) => Choice) {
@@ -69,10 +69,13 @@ function play(state: LessonState, choose: (exercise: Exercise, step: number) => 
             state = stepLesson(state, { type: "skip" });
             continue;
         }
-        state = stepLesson(state, {
-            type: "answer",
-            answer: choice === "right" ? right(exercise) : wrong(exercise),
-        });
+        const answer: Answer =
+            choice === "unsure"
+                ? { kind: "sign-it", outcome: "not_sure" }
+                : choice === "right"
+                  ? right(exercise)
+                  : wrong(exercise);
+        state = stepLesson(state, { type: "answer", answer });
         expect(state.phase.name).toBe("feedback");
         state = stepLesson(state, { type: "continue" });
     }
@@ -149,14 +152,43 @@ describe("running a lesson", () => {
         expect(seen[8]).toEqual(lessonPlan.exercises[5]);
     });
 
-    it.each(["does_not_look_like", "not_sure"] as const)("'%s' is not right", (outcome) => {
+    it.each([
+        ["looks_like", "right", []],
+        ["does_not_look_like", "wrong", ["SIGN"]],
+        ["not_sure", "unsure", []],
+    ] as const)("'%s' gives the feedback %s", (outcome, result, missed) => {
         const lessonPlan = plan();
-        let state = startLesson(lessonPlan);
-        state = { ...state, position: 5 };
+        const signIt = lessonPlan.exercises[5] as Extract<Exercise, { kind: "sign-it" }>;
+        const answer: Answer = { kind: "sign-it", outcome };
 
-        state = stepLesson(state, { type: "answer", answer: { kind: "sign-it", outcome } });
+        const state = stepLesson(
+            { ...startLesson(lessonPlan), position: 5 },
+            { type: "answer", answer },
+        );
 
-        expect(state.phase).toMatchObject({ name: "feedback", correct: false });
+        expect(state.phase).toEqual({
+            name: "feedback",
+            result,
+            missed: missed.map(() => signIt.sign),
+            answer,
+        });
+    });
+
+    it("'I'm not sure' is not wrong: nothing comes back, nothing is missed, and no first-time right", () => {
+        const lessonPlan = plan();
+        const { seen, result, state } = play(startLesson(lessonPlan), (e) =>
+            e.kind === "sign-it" ? "unsure" : "right",
+        );
+
+        expect(seen).toHaveLength(8);
+        expect(result.exercises.filter((e) => e.kind === "sign-it").map((e) => e.outcome)).toEqual([
+            "unsure",
+            "unsure",
+        ]);
+        expect(result.unsure).toBe(2);
+        expect(result.firstTimeRight).toBe(6);
+        expect(result.missed).toEqual([]);
+        expect(state.comeBacks).toEqual({});
     });
 
     it("a skip is not a wrong answer, gives no feedback and brings nothing back", () => {
@@ -191,7 +223,7 @@ describe("running a lesson", () => {
 
         expect(state.phase).toEqual({
             name: "feedback",
-            correct: false,
+            result: "wrong",
             missed: [exercise.sign],
             answer,
         });
@@ -243,6 +275,7 @@ describe("events that do not fit", () => {
             lessonId: "x",
             exercises: [],
             firstTimeRight: 0,
+            unsure: 0,
             skipped: 0,
             missed: [],
         });

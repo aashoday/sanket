@@ -128,6 +128,34 @@ describe("planLesson", () => {
         }
     });
 
+    it("puts 'Sign it yourself' next to other signs when it can", () => {
+        for (const size of SIZES) {
+            for (const seed of SEEDS) {
+                const { lesson, signs } = makeLesson(size);
+                const exercises = planLesson(lesson, signs, seededRandom(seed)).exercises;
+
+                exercises.forEach((exercise, i) => {
+                    if (exercise.kind !== "sign-it") return;
+                    for (const near of [exercises[i - 1], exercises[i + 1]]) {
+                        if (near) expect(signsOf(near)).not.toContain(exercise.sign);
+                    }
+                });
+            }
+        }
+    });
+
+    it("still plans 'Sign it yourself' when the only Practice sign is next to it", () => {
+        // Only sign-0 can be practised. The plan still uses it, even if a neighbour has it too.
+        for (const seed of SEEDS) {
+            const { lesson, signs } = makeLesson(4, (slug) => ({ practice: slug === "sign-0" }));
+            const exercises = planLesson(lesson, signs, seededRandom(seed)).exercises;
+
+            expect(exercises.filter((e) => e.kind === "sign-it")).toEqual([
+                { kind: "sign-it", sign: "sign-0" },
+            ]);
+        }
+    });
+
     it("gives the same plan for the same seed, and another for another seed", () => {
         const { lesson, signs } = makeLesson(6);
 

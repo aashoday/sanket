@@ -5,7 +5,10 @@ export const COME_BACK_AFTER = 2;
 /** A sign comes back at most this many times in one lesson, so a lesson always ends. */
 export const MAX_COME_BACKS = 2;
 
-/** What the camera check said ("Sign it yourself"). Only "looks_like" is right. */
+/**
+ * What the camera check said ("Sign it yourself"). "looks_like" is right, "does_not_look_like"
+ * is wrong, and "not_sure" is neither.
+ */
 export type SignItOutcome = "looks_like" | "does_not_look_like" | "not_sure";
 
 export type Answer =
@@ -21,13 +24,23 @@ export type LessonEvent =
     /** "Skip: I have no camera now". Only for "Sign it yourself". */
     | { type: "skip" };
 
-/** How a planned exercise went the first time. A skip is not a wrong answer. */
-export type Outcome = "right" | "wrong" | "skipped";
+/**
+ * How a planned exercise went the first time. A skip is not a wrong answer. `unsure` is "I'm
+ * not sure" in "Sign it yourself": the checker could not tell, which is not the learner's
+ * error. It is not wrong and not right.
+ */
+export type Outcome = "right" | "wrong" | "unsure" | "skipped";
+
+/** What the feedback screen shows: "Correct!", "Not this time", or the grey "I'm not sure". */
+export type FeedbackResult = "right" | "wrong" | "unsure";
 
 export type Phase =
     | { name: "asking" }
-    /** `missed` is empty when the answer is right. The screen shows the right answer and `answer`. */
-    | { name: "feedback"; correct: boolean; missed: string[]; answer: Answer }
+    /**
+     * `result` tells the screen which feedback to show. `missed` is empty unless the result is
+     * `wrong`; then the screen shows the right answer and `answer`.
+     */
+    | { name: "feedback"; result: FeedbackResult; missed: string[]; answer: Answer }
     | { name: "done" };
 
 /** One exercise in the queue. `planned` is its place in the plan, or null for a sign that came back. */
@@ -116,12 +129,16 @@ export function stepLesson(state: LessonState, event: LessonEvent): LessonState 
         return next({ ...state, outcomes });
     }
 
-    const missed = missedBy(item.exercise, event.answer);
-    if (missed === null) return state;
-    const correct = missed.length === 0;
+    const answer = event.answer;
+    const unsure = answer.kind === "sign-it" && answer.outcome === "not_sure";
+    const found = missedBy(item.exercise, answer);
+    if (found === null) return state;
+    // "I'm not sure" misses nothing: the sign is not missed and does not come back.
+    const missed = unsure ? [] : found;
+    const result: FeedbackResult = unsure ? "unsure" : missed.length === 0 ? "right" : "wrong";
 
     const outcomes = [...state.outcomes];
-    if (item.planned !== null) outcomes[item.planned] = correct ? "right" : "wrong";
+    if (item.planned !== null) outcomes[item.planned] = result;
 
     const queue = [...state.queue];
     const comeBacks = { ...state.comeBacks };
@@ -142,7 +159,7 @@ export function stepLesson(state: LessonState, event: LessonEvent): LessonState 
         comeBacks,
         outcomes,
         missed: [...state.missed, ...missed.filter((sign) => !state.missed.includes(sign))],
-        phase: { name: "feedback", correct, missed, answer: event.answer },
+        phase: { name: "feedback", result, missed, answer },
     };
 }
 
@@ -154,6 +171,8 @@ export type LessonResult = {
     exercises: ExerciseResult[];
     /** How many of the 8 were right at the first try. L4 gives XP for these. */
     firstTimeRight: number;
+    /** How many "Sign it yourself" got "I'm not sure". They give no exercise XP. */
+    unsure: number;
     skipped: number;
     /** The signs missed at least once, in the order of the lesson. */
     missed: string[];
@@ -172,6 +191,7 @@ export function lessonResult(state: LessonState): LessonResult | null {
         lessonId: state.plan.lessonId,
         exercises,
         firstTimeRight: exercises.filter((exercise) => exercise.outcome === "right").length,
+        unsure: exercises.filter((exercise) => exercise.outcome === "unsure").length,
         skipped: exercises.filter((exercise) => exercise.outcome === "skipped").length,
         missed: state.plan.signs.filter((sign) => state.missed.includes(sign)),
     };

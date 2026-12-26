@@ -31,7 +31,9 @@ only after seeing the signs a few times. "Sign it yourself" is never first.
 - **Options.** A choice exercise shows 4 options: the right sign and 3 other signs of the same
   lesson, in a random order. No option is there twice.
 - **Sign it yourself** is only for signs where `offeredInPractice` is true: `practice` is true
-  and the sign has an INCLUDE class.
+  and the sign has an INCLUDE class. Of those, it takes a sign that is not in the exercise just
+  before or just after, when there is one, so the learner does not get the same sign twice in a
+  row. When the only Practice sign is next to it, it still uses that sign.
 - **Randomness is an input.** `random` is a function like `Math.random`. `seededRandom(seed)`
   gives one that repeats: the same lesson and the same seed give the same plan.
 - A lesson that is not 4 to 6 different signs, or that names a missing sign, throws a
@@ -44,7 +46,7 @@ wrong) and **done**. The events:
 
 | Event | When | What happens |
 |---|---|---|
-| `answer` | asking | feedback, right or wrong |
+| `answer` | asking | feedback: right, wrong or unsure |
 | `continue` | feedback | the next exercise, or done |
 | `skip` | asking, only for Sign it yourself | the next exercise, with no feedback |
 
@@ -52,9 +54,14 @@ Any other event changes nothing and returns the same state.
 
 - **Right and wrong.** Types 1 and 2: the chosen sign is the right one. Match: every pair is
   right. A match with wrong pairs misses only the signs of the wrong pairs. Sign it yourself:
-  only "Looks like" is right; "Does not look like" and "I'm not sure" are not.
-- **Feedback** gives the missed signs and the answer as it was given, so the screen can show
-  the right answer and the chosen one.
+  "Looks like" is right and "Does not look like" is wrong.
+- **"I'm not sure" is not wrong.** design.md says "Sanket could not tell this time": it is a
+  limit of the checker, not an error of the learner. It gives the outcome `unsure`. The sign is
+  not missed and does not come back. It is not right at the first try either, so it gives no
+  exercise XP.
+- **Feedback** has a `result`: `right` ("Correct!"), `wrong` ("Not this time") or `unsure` (the
+  grey "I'm not sure"). It also gives the missed signs and the answer as it was given, so the
+  screen can show the right answer and the chosen one.
 
 ## A missed sign comes back
 
@@ -77,8 +84,9 @@ answer: no feedback, the sign does not come back, and it is not a missed sign. I
 ## The result: `lessonResult(state)`
 
 When the lesson is done, the result gives, for each of the 8 planned exercises, its type, its
-signs and its outcome: `right` (at the first try), `wrong` or `skipped`. It also gives how many
-were right at the first try, how many were skipped, and the missed signs in the lesson's order.
+signs and its outcome: `right` (at the first try), `wrong`, `unsure` or `skipped`. It also gives
+how many were right at the first try, how many were unsure, how many were skipped, and the
+missed signs in the lesson's order.
 Extra questions are not in it.
 
 The engine gives no XP and does not import `xp.ts` or the progress store. #211 turns the result

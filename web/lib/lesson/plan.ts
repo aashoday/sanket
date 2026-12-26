@@ -81,11 +81,12 @@ export function planLesson(lesson: Lesson, signs: readonly Sign[], random: Rando
         return sign;
     });
 
-    const practice = shuffle(
+    const offered = shuffle(
         lessonSigns.filter(offeredInPractice).map((sign) => sign.slug),
         random,
-    ).slice(0, MAX_PRACTICE);
-    const choiceCount = EXERCISES_PER_LESSON - 1 - practice.length;
+    );
+    const practiceCount = Math.min(offered.length, MAX_PRACTICE);
+    const choiceCount = EXERCISES_PER_LESSON - 1 - practiceCount;
 
     // The choice exercises go through the signs in a random order, so each sign comes up once
     // before any comes up twice. Signs left over (only when there are more signs than choice
@@ -113,8 +114,19 @@ export function planLesson(lesson: Lesson, signs: readonly Sign[], random: Rando
             : { kind: "which-clip", sign, options: options(sign, slugs, random) },
     );
     exercises.splice(3, 0, match);
-    if (practice.length > 0) exercises.splice(5, 0, { kind: "sign-it", sign: practice[0] });
-    if (practice.length > 1) exercises.push({ kind: "sign-it", sign: practice[1] });
+
+    // A Practice sign that is not in the exercise just before or just after, when there is
+    // one, so that "Sign it yourself" does not repeat the question next to it.
+    const used: string[] = [];
+    const pick = (...neighbours: (Exercise | undefined)[]) => {
+        const near = new Set(neighbours.flatMap((n) => (n ? signsOf(n) : [])));
+        const free = offered.filter((sign) => !used.includes(sign));
+        const sign = free.find((candidate) => !near.has(candidate)) ?? free[0];
+        used.push(sign);
+        return { kind: "sign-it", sign } as SignIt;
+    };
+    if (practiceCount > 0) exercises.splice(5, 0, pick(exercises[4], exercises[5]));
+    if (practiceCount > 1) exercises.push(pick(exercises[exercises.length - 1]));
 
     const repeats = Object.fromEntries(
         slugs.map((sign) => [
