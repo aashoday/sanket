@@ -6,7 +6,7 @@ import type { Access } from "@/lib/maintainer/access";
 
 const markup = (access: Access) =>
     renderToStaticMarkup(
-        <GateView access={access} onSignIn={async () => true} onSignOut={() => {}}>
+        <GateView access={access} onSignIn={async () => true} onSignOut={async () => true}>
             SECRET PAGE
         </GateView>,
     );

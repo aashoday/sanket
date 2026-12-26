@@ -49,7 +49,11 @@ export function MaintainerGate({ children }: { children: React.ReactNode }) {
                 const { error } = await client.auth.signInWithPassword({ email, password });
                 return !error;
             }}
-            onSignOut={() => void client?.auth.signOut({ scope: "local" })}
+            onSignOut={async () => {
+                if (!client) return false;
+                const { error } = await client.auth.signOut({ scope: "local" });
+                return !error;
+            }}
         >
             {children}
         </GateView>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { attempt } from "@/lib/maintainer/attempt";
 
 export type SignIn = (email: string, password: string) => Promise<boolean>;
 
@@ -17,7 +18,9 @@ export function SignInForm({ onSignIn }: { onSignIn: SignIn }) {
         const form = new FormData(event.currentTarget);
         setBusy(true);
         setFailed(false);
-        const signedIn = await onSignIn(String(form.get("email")), String(form.get("password")));
+        const email = String(form.get("email"));
+        const password = String(form.get("password"));
+        const signedIn = await attempt(() => onSignIn(email, password));
         setFailed(!signedIn);
         setBusy(false);
     }
