@@ -45,3 +45,6 @@ next-env.d.ts
 /public/wasm/
 /public/models/
 /public/ort/
+
+# SQL made by scripts/seed-sql.mjs
+/seed-course.sql
