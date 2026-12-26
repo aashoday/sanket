@@ -13,12 +13,16 @@ export type Access =
 
 /** Reads the person's own `team` row. The database lets them read no other row. */
 export async function readAccess(client: SupabaseClient, userId: string): Promise<Access> {
-    const { data, error } = await client
-        .from("team")
-        .select("is_maintainer,is_signer")
-        .eq("user_id", userId)
-        .maybeSingle();
-    if (error) return { kind: "error" };
-    const roles = rolesOf(data);
-    return roles.length > 0 ? { kind: "allowed", roles } : { kind: "not-on-team" };
+    try {
+        const { data, error } = await client
+            .from("team")
+            .select("is_maintainer,is_signer")
+            .eq("user_id", userId)
+            .maybeSingle();
+        if (error) return { kind: "error" };
+        const roles = rolesOf(data);
+        return roles.length > 0 ? { kind: "allowed", roles } : { kind: "not-on-team" };
+    } catch {
+        return { kind: "error" };
+    }
 }

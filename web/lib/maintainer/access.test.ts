@@ -31,4 +31,12 @@ describe("readAccess", () => {
         const result = await readAccess(clientWith({ data: null, error: {} }), "id");
         expect(result).toEqual({ kind: "error" });
     });
+    it("reports a read that throws", async () => {
+        const client = {
+            from: () => {
+                throw new Error("offline");
+            },
+        } as unknown as SupabaseClient;
+        expect(await readAccess(client, "id")).toEqual({ kind: "error" });
+    });
 });
