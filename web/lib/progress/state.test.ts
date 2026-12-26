@@ -15,6 +15,7 @@ function makeState(): ProgressState {
         xp: 7,
         xpByDay: { "2026-12-19": 5, "2026-12-20": 2 },
         signs: { hello: { firstSeen: "2026-12-19", lastSeen: "2026-12-20", correct: 2, box: 2 } },
+        lessons: { "greetings-1": "2026-12-19" },
         practice: { hello: { outcome: "looks_like", day: "2026-12-20" } },
         practiceToday: { day: "2026-12-20", counts: { hello: 2 } },
         badges: { "first-lesson": "2026-12-19" },
@@ -57,6 +58,7 @@ describe("progressSchema", () => {
             "a Practice outcome that does not exist",
             { practice: { hello: { outcome: "yes", day: "2026-12-20" } } },
         ],
+        ["a lesson day that does not exist", { lessons: { "greetings-1": "2026-02-30" } }],
         ["a review box of 0", { signs: { hello: { ...makeState().signs.hello, box: 0 } } }],
         ["a review box of 6", { signs: { hello: { ...makeState().signs.hello, box: 6 } } }],
         [

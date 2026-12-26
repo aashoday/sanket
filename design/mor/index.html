@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mor for Sanket: Learn and Research</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Baloo+2:wght@700;800&display=swap">
+<style>
+:root{--ink:#101A3C;--blue:#1F3FB8;--teal:#00B8A6;--sun:#FFD23F;--warm:#FF7A45;--mist:#E6F5F3;--line:#CBD2E4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:400 19px/1.5 "Atkinson Hyperlegible Next",sans-serif}
+h1,h2,h3,p,ul,table{margin:0;padding:0}h1,h2,h3,.wm{font-family:"Baloo 2",sans-serif;font-weight:800;line-height:1;letter-spacing:-.02em;text-wrap:balance}h2{font-size:clamp(38px,4.8vw,72px)}h3{font-size:28px}p{max-width:58ch}ul{list-style:none}svg{display:block;width:100%;height:100%;overflow:visible}
+.w{max-width:1360px;margin:auto;padding:0 40px}section{padding:100px 0}.lead{margin-top:14px;font-size:21px}
+.hero{background:var(--sun);padding:44px 0;min-height:min(100vh,900px);display:flex;align-items:center}.hero .w{width:100%;display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}h1{font-size:clamp(52px,7vw,108px)}#star{height:min(72vh,660px)}
+.moods{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}button{font:700 18px/1 "Atkinson Hyperlegible Next",sans-serif;min-height:48px;padding:0 18px;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:#fff}:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.ba{display:grid;grid-template-columns:.7fr 1.3fr;gap:64px;align-items:center;margin-top:48px}.ba img{width:100%;display:block}.ba .new{height:480px}.ba figcaption{margin-top:16px;max-width:44ch}figure{margin:0}
+.brand{display:grid;grid-template-columns:1fr 1fr}.brand>div{padding:72px clamp(24px,5vw,80px)}.bl{background:var(--sun)}.br{background:var(--ink);color:#fff}.lock{display:flex;align-items:center;gap:20px}.lock i{width:210px;height:182px;flex:none}.wm{font-size:clamp(56px,6.4vw,104px);line-height:.9}.wm small{display:block;font:400 26px/1.3 "Atkinson Hyperlegible Next",sans-serif;letter-spacing:0}.br .ic i{padding:calc(var(--s)*.14)}.lock i svg{display:block}.br .wm{font-size:clamp(46px,5.2vw,84px)}
+.ic{display:flex;align-items:end;gap:14px;margin:44px 0 26px}.ic i{width:var(--s);height:var(--s);border-radius:23%;overflow:hidden;background:#fff;padding:calc(var(--s)*.05)}
+.app{background:var(--mist)}.phones{display:grid;grid-template-columns:repeat(3,minmax(0,330px));justify-content:space-between;gap:40px;margin-top:56px}.ph{background:#fff;border:9px solid var(--ink);border-radius:46px;padding:26px 20px 20px;height:660px;display:flex;flex-direction:column;overflow:hidden}.ph h3{font-size:30px}.ph p{font-size:17px}.go{display:block;background:var(--blue);color:#fff;font-weight:700;text-align:center;padding:15px;border-radius:16px;margin-top:auto}.ph .m{height:230px;margin:14px 0}.ctr{text-align:center}.ctr p{margin:8px auto 0}
+.path{display:grid;gap:12px;margin-top:18px}.path li{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;padding:8px 12px 8px 8px;border-radius:18px;font-weight:700;line-height:1.2}.path li:first-child{background:var(--sun)}.path span{font-weight:400;display:block;font-size:16px}.path i{height:54px}
+.vid{background:var(--ink);color:#fff;border-radius:20px;height:210px;display:grid;place-items:center;text-align:center;padding:20px;font-size:17px;margin-top:14px}
+.br1{border:3px solid var(--ink);border-radius:20px;overflow:hidden;margin-top:56px}.bar{display:flex;gap:28px;align-items:center;padding:16px 36px;font-weight:700}.bar b{font:800 30px/1 "Baloo 2";margin-right:auto;display:flex;align-items:center;gap:10px}.bar b i{width:48px;height:42px}.home{background:var(--sun);display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:36px 48px;gap:24px}.home .t{font:800 clamp(38px,4.6vw,68px)/.98 "Baloo 2";letter-spacing:-.02em}.home p{margin:14px 0 24px;max-width:34ch}.home .go{display:inline-block;margin:0;padding:16px 26px}.home .m{height:410px}.units{display:grid;grid-template-columns:repeat(4,1fr);padding:30px 48px 34px;gap:24px}.units b{display:block;font:800 26px/1.1 "Baloo 2"}
+.rs{background:#fff;border-top:3px solid var(--ink)}.ban{background:var(--ink);color:#fff;border-radius:16px;display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:center;padding:44px 52px;margin-top:56px}.ban .wm{font-size:clamp(44px,5.4vw,80px)}.ban p{font-size:21px;margin-top:14px;max-width:36ch}.ban .m{height:260px}.pap{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;margin-top:56px;align-items:start}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{text-align:left;padding:12px 8px 12px 0;border-bottom:1px solid var(--line)}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}tr.on{font-weight:700}.pg{display:flex;gap:16px;align-items:center}.pg i{width:62px;height:54px;flex:none}
+.lim{background:var(--ink);color:#fff}.lim ul{columns:2;column-gap:72px;margin-top:36px}.lim li{break-inside:avoid;margin-bottom:26px;max-width:56ch}.lim b{display:block;font-size:22px}
+@media(max-width:1000px){.phones{grid-template-columns:minmax(0,330px);justify-content:center}}
+@media(max-width:800px){.w{padding:0 20px}section{padding:64px 0}.hero{padding:20px 0 44px;min-height:0}.hero .w,.ba,.brand,.pap{grid-template-columns:1fr}#star{height:330px;order:-1}.ba{gap:40px}.ba img{max-width:240px}.ba .new{height:310px}.lock{gap:10px}.lock i{width:125px;height:110px}.home{grid-template-columns:1fr;padding:20px}.home .m{height:260px;order:-1}.bar{padding:12px 16px;gap:16px}.bar span{display:none}.units{grid-template-columns:1fr 1fr;padding:22px 20px}.ban{grid-template-columns:1fr;padding:28px 24px}.ban .m{height:200px;order:-1}.lim ul{columns:1}.ic{gap:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="w"><div><h1>Mor, with an open hand</h1><p class="lead">A peacock says everything by opening its tail. This tail is a hand: four fingers and a thumb.</p><div class="moods" id="moods" role="group" aria-label="Mor’s moods"></div></div><div id="star"></div></div></header>
+
+<section><div class="w"><h2>What I refined</h2><div class="ba"><figure><img src="svg/before-round-3.svg" alt="The first Mor, from round three"><figcaption><b>Before.</b> Five spokes around a stacked body. The hand was easy to miss.</figcaption></figure><figure><div class="new" id="new"></div><figcaption><b>Now.</b> Real finger lengths, a clear thumb and a palm. One smooth body, relaxed eyes, wings and feet. The colours are almost the same.</figcaption></figure></div></div></section>
+
+<div class="brand"><div class="bl"><div class="lock"><i id="ll"></i><span class="wm">sanket</span></div><div class="ic" id="il"></div><p><b>Learn.</b> For the app and the learner website. Full colour, with moods.</p></div><div class="br"><div class="lock"><i id="lr"></i><span class="wm">sanket<small>Research</small></span></div><div class="ic" id="ir"></div><p><b>Research.</b> No bird. Five fingertips joined to a wrist, in one flat colour.</p></div></div>
+
+<section class="app"><div class="w"><h2>In the app</h2><p class="lead">One feather lights up for each sign you finish. A five-sign lesson fills the whole hand.</p><div class="phones">
+<div class="ph"><h3>Your lessons</h3><ul class="path" id="path"></ul><span class="go">Continue</span></div>
+<div class="ph"><h3>Thank you</h3><div class="vid">The signer’s video plays here</div><div class="m" id="p2" style="height:200px"></div><p class="ctr">Mor watches the signer too.</p><span class="go">I’m ready to try</span></div>
+<div class="ph ctr"><div class="m" id="p3" style="height:290px;margin-top:30px"></div><h3>All five signs done</h3><p>You finished Greetings, lesson 1.</p><span class="go">Next lesson</span></div></div></div></section>
+
+<section><div class="w"><h2>On the learner website</h2><p class="lead">Mor welcomes people once, at full size. After that, the signer is the star.</p><div class="br1"><div class="bar"><b><i id="nv"></i>sanket</b><span>Lessons</span><span>About</span><span>Limits</span></div><div class="home"><div><div class="t">Learn Indian Sign Language</div><p>Short lessons for your first 40 signs. Free and open source.</p><span class="go">Start with Hello</span></div><div class="m" id="hm"></div></div><div class="units"><div><b>Greetings</b>9 signs</div><div><b>Family</b>11 signs</div><div><b>Colours</b>10 signs</div><div><b>Days</b>10 signs</div></div></div></div></section>
+
+<section class="rs"><div class="w"><h2>For Research</h2><p class="lead">The project page, model cards and papers. One plain mark, and the numbers do the talking.</p><div class="ban"><div><span class="wm">sanket</span><p>Open research on recognising isolated signs in Indian Sign Language.</p></div><div class="m" id="bn"></div></div>
+<div class="pap"><div><div class="pg"><i id="pg"></i><h3>Model comparison, v0.3.0</h3></div><table><tr><th>Model</th><th>Validation top-1</th></tr><tr class="on"><td>SignTransformer</td><td>0.929 ± 0.018</td></tr><tr><td>SignGRU</td><td>0.889 ± 0.016</td></tr><tr><td>SignTCN</td><td>0.870 ± 0.018</td></tr><tr><td>SignSTGCN</td><td>0.760 ± 0.024</td></tr></table></div><div><h3>Why this mark</h3><p style="margin-top:14px">The computer follows points on each hand, so the mark shows the five fingertips and the wrist. They spread like Mor’s tail, which links the two sides. The table uses the real numbers from your README. They are not signer independent, so that note must stay beside them wherever they appear.</p></div></div></div></section>
+
+<section class="lim"><div class="w"><h2>Before this becomes final</h2><ul>
+<li><b>Never show the hand alone</b>An open palm is the election symbol of the Indian National Congress. In Learn, Mor must always be in front of the hand. The Research mark is only lines and dots, which keeps it further away.</li>
+<li><b>Ask Deaf signers</b>An open hand can carry meaning in ISL. They should confirm that the tail, the folding and the lit feathers do not say something by accident.</li>
+<li><b>Other peacocks exist</b>NBC has a famous one with coloured feathers. Peacocks are also common in Indian logos. No trademark search has been done.</li>
+<li><b>It can look like a craft turkey</b>Children in the United States draw turkeys from a hand outline. The blue neck, crest and eye spots keep this one a peacock.</li>
+<li><b>Make every lesson five signs</b>The plan has lessons of four, five and six signs. Your 40 signs over 8 lessons make exactly five each, which would fit the hand every time.</li>
+<li><b>Mor does not sign</b>It has wings, not hands. A person always shows the sign.</li>
+<li><b>The lettering is a font</b>It is Baloo 2, which also has Devanagari letters for संकेत. A drawn wordmark comes next if you approve Mor.</li></ul></div></section>
+
+<script src="mor.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)');
+const NAMES = { hello: 'Hello', watch: 'Watching', think: 'Thinking', yes: 'You got it', miss: 'Not yet', sleep: 'Asleep' };
+let mood = 'hello', spread = 0, raf;
+const star = () => { $('star').innerHTML = mor({ ...MOODS[mood], spread, label: `Mor: ${NAMES[mood]}` }); };
+function go(m) {
+  mood = m; cancelAnimationFrame(raf);
+  document.querySelectorAll('#moods button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m));
+  const from = spread, to = MOODS[m].spread ?? 1, t0 = performance.now();
+  if (calm.matches || from === to) { spread = to; return star(); }
+  const step = (t) => { const k = Math.min(1, (t - t0) / 650); spread = from + (to - from) * (1 - (1 - k) ** 4); star(); if (k < 1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
+$('moods').innerHTML = Object.entries(NAMES).map(([k, n]) => `<button data-m="${k}">${n}</button>`).join('');
+$('moods').onclick = (e) => { const m = e.target.dataset.m; if (!m) return; clearTimeout(greeting); if (m === mood) spread = 0; go(m); };
+const put = (id, svg) => { $(id).innerHTML = svg; };
+put('new', mor()); put('ll', mor()); put('lr', researchMark({ color: '#FFFFFF' }));
+const Z = [112, 64, 40, 24, 16];
+$('il').innerHTML = Z.map((z) => `<i style="--s:${z}px">${mor({ lid: z < 41 ? 0 : 0.13, small: z < 25 })}</i>`).join('');
+$('ir').innerHTML = Z.map((z) => `<i style="--s:${z}px">${researchMark({ small: z < 25 })}</i>`).join('');
+$('path').innerHTML = [['Greetings 1', '3 of 5 signs', 3], ['Greetings 2', '4 signs', 0], ['Family 1', '5 signs', 0], ['Family 2', '6 signs', 0], ['Colours 1', '5 signs', 0]].map(([a, b, n]) => `<li><i>${mor({ lit: n, lid: n ? 0 : 1 })}</i><div>${a}<span>${b}</span></div></li>`).join('');
+put('p2', mor({ ...MOODS.watch, look: [2, -10], lit: 3 })); put('p3', mor(MOODS.yes)); put('nv', mor({ lid: 0 })); put('hm', mor(MOODS.hello));
+put('bn', researchMark({ color: '#FFFFFF' })); put('pg', researchMark());
+star(); const greeting = setTimeout(() => go('hello'), 350);
+</script>
+</body>
+</html>
