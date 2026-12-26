@@ -92,3 +92,17 @@ Checked on 2026-12-26.
   strictly: non-commercial, personal use only.
 - Sanket is a free demo. It does not ask for donations, sponsorship or payments.
 - The project owner considers Hobby appropriate for this release.
+- Check again if any of this changes.
+
+## 8. Browser requirements
+
+- The camera works only on HTTPS. Vercel serves the site over HTTPS.
+- COOP and COEP headers are not needed now: the ONNX worker uses one thread
+  (`numThreads = 1`). Check again if this changes.
+
+## 9. Model files (planned, not done yet)
+
+- ONNX model: a GitHub Release asset, checked against its SHA-256 at build time.
+- ONNX Runtime and MediaPipe WASM: copied from `node_modules` at build time.
+- MediaPipe models: fixed versions, not `latest`.
+- Size, cache headers, CORS and licence of each file are checked in that step.
