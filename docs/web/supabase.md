@@ -128,7 +128,7 @@ To replace the clip of a sign:
 
 Only someone with the SQL editor of the project can do this. The API cannot change `team`.
 
-1. In the dashboard, create the user (Authentication, add user) or let the person sign up.
+1. In the dashboard, create the user (Authentication, add user).
    Copy the user id (a UUID).
 2. In the SQL editor, run **one** of these.
 
@@ -268,3 +268,18 @@ delete from public.units where id = '<unit id>';
 
 Do not put this SQL in `web/supabase/seed.sql`. That file is the sample for local work and CI, and
 the tests expect it.
+
+## 15. Sign-in and sessions
+
+Only maintainers and signers sign in, with email and password. Public sign-up is off (section 8).
+
+- The session is kept in the browser only, in the normal storage of `supabase-js`. There are no
+  cookies, and the server of the site never sees the session.
+- The rules in the database are the real protection. A check in the page is only for comfort.
+- The maintainer area has its own client, `web/lib/maintainer/client.ts`. The course client,
+  `web/lib/content/client.ts`, stays without a session.
+- Learner pages must not import the sign-in code. A test checks this
+  (`web/lib/maintainer/boundary.test.ts`).
+- The Content-Security-Policy lets only `/maintainer` routes connect to Supabase (`next.config.ts`).
+  Open the area with a full page load. A link from a learner page must be a plain `<a>`, not
+  `<Link>`, or the stricter header stays.

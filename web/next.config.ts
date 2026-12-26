@@ -9,6 +9,11 @@ import type { NextConfig } from "next";
  * and then change the Privacy page too.
  */
 const CONNECT_ONLY_HERE = "connect-src 'self'";
+/** The maintainer area also signs in to Supabase. Learner pages do not. */
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const CONNECT_MAINTAINER = supabaseUrl
+    ? `${CONNECT_ONLY_HERE} ${new URL(supabaseUrl).origin}`
+    : CONNECT_ONLY_HERE;
 
 /** The files that Practice loads (lib/practice/download.ts). They are not in git: see README.md. */
 const CHECKER_FILES = [
@@ -31,6 +36,10 @@ const nextConfig: NextConfig = {
                 { key: "Permissions-Policy", value: "camera=(self)" },
                 { key: "Content-Security-Policy", value: CONNECT_ONLY_HERE },
             ],
+        },
+        {
+            source: "/maintainer/:path*",
+            headers: [{ key: "Content-Security-Policy", value: CONNECT_MAINTAINER }],
         },
     ],
     agentRules: false,
