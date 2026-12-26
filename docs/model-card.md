@@ -224,8 +224,12 @@ All four models used the same protocol.
 | Checkpoint | Epoch with the best validation accuracy |
 | Device | GPU (T4) |
 
-The Transformer used 3e-4. The learning-rate comparison on seed 0 is in the text of
-pull request #134. GPU runs are not exactly repeatable, so a rerun can differ a little.
+The Transformer, TCN and ST-GCN all used 3e-4, selected because it gave the
+higher seed-0 validation top-1. For the TCN, the seed-0 pilot scored 0.812
+with 1e-3 and 0.850 with 3e-4. For the ST-GCN, it scored 0.676 with 1e-3
+and 0.753 with 3e-4. The comparisons are documented in pull requests
+#134 (Transformer), #135 (TCN) and #136 (ST-GCN). GPU runs are not exactly
+repeatable, so a rerun can differ a little.
 
 ## Model choice
 
@@ -331,8 +335,8 @@ In seed 2, 219 of the 262 classes have all test videos right.
 
 | | |
 |---|---|
-| File | `transformer-seed2.pt`, attached to the GitHub release v0.3.0 |
-| SHA-256 | `0c5f2980090664b53cd2ac413b3223b12ea03d9c16c59cdbf8f0fa61f969ea5d` |
+| File | `transformer-seed2.zip` (contains `transformer-seed2.pt`), attached to the GitHub release v0.3.0 |
+| SHA-256 (of `transformer-seed2.pt` inside the ZIP) | `0c5f2980090664b53cd2ac413b3223b12ea03d9c16c59cdbf8f0fa61f969ea5d` |
 | Model | `transformer`, hidden size 128, 262 classes, trained for 200 epochs, best epoch 134 |
 
 The checksum is also in `docs/results/v0.3.0/test/released-checkpoint.sha256`.
