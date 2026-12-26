@@ -43,6 +43,8 @@ export const progressSchema = z
         /** XP for each local day. */
         xpByDay: z.record(daySchema, countSchema),
         signs: z.record(slugSchema, signProgressSchema),
+        /** Lesson id and the first day that the learner finished the lesson. */
+        lessons: z.record(slugSchema, daySchema),
         /** The last Practice result for each sign. */
         practice: z.record(slugSchema, practiceResultSchema),
         /**
@@ -84,6 +86,7 @@ export function createInitialState(): ProgressState {
         xp: 0,
         xpByDay: {},
         signs: {},
+        lessons: {},
         practice: {},
         practiceToday: null,
         badges: {},

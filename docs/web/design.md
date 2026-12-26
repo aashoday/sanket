@@ -271,16 +271,26 @@ The screens say "Badges" because it is the simpler word. 10 in total:
 | 1 | First lesson | Finish your first lesson |
 | 2 | Greetings done | Finish every lesson in Unit 1 |
 | 3 | 10 signs | Learn 10 signs |
-| 4 | 50 signs | Learn 50 signs |
+| 4 | 25 signs | Learn 25 signs |
 | 5 | First practice | Practise a sign for the first time |
 | 6 | Looks like it | Get your first "Looks like" result |
-| 7 | Slow and steady | Watch a sign at half speed 10 times |
+| 7 | Slow and steady | Watch signs at half speed 10 times |
 | 8 | Every angle | See one sign from all 3 sides |
 | 9 | 7-day streak | Earn XP on 7 days in a row |
 | 10 | 30-day streak | Earn XP on 30 days in a row |
 
 Earned badges are filled with "Earned {date}". Locked badges have a dashed
 border, a lock icon and a progress bar with words ("7 of 10 times").
+
+**How badges are counted**
+
+- **A lesson is done** when the learner finishes it. The progress keeps the first day.
+- **A sign is learned** after at least one right answer in an exercise. Each sign counts
+  once. A Practice result does not count.
+- **Unit 1** is the first unit of the course.
+- **Half speed** counts the watches of all signs together.
+- **All 3 sides** means Front, Side and Signer view of the same sign.
+- A badge is never taken away. It keeps the day it was first earned.
 
 ## Your data: save, load, delete
 
