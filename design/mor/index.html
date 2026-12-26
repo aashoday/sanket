@@ -67,7 +67,7 @@ function go(m) {
   raf = requestAnimationFrame(step);
 }
 $('moods').innerHTML = Object.entries(NAMES).map(([k, n]) => `<button data-m="${k}">${n}</button>`).join('');
-$('moods').onclick = (e) => { const m = e.target.dataset.m; if (!m) return; if (m === mood) spread = 0; go(m); };
+$('moods').onclick = (e) => { const m = e.target.dataset.m; if (!m) return; clearTimeout(greeting); if (m === mood) spread = 0; go(m); };
 const put = (id, svg) => { $(id).innerHTML = svg; };
 put('new', mor()); put('ll', mor()); put('lr', researchMark({ color: '#FFFFFF' }));
 const Z = [112, 64, 40, 24, 16];
@@ -76,7 +76,7 @@ $('ir').innerHTML = Z.map((z) => `<i style="--s:${z}px">${researchMark({ small: 
 $('path').innerHTML = [['Greetings 1', '3 of 5 signs', 3], ['Greetings 2', '4 signs', 0], ['Family 1', '5 signs', 0], ['Family 2', '6 signs', 0], ['Colours 1', '5 signs', 0]].map(([a, b, n]) => `<li><i>${mor({ lit: n, lid: n ? 0 : 1 })}</i><div>${a}<span>${b}</span></div></li>`).join('');
 put('p2', mor({ ...MOODS.watch, look: [2, -10], lit: 3 })); put('p3', mor(MOODS.yes)); put('nv', mor({ lid: 0 })); put('hm', mor(MOODS.hello));
 put('bn', researchMark({ color: '#FFFFFF' })); put('pg', researchMark());
-star(); setTimeout(() => go('hello'), 350);
+star(); const greeting = setTimeout(() => go('hello'), 350);
 </script>
 </body>
 </html>
