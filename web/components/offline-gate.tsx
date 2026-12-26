@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { PageHeading } from "./page-heading";
+import { StateScreen } from "./state-screen";
 import { buttonVariants } from "./ui/button";
 
 function subscribe(onChange: () => void) {
@@ -18,19 +18,25 @@ function OfflineScreen() {
     const [retried, setRetried] = useState(false);
     return (
         <div role="alert" data-offline>
-            <PageHeading>You are offline</PageHeading>
-            <p className="mt-2">Your saved progress is still on this device.</p>
-            <button
-                type="button"
-                // Reloading while offline would replace this screen with a browser error.
-                onClick={() => (navigator.onLine ? window.location.reload() : setRetried(true))}
-                className={`${buttonVariants()} mt-4`}
+            <StateScreen
+                mood="sleep"
+                title="You are offline"
+                actions={
+                    <button
+                        type="button"
+                        // Reloading while offline would replace this screen with a browser error.
+                        onClick={() =>
+                            navigator.onLine ? window.location.reload() : setRetried(true)
+                        }
+                        className={buttonVariants({ size: "lg" })}
+                    >
+                        Try again
+                    </button>
+                }
+                note={<p role="status">{retried && "You are still offline."}</p>}
             >
-                Try again
-            </button>
-            <p role="status" className="mt-2">
-                {retried && "You are still offline."}
-            </p>
+                <p>Your saved progress is still on this device.</p>
+            </StateScreen>
         </div>
     );
 }

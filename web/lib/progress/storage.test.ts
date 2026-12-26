@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { STORAGE_KEY, createProgressStore, type StorageLike } from "@/lib/progress/storage";
 import { createInitialState, type ProgressState } from "@/lib/progress/state";
@@ -26,6 +26,8 @@ function fakeStorage(overrides: Partial<StorageLike> = {}) {
 const blocked = () => {
     throw new Error("blocked");
 };
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("createProgressStore", () => {
     it("starts empty and persistent", () => {
@@ -148,6 +150,21 @@ describe("createProgressStore", () => {
         store.save(makeState());
         expect(store.reset()).toEqual({ state: createInitialState(), deleted: true });
         expect(store.load().status).toBe("empty");
+    });
+
+    it("does not say empty or deleted when the browser refuses all access", () => {
+        vi.stubGlobal("window", {
+            get localStorage() {
+                return blocked();
+            },
+        });
+        const store = createProgressStore();
+        expect(store.load().status).toBe("unavailable");
+        expect(store.persistent).toBe(false);
+        store.save(makeState());
+        expect(store.load()).toEqual({ state: makeState(), status: "ok" });
+        expect(store.reset().deleted).toBe(false);
+        expect(store.load().status).toBe("unavailable");
     });
 
     it("reset says deleted is false when the browser refuses, and keeps the saved text", () => {

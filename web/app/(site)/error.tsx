@@ -1,25 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { PageHeading } from "@/components/page-heading";
+import { StateScreen } from "@/components/state-screen";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
     return (
         <div role="alert">
-            <PageHeading>Something went wrong</PageHeading>
-            <p className="mt-2">This page did not load. Your progress is safe.</p>
-            <p className="mt-2">
-                Error code: <code>PAGE_LOAD_FAILED</code>
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
-                <button type="button" onClick={reset} className={buttonVariants()}>
-                    Try again
-                </button>
-                <Link href="/" className={buttonVariants()}>
-                    Go to Home
-                </Link>
-            </div>
+            <StateScreen
+                mood="miss"
+                title="Something went wrong"
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            onClick={reset}
+                            className={buttonVariants({ size: "lg" })}
+                        >
+                            Try again
+                        </button>
+                        <Link
+                            href="/"
+                            className={buttonVariants({ variant: "outline", size: "lg" })}
+                        >
+                            Go to Home
+                        </Link>
+                    </>
+                }
+                note={
+                    <p className="mt-2">
+                        If it happens again, share this code on GitHub:{" "}
+                        <code className="rounded-sm bg-muted px-2 py-0.5">PAGE_LOAD_FAILED</code>
+                    </p>
+                }
+            >
+                <p>This page did not load. Your progress is safe.</p>
+            </StateScreen>
         </div>
     );
 }

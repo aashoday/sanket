@@ -13,6 +13,7 @@ import Home from "@/app/(site)/page";
 import Practice from "@/app/(site)/practice/page";
 import Privacy, { metadata as privacyMetadata } from "@/app/(site)/privacy/page";
 import Progress from "@/app/(site)/progress/page";
+import { COURSE_UNITS } from "@/lib/course-outline";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
@@ -58,7 +59,12 @@ describe("every page of the site", () => {
         const broken = links.filter((href) => {
             if (href?.startsWith("https://")) return false;
             if (href?.startsWith("#")) return container.querySelector(href) === null;
-            return !href?.startsWith("/") || !existsSync(webFile(`app/(site)${href}/page.tsx`));
+            // A lesson has one page for all lessons, and its id is in the course.
+            const lesson = COURSE_UNITS.some(({ lessons }) =>
+                lessons.some((id) => href === `/learn/${id}`),
+            );
+            const page = lesson ? "/learn/[lesson]" : href;
+            return !page?.startsWith("/") || !existsSync(webFile(`app/(site)${page}/page.tsx`));
         });
         expect(broken).toEqual([]);
     });

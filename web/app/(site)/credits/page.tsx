@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { InfoCard, InfoPage } from "@/components/info-page";
+import { InfoSection, InfoPage } from "@/components/info-page";
 
 export const metadata: Metadata = { title: "Credits | Sanket" };
 
@@ -14,7 +14,7 @@ function Source({ href, children }: { href: string; children: React.ReactNode })
 export default function Credits() {
     return (
         <InfoPage href="/credits" title="Credits" intro="Sanket uses the work of many people.">
-            <InfoCard title="Sign videos">
+            <InfoSection title="Sign videos">
                 <p>
                     Sanket learned from{" "}
                     <Source href="https://zenodo.org/records/4010759">INCLUDE</Source>, a set of ISL
@@ -34,34 +34,31 @@ export default function Credits() {
                     </Source>
                     , ACM Multimedia 2020.
                 </p>
-            </InfoCard>
+            </InfoSection>
             {/* Placeholder until the signers agree to be named (issue #194). */}
-            <InfoCard title="Signers and reviewers">
+            <InfoSection title="Signers and reviewers">
                 <p>[Names of the reviewers, with their permission. Not ready yet.]</p>
-            </InfoCard>
+            </InfoSection>
             {/* Placeholder until the licence and the credit line are agreed (issue #148). */}
-            <InfoCard title="Avatar">
+            <InfoSection title="Avatar">
                 <p>[Name of the avatar creator and the licence. Not ready yet.]</p>
-            </InfoCard>
-            <InfoCard title="Hand and body tracking">
+            </InfoSection>
+            <InfoSection title="Hand and body tracking">
                 <p>
                     <Source href="https://github.com/google-ai-edge/mediapipe">MediaPipe</Source> by
                     Google finds your hands and body in the video. Licence: Apache 2.0.
                 </p>
-            </InfoCard>
-            <InfoCard title="Fonts">
+            </InfoSection>
+            <InfoSection title="Fonts">
                 <p>
-                    <Source href="https://github.com/ateliertriay/bricolage">
-                        Bricolage Grotesque
-                    </Source>{" "}
-                    and{" "}
+                    <Source href="https://github.com/EkType/Baloo2">Baloo 2</Source> and{" "}
                     <Source href="https://github.com/googlefonts/atkinson-hyperlegible-next">
                         Atkinson Hyperlegible Next
                     </Source>{" "}
                     (made by the Braille Institute). Licence: SIL Open Font License 1.1.
                 </p>
-            </InfoCard>
-            <InfoCard title="Open source">
+            </InfoSection>
+            <InfoSection title="Open source">
                 <p>
                     The code of Sanket is open source. Read it{" "}
                     <Source href="https://github.com/aashoday/sanket">on GitHub</Source>. Licence:{" "}
@@ -70,7 +67,7 @@ export default function Credits() {
                     </Source>
                     .
                 </p>
-            </InfoCard>
+            </InfoSection>
         </InfoPage>
     );
 }

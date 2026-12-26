@@ -18,32 +18,40 @@ clip" for Learn. In Practice, "video" means the learner's own camera.
 
 1. [Brand](#brand)
 2. [Colour, type and spacing](#colour-type-and-spacing)
-3. [Navigation and layout](#navigation-and-layout)
-4. [Learn](#learn)
-5. [The avatar and its view choices](#the-avatar-and-its-view-choices)
-6. [Practice](#practice)
-7. [All Practice texts](#all-practice-texts)
-8. [XP rules](#xp-rules)
-9. [Daily goal and streak rule](#daily-goal-and-streak-rule)
-10. [Badges (achievements)](#badges-achievements)
-11. [Your data: save, load, delete](#your-data-save-load-delete)
-12. [Info pages](#info-pages)
-13. [Maintainer area](#maintainer-area)
-14. [Empty, loading, offline, error and 404](#empty-loading-offline-error-and-404)
-15. [Accessibility](#accessibility)
-16. [How we write](#how-we-write)
-17. [Open questions for review](#open-questions-for-review)
-18. [Screen index](#screen-index)
+3. [Motion](#motion), and [Sound and vibration](#sound-and-vibration)
+4. [Navigation and layout](#navigation-and-layout)
+5. [Learn](#learn)
+6. [The avatar and its view choices](#the-avatar-and-its-view-choices)
+7. [Practice](#practice)
+8. [All Practice texts](#all-practice-texts)
+9. [XP rules](#xp-rules)
+10. [Daily goal and streak rule](#daily-goal-and-streak-rule)
+11. [Badges (achievements)](#badges-achievements)
+12. [Your data: save, load, delete](#your-data-save-load-delete)
+13. [Info pages](#info-pages)
+14. [Maintainer area](#maintainer-area)
+15. [Empty, loading, offline, error and 404](#empty-loading-offline-error-and-404)
+16. [Accessibility](#accessibility)
+17. [How we write](#how-we-write)
+18. [Open questions for review](#open-questions-for-review)
+19. [Screen index](#screen-index)
 
 ## Brand
 
 - **Name:** Sanket (संकेत, "sign" or "signal").
-- **Mark:** a rounded indigo square with a single curved stroke, like the path a
-  hand makes when signing. No mascot.
-- **Feel:** calm, warm and respectful. Paper-cream background, deep indigo and a
-  saffron accent. It should feel like a good study notebook, not a game arcade.
-- **What we do not copy:** no cartoon mascot, no green-owl palette, no hearts or
-  lives, no leaderboards, no pushy notifications, no sounds.
+- **Word mark:** "sanket" in drawn round letters.
+- **Mascot:** Mor, a blue peacock. Mor's tail is like an open hand. Mor welcomes
+  and encourages the learner. Mor never shows a sign: only the avatar does that.
+- **Main idea:** one feather for each sign. When you learn a sign, its feather
+  lights up.
+- **Feel:** bright, warm and confident. The colours are the same as in the README
+  banner and the community avatars: deep blue, feather blue, teal and yellow.
+- **Do not use too much blue.** The page is white. Use one deep blue panel on a
+  page, for the most important part. Use yellow and teal for the other panels.
+- **Feathers:** each unit has one feather. Greetings is yellow, Family is teal,
+  Colours is mint and Days is blue.
+- **What we do not copy:** no green-owl palette, no hearts or lives, no
+  leaderboards, no pushy notifications.
 - **Two words only on Home:** **Learn** and **Practice**. Sanket never says it
   "translates" signs (see [Limits](#info-pages)).
 
@@ -51,27 +59,29 @@ clip" for Learn. In Practice, "video" means the learner's own camera.
 
 All colours are CSS variables on `.t-light` and `.t-dark`. Every text colour
 passes WCAG 2.2 AA (4.5:1 for body text, 3:1 for large text and controls) on the
-surfaces it is used on.
+surfaces it is used on. `web/app/globals.test.ts` checks this.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--surface` | `#faf6ee` | `#13151d` | Page background |
-| `--surface-raised` | `#ffffff` | `#1c1f2b` | Cards |
-| `--surface-sunken` | `#f1eadc` | `#0d0f15` | Wells, tracks |
-| `--stage` | `#ece4d4` | `#232736` | Behind the avatar |
-| `--ink` | `#1b1d2c` | `#f3eee4` | Main text |
-| `--ink-muted` | `#565a6e` | `#aeb0c0` | Secondary text |
-| `--line` | `#e2dacb` | `#2c3041` | Card borders |
-| `--line-strong` | `#857f70` | `#767b96` | Control borders |
-| `--brand` | `#2e3a92` | `#a3adff` | Primary buttons, links |
-| `--brand-soft` | `#e3e5f6` | `#262c55` | Selected items |
-| `--accent` | `#f0b429` | `#f0b429` | Streak, daily goal, "current" |
-| `--accent-ink` | `#835b00` | `#f5c451` | Accent as text |
-| `--match` / `--match-soft` | `#0b6a87` / `#dcf0f6` | `#6fcbe6` / `#13323d` | "Looks like" result, correct |
-| `--nomatch` / `--nomatch-soft` | `#a8460a` / `#fbe8da` | `#f6a66e` / `#3b2414` | "Does not look like" result |
-| `--unsure-soft` | `#ebe8e1` | `#2a2c36` | "I'm not sure" result |
-| `--danger` / `--danger-soft` | `#b3261e` / `#fbe3e1` | `#ff9086` / `#3d1a18` | Delete, errors, recording |
-| `--focus` | `#c2410c` | `#f5c451` | Focus ring (3 px) |
+| `--surface` | `#ffffff` | `#10131c` | Page background |
+| `--surface-raised` | `#ffffff` | `#1a1e2b` | Cards |
+| `--surface-sunken` | `#f3f5f9` | `#0a0c13` | Wells, tracks |
+| `--stage` | `#e8ecf5` | `#232838` | Behind the avatar |
+| `--night` | `#11216b` | `#11216b` | Panel behind Mor on Home, text on yellow or teal |
+| `--teal` | `#00b8a6` | `#00b8a6` | Practice panel |
+| `--ink` | `#101a3c` | `#f3f5fc` | Main text |
+| `--ink-muted` | `#4c5878` | `#b4bace` | Secondary text |
+| `--line` | `#d9deea` | `#2f3547` | Card borders |
+| `--line-strong` | `#6b7797` | `#7a839f` | Control borders |
+| `--brand` | `#1f3fb8` | `#a9b8ff` | Primary buttons, links |
+| `--brand-soft` | `#e1e8fb` | `#28335f` | Selected items |
+| `--accent` | `#ffd23f` | `#ffd23f` | Streak, daily goal, "current" |
+| `--accent-ink` | `#7a5200` | `#ffd86b` | Accent as text |
+| `--match` / `--match-soft` | `#006b61` / `#ddf5f2` | `#5fdccf` / `#0e3a3c` | "Looks like" result, correct |
+| `--nomatch` / `--nomatch-soft` | `#a23c0b` / `#ffebe1` | `#ffab85` / `#45241a` | "Does not look like" result |
+| `--unsure-soft` | `#ebedf3` | `#2a2f3e` | "I'm not sure" result |
+| `--danger` / `--danger-soft` | `#b3261e` / `#fbe3e1` | `#ff9a91` / `#451c24` | Delete, errors, recording |
+| `--focus` | `#101a3c` | `#ffd23f` | Focus ring (3 px) |
 | `--avatar-body` / `--avatar-hands` | `#b5b7c1` / `#363947` | `#5a5e6e` / `#eceef4` | Placeholder avatar |
 
 Results never use red and green as their only signal. "Looks like" is teal
@@ -80,7 +90,7 @@ with a question mark, and each says its result in words.
 
 **Type**
 
-- **Display:** Bricolage Grotesque (headings, numbers, sign words).
+- **Display:** Baloo 2 (headings, numbers, sign words).
 - **Body:** Atkinson Hyperlegible Next (made by the Braille Institute for
   readability). Body text is 16 px with 24 px line height; nothing a learner
   must read is smaller than 13 px.
@@ -89,15 +99,39 @@ with a question mark, and each says its result in words.
 **Spacing:** 4, 8, 12, 16, 24, 32, 48, 64 px. **Corners:** 8, 14, 24 px and
 pill. **Touch targets:** at least 44 × 44 px.
 
+## Motion
+
+- The page is complete without motion. An animation only shows how the page got there.
+- Mor moves once, when a page opens or when the learner does something. Nothing moves for ever,
+  except the grey cards while a page loads.
+- Home: the tail opens from the middle to the sides, then Mor waves. A tap on Mor sends a wave
+  through the tail.
+- The new theme spreads out from the button that changes it.
+- Progress: the ring, the feathers and the bars fill in once when the page opens. The ring moves
+  again when the learner picks a new goal.
+- With `prefers-reduced-motion`, nothing moves.
+
+## Sound and vibration
+
+- **Off by default.** The speaker button in the header turns sound on. The footer has the same
+  switch. The browser remembers the choice.
+- **Never the only signal.** Every sound goes with something that the learner can see.
+- **Vibration is a separate switch,** also off by default. It shows only on phones and tablets
+  that can vibrate. A Deaf learner can use vibration without sound.
+- There are no sound files. `web/lib/sound.ts` makes the notes, all from one five-note scale.
+- Each feather on Home has its own note. A wrong answer is two soft notes, never a buzzer.
+- `/dev/components` plays every sound.
+
 ## Navigation and layout
 
-- **Mobile (390 px):** a bottom bar with Home, Learn, Practice, Progress. The
-  current tab has a filled background and bold label (not colour alone).
-- **Desktop (1440 px):** a top bar with the same four items plus About, and the
-  streak and XP on the right. Content is at most 1120 px wide; lessons at most
-  640 px for the reading column.
+- **Mobile (390 px):** the word mark, streak and XP at the top, and a bottom bar
+  with Home, Learn, Practice, Progress. The current tab has a filled background
+  and bold label (not colour alone).
+- **Desktop (1440 px):** a top bar with the word mark, the same four items plus
+  About, and the streak and XP on the right. Content is at most 1120 px wide;
+  lessons at most 640 px for the reading column.
 - The footer (mobile and desktop) links to About, Privacy, Limits and Credits and repeats
-  "Sanket helps you practise. It can be wrong."
+  "Sanket helps you practise. It can be wrong." It has the sound, vibration and theme switches.
 
 ## Learn
 
@@ -148,7 +182,7 @@ hands (light theme) or lighter hands (dark theme), labelled with the sign word.
 3. **Signer view:** from behind the signer's shoulder, so the learner sees the
    hands the way they will see their own. This helps with left and right.
 
-There is no audio anywhere. Clips never autoplay with motion for people who
+Clips have no audio. They never autoplay with motion for people who
 chose reduced motion; they show the first frame and a play button instead.
 
 ## Practice
@@ -297,7 +331,11 @@ border, a lock icon and a progress bar with words ("7 of 10 times").
 There is no account. Progress is kept only on this device (browser storage).
 
 - **Save a copy:** downloads a small file with XP, days in a row, signs and badges.
-- **Load a copy:** reads that file on another device.
+- **Load a copy:** reads that file on another device. First a dialog shows what is in the copy and
+  what is on this device. The copy replaces the progress only after "Yes, use the copy".
+- **Unreadable progress:** Sanket saves nothing over it. The learner can save the text, load a copy
+  or start again.
+- **No saving in this browser:** the page says that the progress is lost when it closes.
 - **Delete progress:** opens a dialog: "Delete all your progress?" "This deletes
   your 340 XP, your 12-day streak, 26 signs and 5 badges from this device. You
   cannot get it back." "Want to keep a copy? Save it first." Buttons:
@@ -367,7 +405,10 @@ Target: **WCAG 2.2 AA**.
 - **Reduced motion:** with `prefers-reduced-motion`, the avatar does not
   autoplay, the countdown shows numbers without animation and progress rings do
   not animate.
-- **No audio:** nothing on the site plays sound or needs sound.
+- **Mor's tail on Home:** the Previous and Next buttons show every sign in order, so nobody needs a
+  mouse to use the feathers.
+- **Sound is never needed:** it is off until the learner turns it on, and every sound goes
+  with something on the screen (see [Sound and vibration](#sound-and-vibration)).
 - **Screen readers:** the avatar has a text description of the sign; toggles use
   `aria-pressed`; results and errors use `role="alert"`; the delete dialog is a
   `role="alertdialog"` with focus kept inside.

@@ -1,41 +1,25 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { localDay } from "@/lib/progress/day";
-import { createProgressStore } from "@/lib/progress/storage";
-import { streakLength } from "@/lib/progress/streak";
+import { Flame } from "lucide-react";
+import { useProgress, useStreak } from "./progress-provider";
 
-/** Re-reads on a save in another tab, at local midnight, and when the tab is shown again. */
-function subscribe(onChange: () => void) {
-    let timer: ReturnType<typeof setTimeout>;
-    const waitForMidnight = () => {
-        const midnight = new Date();
-        midnight.setHours(24, 0, 0, 0);
-        timer = setTimeout(() => {
-            onChange();
-            waitForMidnight();
-        }, midnight.getTime() - Date.now());
-    };
-    waitForMidnight();
-    window.addEventListener("storage", onChange);
-    document.addEventListener("visibilitychange", onChange);
-    return () => {
-        clearTimeout(timer);
-        window.removeEventListener("storage", onChange);
-        document.removeEventListener("visibilitychange", onChange);
-    };
-}
-
-/** A string, so that React sees the same value until the progress changes. */
-function getSnapshot(): string {
-    const store = createProgressStore();
-    const { state, status } = store.load();
-    if (status === "unreadable") return "Saved progress cannot be read";
-    if (status === "unavailable" || !store.persistent) return "Progress cannot be saved";
-    return `Streak: ${streakLength(state.xpByDay, localDay(new Date()))} · XP: ${state.xp}`;
-}
-
+/** Days in a row and XP, for the header. */
 export function ProgressSummary() {
-    const summary = useSyncExternalStore(subscribe, getSnapshot, () => null);
-    return summary ? <p className="ml-auto self-center">{summary}</p> : null;
+    const { ready, state, status, persistent } = useProgress();
+    const streak = useStreak();
+    if (!ready) return null;
+    if (status === "unreadable") return <p>Saved progress cannot be read</p>;
+    if (!persistent) return <p>Progress cannot be saved</p>;
+    return (
+        <p className="flex items-center gap-3 whitespace-nowrap md:gap-5">
+            <span className="flex items-center gap-1.5">
+                <Flame aria-hidden="true" className="size-5 text-nomatch" />
+                <span className="sr-only">Days in a row: </span>
+                <strong>{streak}</strong>
+            </span>{" "}
+            <span>
+                <strong>{state.xp}</strong> XP
+            </span>
+        </p>
+    );
 }

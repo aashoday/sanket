@@ -7,12 +7,14 @@ import { ReviewChip } from "@/components/ui/review-chip";
 import { Tab, Tabs, TabsList, TabsPanel } from "@/components/ui/tabs";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
 import { Toggle } from "@/components/ui/toggle";
+import { Cues } from "./cues";
 
 export default function Components() {
     return (
         <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
             <h1 className="text-3xl font-bold">Components</h1>
             <ThemeSwitch />
+            <Cues />
             <Button size="lg">Next</Button>
             <Button variant="outline">Save a copy</Button>
             <Input aria-label="Search signs" placeholder="Search 48 signs" />

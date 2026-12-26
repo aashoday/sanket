@@ -25,6 +25,9 @@
     --color-ring: var(--focus);
 
     --color-stage: var(--stage);
+    --color-rail: var(--rail);
+    --color-night: var(--night);
+    --color-teal: var(--teal);
     --color-saffron: var(--accent);
     --color-saffron-ink: var(--accent-ink);
     --color-match: var(--match);
@@ -44,49 +47,59 @@
 }
 
 :root {
-    --surface: #faf6ee;
+    --surface: #ffffff;
     --surface-raised: #ffffff;
-    --surface-sunken: #f1eadc;
-    --stage: #ece4d4;
-    --ink: #1b1d2c;
-    --ink-muted: #565a6e;
-    --line: #e2dacb;
-    --line-strong: #857f70;
-    --brand: #2e3a92;
-    --brand-soft: #e3e5f6;
-    --accent: #f0b429;
-    --accent-ink: #835b00;
-    --match: #0b6a87;
-    --match-soft: #dcf0f6;
-    --nomatch: #a8460a;
-    --nomatch-soft: #fbe8da;
-    --unsure-soft: #ebe8e1;
+    --surface-sunken: #f3f5f9;
+    --stage: #e8ecf5;
+    /* The empty part of a ring or a bar, and a feather that is not lit. */
+    --rail: #dde2ee;
+    --feather-off: #e3e8f3;
+    --feather-off-line: #cdd5e6;
+    --ink: #101a3c;
+    --ink-muted: #4c5878;
+    --line: #d9deea;
+    --line-strong: #6b7797;
+    --brand: #1f3fb8;
+    --brand-soft: #e1e8fb;
+    --accent: #ffd23f;
+    --accent-ink: #7a5200;
+    --match: #006b61;
+    --match-soft: #ddf5f2;
+    --nomatch: #a23c0b;
+    --nomatch-soft: #ffebe1;
+    --unsure-soft: #ebedf3;
     --danger: #b3261e;
     --danger-soft: #fbe3e1;
-    --focus: #c2410c;
-    --color-scheme: light;
+    --focus: #101a3c;
+    /* The brand panels. They are the same in both themes. Text is white on night, and night on teal and yellow. */
+    --night: #11216b;
+    --teal: #00b8a6;
+    color-scheme: light;
 }
 
 .dark {
-    --surface: #13151d;
-    --surface-raised: #1c1f2b;
-    --surface-sunken: #0d0f15;
-    --stage: #232736;
-    --ink: #f3eee4;
-    --ink-muted: #aeb0c0;
-    --line: #2c3041;
-    --line-strong: #767b96;
-    --brand: #a3adff;
-    --brand-soft: #262c55;
-    --accent-ink: #f5c451;
-    --match: #6fcbe6;
-    --match-soft: #13323d;
-    --nomatch: #f6a66e;
-    --nomatch-soft: #3b2414;
-    --unsure-soft: #2a2c36;
-    --danger: #ff9086;
-    --danger-soft: #3d1a18;
-    --focus: #f5c451;
+    --surface: #10131c;
+    --surface-raised: #1a1e2b;
+    --surface-sunken: #0a0c13;
+    --stage: #232838;
+    --rail: #2f3547;
+    --feather-off: #2b3145;
+    --feather-off-line: #3a4159;
+    --ink: #f3f5fc;
+    --ink-muted: #b4bace;
+    --line: #2f3547;
+    --line-strong: #7a839f;
+    --brand: #a9b8ff;
+    --brand-soft: #28335f;
+    --accent-ink: #ffd86b;
+    --match: #5fdccf;
+    --match-soft: #0e3a3c;
+    --nomatch: #ffab85;
+    --nomatch-soft: #45241a;
+    --unsure-soft: #2a2f3e;
+    --danger: #ff9a91;
+    --danger-soft: #451c24;
+    --focus: #ffd23f;
     color-scheme: dark;
 }
 
@@ -100,9 +113,13 @@
         @apply border-border outline-ring/50;
     }
     body {
+        /* Clip, not hidden: a full-width panel can pass the page column without a scrollbar. */
+        overflow-x: clip;
         @apply bg-background text-foreground;
     }
     html {
+        /* The header and the tabs stay on the screen, so keep the focused item out from under them. */
+        scroll-padding-block: 5rem;
         @apply font-sans;
     }
 }
@@ -110,6 +127,13 @@
 :focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
+}
+
+/* The theme change is the only view transition. lib/theme.ts animates it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

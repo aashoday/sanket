@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { localDay } from "@/lib/progress/day";
 import { createInitialState } from "@/lib/progress/state";
 import { createProgressStore } from "@/lib/progress/storage";
+import { ProgressProvider } from "./progress-provider";
 import { ProgressSummary } from "./progress-summary";
 
 afterEach(() => {
@@ -23,8 +24,8 @@ it("shows the saved streak and XP", () => {
         xp: 20,
         xpByDay: { [localDay(new Date())]: 20 },
     });
-    render(<ProgressSummary />);
-    expect(screen.getByText("Streak: 1 · XP: 20")).toBeDefined();
+    render(<ProgressSummary />, { wrapper: ProgressProvider });
+    expect(document.body.textContent).toBe("Days in a row: 1 20 XP");
 });
 
 it("updates the streak after midnight", () => {
@@ -42,15 +43,15 @@ it("updates the streak after midnight", () => {
         xpByDay: { "2026-12-22": 20 },
     });
 
-    render(<ProgressSummary />);
-    expect(screen.getByText("Streak: 1 · XP: 20")).toBeDefined();
+    render(<ProgressSummary />, { wrapper: ProgressProvider });
+    expect(document.body.textContent).toBe("Days in a row: 1 20 XP");
     act(() => void vi.advanceTimersByTime(2 * 60 * 1000));
-    expect(screen.getByText("Streak: 0 · XP: 20")).toBeDefined();
+    expect(document.body.textContent).toBe("Days in a row: 0 20 XP");
     vi.useRealTimers();
 });
 
 it("says when saved progress cannot be read", () => {
     vi.stubGlobal("localStorage", { getItem: () => "{" });
-    render(<ProgressSummary />);
+    render(<ProgressSummary />, { wrapper: ProgressProvider });
     expect(screen.getByText("Saved progress cannot be read")).toBeDefined();
 });

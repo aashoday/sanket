@@ -46,12 +46,23 @@ export type ProgressStore = {
     reset(): ResetResult;
 };
 
+/** The browser refused access. Every call fails, so the store never says that a read or a delete worked. */
+const REFUSED: StorageLike = {
+    getItem: refuse,
+    setItem: refuse,
+    removeItem: refuse,
+};
+
+function refuse(): never {
+    throw new Error("The browser refused access to the storage.");
+}
+
 function getBrowserStorage(): StorageLike | null {
     try {
         return typeof window === "undefined" ? null : window.localStorage;
     } catch {
         // Some browsers throw when the page only asks for `localStorage`.
-        return null;
+        return REFUSED;
     }
 }
 
