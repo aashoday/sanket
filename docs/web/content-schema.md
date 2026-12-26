@@ -93,3 +93,23 @@ Two functions keep the review status honest:
 ```
 
 The steps in the sample are not real instructions. Only a fluent signer can write them.
+
+## Reading the course from Supabase
+
+`web/lib/content/client.ts` (issue #205) reads the course with the publishable key.
+
+- `fetchCourse()` reads `units`, `lessons`, `lesson_signs` and `signs`. It names the columns of
+  `signs` (`SIGN_COLUMNS`), because `select=*` is refused. It builds the shape above: units and
+  the lessons of a unit in the order of `position`, the signs of a lesson in the order of
+  `lesson_signs.position`, `clip` as `{ file, version }` or `null`, and `updated` as the UTC day
+  of `updated_at`. Then it runs `validateContent`. It returns `{ ok: true, value }` or
+  `{ ok: false, error }` and never throws. A request that fails for a network error is tried
+  again 3 times (after 1, 2 and 4 s).
+- `loadCourse()` uses the bundled course when `fetchCourse()` fails for any reason: Supabase is
+  not set up, a request fails, or the data is not valid. It returns `source` (`remote` or
+  `bundled`), so the page can say which, and the error. The bundled course is
+  `web/content/sample.json` until the course file of #193 is merged.
+- `clipUrl(slug, version)` gives
+  `<project url>/storage/v1/object/public/avatar/clips/<slug>.glb?v=<version>`, the address of
+  `supabase.md` (section 7). It is `null` when Supabase is not set up.
+- It refuses a key that starts with `sb_secret_`. Only the publishable key belongs in the site.
