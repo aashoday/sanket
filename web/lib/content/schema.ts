@@ -14,8 +14,15 @@ export const slugSchema = z
         "Use lowercase letters, digits and single hyphens, for example thank-you.",
     );
 
-/** Text that cannot be empty and cannot be only spaces. */
-const textSchema = z.string().trim().min(1, "Write some text. Spaces alone are not text.");
+/**
+ * Text that cannot be empty and cannot be only spaces. Postgres cannot store the character
+ * U+0000 in a text, so it is refused here.
+ */
+const textSchema = z
+    .string()
+    .trim()
+    .min(1, "Write some text. Spaces alone are not text.")
+    .refine((value) => !value.includes("\0"), "Remove the character U+0000 from the text.");
 
 export const REVIEW_STATUSES = ["draft", "in_review", "approved"] as const;
 

@@ -42,12 +42,52 @@ describe("seedSql", () => {
           "-- Made by web/scripts/seed-sql.mjs. Do not edit it. Change the course file and run the script again.
           begin;
 
+          -- A unit that is not in the file goes to the end, if the file needs its position.
+          update public.units
+          set position = moved.position
+          from (
+              select id, greatest(last, 0) + row_number() over (order by position) as position
+              from (
+                  select id, position, max(position) over () as last
+                  from public.units
+                  where id not in ('greetings')
+              ) as kept
+              where position < 1
+          ) as moved
+          where units.id = moved.id;
+
           insert into public.units (id, title, position)
           values
               ('greetings', 'Greetings', 0)
           on conflict (id) do update
               set title = excluded.title, position = excluded.position
               where (units.title, units.position) is distinct from (excluded.title, excluded.position);
+
+          -- The same for a lesson that is not in the file, in a unit of the file.
+          update public.lessons
+          set position = moved.position
+          from (
+              select
+                  id,
+                  greatest(last, lesson_count - 1)
+                      + row_number() over (partition by unit_id order by position) as position
+              from (
+                  select
+                      lessons.id,
+                      lessons.unit_id,
+                      lessons.position,
+                      file.lesson_count,
+                      max(lessons.position) over (partition by lessons.unit_id) as last
+                  from public.lessons
+                  join (
+                      values
+              ('greetings', 1)
+                  ) as file (unit_id, lesson_count) on file.unit_id = lessons.unit_id
+                  where lessons.id not in ('greetings-1')
+              ) as kept
+              where position < lesson_count
+          ) as moved
+          where lessons.id = moved.id;
 
           insert into public.lessons (id, unit_id, title, position)
           values
@@ -90,6 +130,27 @@ describe("seedSql", () => {
           on conflict (lesson_id, sign_slug) do update
               set position = excluded.position
               where lesson_signs.position is distinct from excluded.position;
+
+          -- The site cannot read a unit with no lessons or a lesson with no signs.
+          do $check$
+          declare
+              v_empty text;
+          begin
+              select string_agg(units.id, ', ' order by units.position) into v_empty
+              from public.units
+              where not exists (select 1 from public.lessons where lessons.unit_id = units.id);
+              if v_empty is not null then
+                  raise exception 'Nothing was changed. These units would have no lessons: %. See section 14 of docs/web/supabase.md.', v_empty;
+              end if;
+
+              select string_agg(lessons.id, ', ' order by lessons.id) into v_empty
+              from public.lessons
+              where not exists (select 1 from public.lesson_signs where lesson_signs.lesson_id = lessons.id);
+              if v_empty is not null then
+                  raise exception 'Nothing was changed. These lessons would have no signs: %. See section 14 of docs/web/supabase.md.', v_empty;
+              end if;
+          end;
+          $check$;
 
           commit;
 
@@ -153,6 +214,36 @@ describe("seedSql", () => {
             ok: false,
             errors: [{ path: "lessons[0].signs[2]", message: 'Sign "missing" does not exist.' }],
         });
+    });
+
+    it("refuses the character U+0000, which Postgres cannot store", () => {
+        const input = small();
+        input.signs[0].steps = ["Wave.", "Smile\0."];
+        expect(seedSql(input)).toEqual({
+            ok: false,
+            errors: [
+                {
+                    path: "signs[0].steps[1]",
+                    message: "Remove the character U+0000 from the text.",
+                },
+            ],
+        });
+    });
+
+    it("moves a row that is not in the file before it writes the positions", () => {
+        const sql = sqlOf(small());
+        for (const table of ["units", "lessons"]) {
+            const move = sql.indexOf(`update public.${table}\nset position`);
+            expect(move).toBeGreaterThan(-1);
+            expect(move).toBeLessThan(sql.indexOf(`insert into public.${table}`));
+        }
+    });
+
+    it("checks for empty units and lessons after all changes, before the commit", () => {
+        const sql = sqlOf(small());
+        const check = sql.indexOf("do $check$");
+        expect(check).toBeGreaterThan(sql.indexOf("insert into public.lesson_signs"));
+        expect(check).toBeLessThan(sql.indexOf("commit;"));
     });
 
     it("refuses a lesson that is in two units or in none", () => {

@@ -255,6 +255,16 @@ You can run it again at any time. It is one transaction: if one part fails, noth
 - It never writes `status`, `reviewer`, `reviewer_id`, `clip_file` or `clip_version`.
 - It does not delete units, lessons or signs that are not in the file. It removes a sign from a
   lesson when the file does not have it there.
+- A unit or lesson that is not in the file stays on the site. If the file needs its position, it
+  goes after the ones of the file.
+- It stops and changes nothing if a unit would have no lessons, or a lesson no signs. The site
+  cannot read such a course, and would show the bundled one. This happens when you move all the
+  lessons of a unit and take the unit out of the file. If you really want to delete the unit, add
+  this line to `seed-course.sql`, just before `do $check$`:
+
+```sql
+delete from public.units where id = '<unit id>';
+```
 
 Do not put this SQL in `web/supabase/seed.sql`. That file is the sample for local work and CI, and
 the tests expect it.

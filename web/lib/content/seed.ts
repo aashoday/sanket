@@ -16,6 +16,11 @@ function textArray(values: readonly string[]): string {
     return `array[${values.map(text).join(", ")}]::text[]`;
 }
 
+/** The ids of the units or lessons of the file, for a `not in` list. */
+function ids(items: readonly { id: string }[]): string {
+    return items.map((item) => text(item.id)).join(", ");
+}
+
 /** The rows of a `values` list or of a `not in` list, one on each line. */
 function rows(items: readonly string[][]): string {
     return items.map((item) => `    (${item.join(", ")})`).join(",\n");
@@ -65,6 +70,10 @@ function unitOfEachLesson(
  *   because a signer writes them there.
  * - It does not delete units, lessons or signs. It only removes a sign from a lesson of the file
  *   when the file does not have it in that lesson.
+ * - A unit or lesson that is not in the file goes after the ones of the file, if it has a
+ *   position that the file needs.
+ * - It stops, and changes nothing, if a unit would have no lessons or a lesson no signs. The site
+ *   cannot read such a course.
  */
 export function seedSql(input: unknown): SeedResult {
     const invalid = validateContent(input);
@@ -101,12 +110,50 @@ export function seedSql(input: unknown): SeedResult {
     const parts = [
         `-- Made by web/scripts/seed-sql.mjs. Do not edit it. Change the course file and run the script again.
 begin;`,
+        `-- A unit that is not in the file goes to the end, if the file needs its position.
+update public.units
+set position = moved.position
+from (
+    select id, greatest(last, ${units.length - 1}) + row_number() over (order by position) as position
+    from (
+        select id, position, max(position) over () as last
+        from public.units
+        where id not in (${ids(units)})
+    ) as kept
+    where position < ${units.length}
+) as moved
+where units.id = moved.id;`,
         `insert into public.units (id, title, position)
 values
 ${rows(unitRows)}
 on conflict (id) do update
     set title = excluded.title, position = excluded.position
     where (units.title, units.position) is distinct from (excluded.title, excluded.position);`,
+        `-- The same for a lesson that is not in the file, in a unit of the file.
+update public.lessons
+set position = moved.position
+from (
+    select
+        id,
+        greatest(last, lesson_count - 1)
+            + row_number() over (partition by unit_id order by position) as position
+    from (
+        select
+            lessons.id,
+            lessons.unit_id,
+            lessons.position,
+            file.lesson_count,
+            max(lessons.position) over (partition by lessons.unit_id) as last
+        from public.lessons
+        join (
+            values
+${rows(units.map((unit) => [text(unit.id), String(unit.lessons.length)]))}
+        ) as file (unit_id, lesson_count) on file.unit_id = lessons.unit_id
+        where lessons.id not in (${ids(lessons)})
+    ) as kept
+    where position < lesson_count
+) as moved
+where lessons.id = moved.id;`,
         `insert into public.lessons (id, unit_id, title, position)
 values
 ${rows(lessonRows)}
@@ -132,7 +179,7 @@ on conflict (slug) do update
             and signs.regional_note is distinct from excluded.regional_note
         );`,
         `delete from public.lesson_signs
-where lesson_id in (${lessons.map((lesson) => text(lesson.id)).join(", ")})
+where lesson_id in (${ids(lessons)})
     and (lesson_id, sign_slug) not in (
 ${rows(links.map(([lesson, slug]) => [lesson, slug]))}
     );`,
@@ -142,6 +189,26 @@ ${rows(links)}
 on conflict (lesson_id, sign_slug) do update
     set position = excluded.position
     where lesson_signs.position is distinct from excluded.position;`,
+        `-- The site cannot read a unit with no lessons or a lesson with no signs.
+do $check$
+declare
+    v_empty text;
+begin
+    select string_agg(units.id, ', ' order by units.position) into v_empty
+    from public.units
+    where not exists (select 1 from public.lessons where lessons.unit_id = units.id);
+    if v_empty is not null then
+        raise exception 'Nothing was changed. These units would have no lessons: %. See section 14 of docs/web/supabase.md.', v_empty;
+    end if;
+
+    select string_agg(lessons.id, ', ' order by lessons.id) into v_empty
+    from public.lessons
+    where not exists (select 1 from public.lesson_signs where lesson_signs.lesson_id = lessons.id);
+    if v_empty is not null then
+        raise exception 'Nothing was changed. These lessons would have no signs: %. See section 14 of docs/web/supabase.md.', v_empty;
+    end if;
+end;
+$check$;`,
         "commit;",
         `-- What the database holds now.
 select
