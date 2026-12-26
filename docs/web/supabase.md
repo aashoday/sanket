@@ -128,7 +128,7 @@ To replace the clip of a sign:
 
 Only someone with the SQL editor of the project can do this. The API cannot change `team`.
 
-1. In the dashboard, create the user (Authentication, add user) or let the person sign up.
+1. In the dashboard, create the user (Authentication, add user).
    Copy the user id (a UUID).
 2. In the SQL editor, run **one** of these.
 
