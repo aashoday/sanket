@@ -44,6 +44,38 @@ export function setTheme(theme: Theme): void {
     window.dispatchEvent(new Event(THEME_EVENT));
 }
 
+/** Changes the theme. The new colours spread out from the button, if the learner allows motion. */
+export function revealTheme(theme: Theme, button: Element): void {
+    const root = document.documentElement;
+    const dark = root.classList.contains("dark");
+    const willBeDark = isDark(theme, matchMedia("(prefers-color-scheme: dark)").matches);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (dark === willBeDark || still || !document.startViewTransition) {
+        setTheme(theme);
+        return;
+    }
+    const box = button.getBoundingClientRect();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document
+        .startViewTransition(() => setTheme(theme))
+        .ready.then(() =>
+            root.animate(
+                {
+                    clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`],
+                },
+                {
+                    duration: 520,
+                    easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+                    pseudoElement: "::view-transition-new(root)",
+                },
+            ),
+        )
+        // The browser can skip the transition, for example in a hidden tab. The theme still changes.
+        .catch(() => {});
+}
+
 export function subscribeTheme(onChange: () => void): () => void {
     window.addEventListener(THEME_EVENT, onChange);
     window.addEventListener("storage", onChange);

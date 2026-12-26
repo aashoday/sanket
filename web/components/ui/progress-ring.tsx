@@ -1,7 +1,39 @@
-type Props = { value: number; max: number; label: string };
+"use client";
 
-export function ProgressRing({ value, max, label }: Props) {
+import { cn } from "cn";
+import { useEffect, useRef, useState } from "react";
+import { reducedMotion } from "@/lib/motion";
+
+type Props = {
+    value: number;
+    max: number;
+    label: string;
+    className?: string;
+    /** Fill the ring from zero when it appears, and move it when the value changes. */
+    animated?: boolean;
+};
+
+/** The number that the ring shows. It counts to `target` in the time that the ring moves. */
+function useCount(target: number, animated: boolean): number {
+    const [shown, setShown] = useState(animated ? 0 : target);
+    const current = useRef(shown);
+    useEffect(() => {
+        const from = current.current;
+        const start = performance.now();
+        let frame = requestAnimationFrame(function tick(now) {
+            const part = reducedMotion() ? 1 : Math.min(1, Math.max(0, now - start) / 800);
+            current.current = Math.round(from + (target - from) * (1 - (1 - part) ** 3));
+            setShown(current.current);
+            if (part < 1) frame = requestAnimationFrame(tick);
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [target]);
+    return animated ? shown : target;
+}
+
+export function ProgressRing({ value, max, label, className, animated = false }: Props) {
     const percent = max > 0 ? Math.round(Math.min(Math.max(value / max, 0), 1) * 100) : 0;
+    const shown = useCount(percent, animated);
     return (
         <div
             role="progressbar"
@@ -9,21 +41,32 @@ export function ProgressRing({ value, max, label }: Props) {
             aria-valuenow={percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="relative grid size-16 place-items-center"
+            className={cn("w-16 shrink-0", className)}
         >
-            <svg aria-hidden viewBox="0 0 64 64" className="absolute inset-0 -rotate-90 fill-none">
-                <circle cx="32" cy="32" r="28" strokeWidth="7" className="stroke-secondary" />
-                <circle
-                    cx="32"
-                    cy="32"
-                    r="28"
-                    strokeWidth="7"
-                    pathLength={100}
-                    strokeDasharray={`${percent} 100`}
-                    className="stroke-saffron"
-                />
+            <svg aria-hidden="true" viewBox="0 0 120 120" className="block fill-none">
+                <circle cx="60" cy="60" r="50" strokeWidth="14" className="stroke-rail" />
+                {shown > 0 && (
+                    <circle
+                        cx="60"
+                        cy="60"
+                        r="50"
+                        strokeWidth="14"
+                        strokeLinecap="round"
+                        pathLength={100}
+                        strokeDasharray={`${shown} 100`}
+                        transform="rotate(-90 60 60)"
+                        className="stroke-teal"
+                    />
+                )}
+                <text
+                    x="60"
+                    y="69"
+                    textAnchor="middle"
+                    className="fill-foreground font-heading text-[28px] font-extrabold"
+                >
+                    {shown}%
+                </text>
             </svg>
-            <span className="text-[13px] font-bold">{percent}%</span>
         </div>
     );
 }

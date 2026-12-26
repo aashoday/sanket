@@ -1,20 +1,30 @@
 import Link from "next/link";
-import { PageHeading } from "@/components/page-heading";
+import { StateScreen } from "@/components/state-screen";
 import { buttonVariants } from "@/components/ui/button";
 import SiteLayout from "./(site)/layout";
 
 export default function NotFound() {
     return (
         <SiteLayout>
-            <PageHeading>We could not find that page</PageHeading>
-            <div className="mt-4 flex flex-wrap gap-3">
-                <Link href="/" className={buttonVariants()}>
-                    Go to Home
-                </Link>
-                <Link href="/learn" className={buttonVariants()}>
-                    Browse lessons
-                </Link>
-            </div>
+            <StateScreen
+                mood="think"
+                title="We could not find that page"
+                actions={
+                    <>
+                        <Link href="/" className={buttonVariants({ size: "lg" })}>
+                            Go to Home
+                        </Link>
+                        <Link
+                            href="/learn"
+                            className={buttonVariants({ variant: "outline", size: "lg" })}
+                        >
+                            Browse lessons
+                        </Link>
+                    </>
+                }
+            >
+                <p>The address may be wrong, or the page may have moved.</p>
+            </StateScreen>
         </SiteLayout>
     );
 }

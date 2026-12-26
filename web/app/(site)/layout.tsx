@@ -1,11 +1,12 @@
 import { OfflineGate } from "@/components/offline-gate";
+import { ProgressProvider } from "@/components/progress-provider";
 import { RouteFocus } from "@/components/route-focus";
 import { SiteFooter } from "@/components/site-footer";
 import { BottomNav, TopNav } from "@/components/site-nav";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
     return (
-        <>
+        <ProgressProvider>
             <a
                 href="#main"
                 className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3"
@@ -19,6 +20,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             <SiteFooter />
             <BottomNav />
             <RouteFocus />
-        </>
+        </ProgressProvider>
     );
 }

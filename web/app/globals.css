@@ -25,6 +25,7 @@
     --color-ring: var(--focus);
 
     --color-stage: var(--stage);
+    --color-rail: var(--rail);
     --color-night: var(--night);
     --color-teal: var(--teal);
     --color-saffron: var(--accent);
@@ -50,6 +51,10 @@
     --surface-raised: #ffffff;
     --surface-sunken: #f3f5f9;
     --stage: #e8ecf5;
+    /* The empty part of a ring or a bar, and a feather that is not lit. */
+    --rail: #dde2ee;
+    --feather-off: #e3e8f3;
+    --feather-off-line: #cdd5e6;
     --ink: #101a3c;
     --ink-muted: #4c5878;
     --line: #d9deea;
@@ -77,6 +82,9 @@
     --surface-raised: #1a1e2b;
     --surface-sunken: #0a0c13;
     --stage: #232838;
+    --rail: #2f3547;
+    --feather-off: #2b3145;
+    --feather-off-line: #3a4159;
     --ink: #f3f5fc;
     --ink-muted: #b4bace;
     --line: #2f3547;
@@ -110,6 +118,8 @@
         @apply bg-background text-foreground;
     }
     html {
+        /* The header and the tabs stay on the screen, so keep the focused item out from under them. */
+        scroll-padding-block: 5rem;
         @apply font-sans;
     }
 }
@@ -117,6 +127,13 @@
 :focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
+}
+
+/* The theme change is the only view transition. lib/theme.ts animates it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

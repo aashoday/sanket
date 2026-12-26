@@ -1,0 +1,101 @@
+/* Mor moves once, when the page opens. globals.css turns all of this off for reduced motion. */
+.feather {
+    transform-origin: 196px 292px;
+}
+
+.bird {
+    transform-origin: 196px 388px;
+}
+
+.wing {
+    transform-origin: 138px 302px;
+}
+
+.eye {
+    transform-origin: 196px 218px;
+}
+
+/* The tail component sets where Mor looks. */
+.pupil {
+    translate: var(--look-x, 0) var(--look-y, 0);
+    transition: translate 160ms ease-out;
+}
+
+.wave .wing {
+    animation: wing 330ms ease-in-out 900ms 3;
+}
+
+.wave .eye {
+    animation: blink 170ms ease-in-out 2300ms;
+}
+
+.hello .feather {
+    animation: turn 620ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 45ms) backwards;
+    --from: calc((4 - var(--i)) * 22deg);
+    --size: 0.7;
+}
+
+.hello .wing {
+    animation: wing 330ms ease-in-out 420ms 3;
+}
+
+.hello .eye {
+    animation: blink 170ms ease-in-out 1500ms;
+}
+
+.think .feather {
+    animation: turn 620ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 30ms) backwards;
+    --from: calc((var(--i) - 4) * 7deg);
+}
+
+.think .bird {
+    animation: turn 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    --from: -9deg;
+}
+
+.think .eye {
+    animation: blink 170ms ease-in-out 900ms;
+}
+
+.miss .feather {
+    animation: turn 760ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 40ms) backwards;
+    --from: calc((var(--i) - 4) * 24deg - 20deg);
+    --size: 1.15;
+}
+
+.miss .eye {
+    animation: blink 170ms ease-in-out 1000ms;
+}
+
+/* Two slow breaths. */
+.sleep .bird {
+    animation: breathe 2200ms ease-in-out 200ms 2;
+}
+
+@keyframes turn {
+    from {
+        rotate: var(--from);
+        scale: var(--size, 1);
+    }
+}
+
+@keyframes wing {
+    33% {
+        rotate: 20deg;
+    }
+    67% {
+        rotate: -6deg;
+    }
+}
+
+@keyframes blink {
+    50% {
+        scale: 1 0.06;
+    }
+}
+
+@keyframes breathe {
+    50% {
+        scale: 1.025 1.05;
+    }
+}

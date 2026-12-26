@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FIRST_SIGNS } from "@/lib/first-signs";
+import { playFeather } from "@/lib/sound";
 import { Feather } from "./feather";
+import { MorFigure } from "./mor";
 import styles from "./mor-tail.module.css";
 
 /** The middle of the tail, in the units of the drawing. */
@@ -30,7 +32,11 @@ const FEATHERS = FIRST_SIGNS.flatMap(({ unit, colour, signs }, row) =>
             x,
             y,
             transform: `translate(${x} ${y}) rotate(${angle.toFixed(1)}) scale(${ROWS[row].size})`,
-            delay: row * 90 + Math.round(Math.abs(angle) * 3),
+            // The tail opens from the middle to the sides, and a wave goes from left to right.
+            openAt: Math.round((ROWS[row].radius - ROWS[0].radius) * 0.9 + Math.abs(x - X) * 0.4),
+            waveAt: Math.round((x / (2 * X)) * 420),
+            /** The notes go up along a row, and each row starts higher. */
+            note: Math.round((i / (signs.length - 1)) * 9) - 3 + row * 2,
         };
     }),
 );
@@ -52,19 +58,32 @@ export function MorTail({ className = "" }: { className?: string }) {
 
     useEffect(() => {
         if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+        // Mor blinks only while the pointer moves, so nothing moves for ever.
+        let blinkAt = performance.now() + 4000;
         const follow = (event: PointerEvent) => {
             const box = svg.current?.getBoundingClientRect();
             if (!box) return;
+            if (performance.now() > blinkAt) {
+                blinkAt = performance.now() + 3000 + Math.random() * 3000;
+                svg.current
+                    ?.querySelectorAll("[data-eye]")
+                    .forEach((eye) => eye.animate({ scale: ["1 1", "1 .06", "1 1"] }, 170));
+            }
             look(event.clientX - box.x - box.width / 2, event.clientY - box.y - box.height * 0.72);
         };
         window.addEventListener("pointermove", follow);
         return () => window.removeEventListener("pointermove", follow);
     }, []);
 
+    function pick(i: number) {
+        if (i !== picked) playFeather(FEATHERS[i].note);
+        setPicked(i);
+    }
+
     function surprise() {
         const step = 1 + Math.floor(Math.random() * (FEATHERS.length - 1));
         const next = ((picked ?? 0) + step) % FEATHERS.length;
-        setPicked(next);
+        pick(next);
         setWaves(waves + 1);
         look(FEATHERS[next].x - X, FEATHERS[next].y - Y);
     }
@@ -86,20 +105,20 @@ export function MorTail({ className = "" }: { className?: string }) {
                         ))}
                     </defs>
                     {BACK_TO_FRONT.map((i) => {
-                        const { word, colour, transform, delay } = FEATHERS[i];
+                        const { word, colour, transform, openAt, waveAt } = FEATHERS[i];
                         return (
                             <g
                                 key={word}
                                 transform={transform}
                                 className={`${styles.feather} ${i === picked ? styles.picked : ""}`}
-                                onPointerEnter={() => setPicked(i)}
-                                onPointerDown={() => setPicked(i)}
+                                onPointerEnter={() => pick(i)}
+                                onPointerDown={() => pick(i)}
                             >
                                 <g className={styles.lift}>
                                     <g
                                         key={waves}
                                         className={waves ? styles.wave : styles.open}
-                                        style={{ animationDelay: `${delay}ms` }}
+                                        style={{ animationDelay: `${waves ? waveAt : openAt}ms` }}
                                     >
                                         <use href={`#feather-${colour}`} />
                                     </g>
@@ -109,18 +128,7 @@ export function MorTail({ className = "" }: { className?: string }) {
                     })}
                     <circle cx={X} cy={Y - 30} r="214" fill="#ffd23f" />
                     <g transform={`translate(${X - 196} ${Y - 252})`}>
-                        <image href="/brand/mor-wave.svg" x="-34" y="6" width="460" height="400" />
-                        {/* The same position as the eyes in mor-wave.svg. */}
-                        <g transform="translate(196 398) scale(.88) translate(-196 -398) rotate(-3 196 380)">
-                            <g className={styles.pupils}>
-                                {[167, 225].map((x) => (
-                                    <g key={x}>
-                                        <circle cx={x} cy="216" r="17" fill="#101a3c" />
-                                        <circle cx={x + 6} cy="210" r="5" fill="#fff" />
-                                    </g>
-                                ))}
-                            </g>
-                        </g>
+                        <MorFigure mood="wave" animated />
                     </g>
                 </svg>
                 <button

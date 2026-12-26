@@ -1,0 +1,142 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { axe } from "vitest-axe";
+import { localDay } from "@/lib/progress/day";
+import { serialize } from "@/lib/progress/file";
+import { createInitialState, type ProgressState } from "@/lib/progress/state";
+import { STORAGE_KEY } from "@/lib/progress/storage";
+import { ProgressProvider } from "../progress-provider";
+import { ProgressDashboard } from "./dashboard";
+
+const TODAY = localDay(new Date());
+let saved: Map<string, string>;
+let canSave: boolean;
+
+beforeEach(() => {
+    saved = new Map();
+    canSave = true;
+    vi.stubGlobal("localStorage", {
+        getItem: (key: string) => saved.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+            if (!canSave) throw new Error("full");
+            saved.set(key, value);
+        },
+        removeItem: (key: string) => void saved.delete(key),
+    });
+    vi.stubGlobal("scrollTo", vi.fn());
+    // jsdom cannot make a download address.
+    URL.createObjectURL = vi.fn(() => "blob:test");
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+});
+
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+});
+
+const some = (changes: Partial<ProgressState> = {}): ProgressState => ({
+    ...createInitialState(),
+    xp: 12,
+    xpByDay: { [TODAY]: 12 },
+    badges: { "first-practice": "2026-12-25" },
+    ...changes,
+});
+
+function open(state?: ProgressState | string) {
+    if (state) saved.set(STORAGE_KEY, typeof state === "string" ? state : JSON.stringify(state));
+    return render(<ProgressDashboard />, { wrapper: ProgressProvider });
+}
+
+const button = (name: string) => screen.getByRole("button", { name });
+const choose = (text: string) =>
+    fireEvent.change(screen.getByLabelText("Progress file"), {
+        target: { files: [new File([text], "copy.json")] },
+    });
+
+it("starts a new learner at lesson 1", async () => {
+    const { container } = open();
+    expect(screen.getByRole("heading", { name: "Your progress starts here" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Start lesson 1" }).getAttribute("href")).toBe(
+        "/learn/greetings-1",
+    );
+    expect(screen.getByText("0 of 10 earned. 0 XP in total.")).toBeTruthy();
+    expect((await axe(container)).violations).toEqual([]);
+});
+
+it("shows the goal, the days in a row and the badges", async () => {
+    const { container } = open(some());
+    expect(screen.queryByText("Your progress starts here")).toBeNull();
+    expect(screen.getByText("12 of 30 XP")).toBeTruthy();
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("40");
+    expect(screen.getByRole("heading", { name: "1 day in a row" })).toBeTruthy();
+    expect(screen.getByText("Earned 25 December 2026")).toBeTruthy();
+    expect((await axe(container)).violations).toEqual([]);
+});
+
+it("saves the daily goal that the learner picks", () => {
+    open(some());
+    fireEvent.click(button("10 XP"));
+    expect(button("10 XP").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("12 of 10 XP. Goal reached!")).toBeTruthy();
+    expect(JSON.parse(saved.get(STORAGE_KEY)!).settings.dailyGoal).toBe(10);
+});
+
+it("saves a copy with the day in its name", () => {
+    open(some());
+    fireEvent.click(button("Save a copy"));
+    expect(screen.getByRole("status").textContent).toContain(`sanket-progress-${TODAY}.json`);
+});
+
+it("compares a copy with this device, and replaces only after yes", async () => {
+    open(some());
+    choose(serialize(some({ xp: 99, xpByDay: { [TODAY]: 99 } })));
+    const dialog = await screen.findByRole("alertdialog", { name: "Use this copy?" });
+    expect(within(dialog).getByText("99 XP")).toBeTruthy();
+    expect(within(dialog).getByText("12 XP")).toBeTruthy();
+    expect(JSON.parse(saved.get(STORAGE_KEY)!).xp).toBe(12);
+    fireEvent.click(within(dialog).getByText("Yes, use the copy"));
+    expect(JSON.parse(saved.get(STORAGE_KEY)!).xp).toBe(99);
+});
+
+it("changes nothing for a file that is not a copy", async () => {
+    open(some());
+    choose("not progress");
+    expect(await screen.findByText(/Nothing changed\./)).toBeTruthy();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(JSON.parse(saved.get(STORAGE_KEY)!).xp).toBe(12);
+});
+
+it("deletes only after yes, and says what goes", async () => {
+    open(some());
+    fireEvent.click(button("Delete progress"));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog.textContent).toContain("12 XP, your 1-day streak, 0 signs and 1 badge");
+    expect(saved.size).toBe(1);
+    fireEvent.click(within(dialog).getByText("Yes, delete everything"));
+    expect(saved.size).toBe(0);
+    expect(screen.getByText("Your progress is deleted.")).toBeTruthy();
+});
+
+it("keeps progress that it cannot read until the learner decides", async () => {
+    open("{broken");
+    expect(screen.getByRole("alert").textContent).toContain("We cannot read your saved progress");
+    fireEvent.click(button("Save the text"));
+    fireEvent.click(button("10 XP"));
+    expect(saved.get(STORAGE_KEY)).toBe("{broken");
+    choose(serialize(some()));
+    const dialog = await screen.findByRole("alertdialog", { name: "Use this copy?" });
+    expect(within(dialog).getByText("Progress that we cannot read")).toBeTruthy();
+    fireEvent.click(within(dialog).getByText("Yes, use the copy"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(JSON.parse(saved.get(STORAGE_KEY)!).xp).toBe(12);
+});
+
+it("says when the browser does not save", () => {
+    open(some());
+    canSave = false;
+    fireEvent.click(button("10 XP"));
+    expect(screen.getByRole("alert").textContent).toContain("Your progress is not saved");
+});

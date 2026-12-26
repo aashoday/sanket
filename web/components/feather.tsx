@@ -11,13 +11,26 @@ const BARBS = [-1, 1]
     )
     .join("");
 
-/** Each unit has its own feather. "off" is a feather that is not lit. */
+/** Each unit has its own feather. "off" is a feather that is not lit, and "yellow-off" is the same on yellow. */
 const COLOURS = {
     yellow: { plume: "#ffd23f", barbs: "#f0b000", ring: "#00b8a6", eye: "#fff", heart: "#142a86" },
     teal: { plume: "#00b8a6", barbs: "#008f84", ring: "#142a86", eye: "#ffd23f", heart: "#142a86" },
     mint: { plume: "#bfe6e1", barbs: "#86cbc3", ring: "#1f3fb8", eye: "#ffd23f", heart: "#142a86" },
     blue: { plume: "#2549c9", barbs: "#1a35a0", ring: "#00b8a6", eye: "#ffd23f", heart: "#142a86" },
-    off: { plume: "#f5c52a", barbs: "#e5b010", ring: "#e5b010", eye: "#f5c52a", heart: "#e5b010" },
+    "yellow-off": {
+        plume: "#f5c52a",
+        barbs: "#e5b010",
+        ring: "#e5b010",
+        eye: "#f5c52a",
+        heart: "#e5b010",
+    },
+    off: {
+        plume: "var(--feather-off)",
+        barbs: "var(--feather-off-line)",
+        ring: "var(--feather-off-line)",
+        eye: "var(--feather-off)",
+        heart: "var(--feather-off-line)",
+    },
 } as const;
 
 export type FeatherColour = keyof typeof COLOURS;

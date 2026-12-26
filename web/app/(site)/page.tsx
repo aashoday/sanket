@@ -1,7 +1,7 @@
 import { cn } from "cn";
-import Image from "next/image";
 import Link from "next/link";
 import { Feather } from "@/components/feather";
+import { MorCircle } from "@/components/mor";
 import { MorTail } from "@/components/mor-tail";
 import { buttonVariants } from "@/components/ui/button";
 import { FIRST_SIGNS } from "@/lib/first-signs";
@@ -19,7 +19,7 @@ function LessonFeathers() {
         >
             {[0, 1, 2, 3, 4].map((i) => (
                 <g key={i} transform={`rotate(${(i - 2) * 30}) translate(0 -193) scale(.84)`}>
-                    <Feather colour={i < 3 ? "blue" : "off"} />
+                    <Feather colour={i < 3 ? "blue" : "yellow-off"} />
                 </g>
             ))}
         </svg>
@@ -147,15 +147,7 @@ export default function Home() {
 
             <section className={`${WIDE} mt-20 -mb-4 bg-muted md:-mb-8`}>
                 <div className="mx-auto grid max-w-280 items-center gap-6 px-4 py-12 md:grid-cols-[15rem_1fr] md:gap-12 md:px-8 md:py-16">
-                    <div className="grid size-44 place-items-center rounded-full bg-saffron md:size-60">
-                        <Image
-                            src="/brand/mor-think.svg"
-                            alt=""
-                            width={460}
-                            height={400}
-                            className="h-auto w-[82%]"
-                        />
-                    </div>
+                    <MorCircle mood="think" className="w-44 md:w-60" />
                     <div>
                         <h2 className="text-4xl leading-none font-extrabold md:text-5xl">
                             Sanket can be wrong
