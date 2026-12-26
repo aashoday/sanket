@@ -92,6 +92,27 @@ it("keeps the choice when the browser does not save it", () => {
     expect(sound.soundOn()).toBe(false);
 });
 
+it("stops what still plays when another tab turns it off", async () => {
+    sound.setSound(true);
+    sound.setVibration(true);
+    sound.playCue("lesson-complete");
+    await settle();
+    const unsubscribe = sound.subscribeSound(() => {});
+    const fade = vi.spyOn(globalThis, "setTimeout");
+    vibrate.mockClear();
+
+    localStorage.setItem("sanket-vibration", "off");
+    window.dispatchEvent(new StorageEvent("storage", { key: "sanket-vibration" }));
+    expect(vibrate).toHaveBeenLastCalledWith(0);
+    expect(fade).not.toHaveBeenCalled();
+
+    localStorage.setItem("sanket-sound", "off");
+    window.dispatchEvent(new StorageEvent("storage", { key: "sanket-sound" }));
+    expect(fade).toHaveBeenCalledOnce();
+    fade.mockRestore();
+    unsubscribe();
+});
+
 it("skips feathers that come too close together", () => {
     sound.setVibration(true);
     vibrate.mockClear();

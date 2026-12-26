@@ -1,10 +1,13 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FIRST_SIGNS } from "@/lib/first-signs";
+import { reducedMotion } from "@/lib/motion";
 import { playFeather } from "@/lib/sound";
 import { Feather } from "./feather";
 import { MorFigure } from "./mor";
+import { Button } from "./ui/button";
 import styles from "./mor-tail.module.css";
 
 /** The middle of the tail, in the units of the drawing. */
@@ -57,10 +60,11 @@ export function MorTail({ className = "" }: { className?: string }) {
     }
 
     useEffect(() => {
-        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
         // Mor blinks only while the pointer moves, so nothing moves for ever.
         let blinkAt = performance.now() + 4000;
         const follow = (event: PointerEvent) => {
+            // Ask each time, because the learner can change this setting while the page is open.
+            if (reducedMotion()) return;
             const box = svg.current?.getBoundingClientRect();
             if (!box) return;
             if (performance.now() > blinkAt) {
@@ -78,6 +82,14 @@ export function MorTail({ className = "" }: { className?: string }) {
     function pick(i: number) {
         if (i !== picked) playFeather(FEATHERS[i].note);
         setPicked(i);
+    }
+
+    /** The next (1) or the previous (-1) sign. It starts at the first or the last one. */
+    function move(by: 1 | -1) {
+        const start = picked ?? (by === 1 ? -1 : 0);
+        const next = (start + by + FEATHERS.length) % FEATHERS.length;
+        pick(next);
+        look(FEATHERS[next].x - X, FEATHERS[next].y - Y);
     }
 
     function surprise() {
@@ -138,15 +150,36 @@ export function MorTail({ className = "" }: { className?: string }) {
                     className="absolute bottom-0 left-1/2 aspect-square w-[30.5%] -translate-x-1/2 cursor-pointer rounded-full [--focus:#11216b]"
                 />
             </div>
-            <p
-                role="status"
-                className="mx-auto my-3 flex w-fit items-baseline gap-2 rounded-full bg-white px-5 py-1.5 whitespace-nowrap text-night"
-            >
-                <strong className="font-heading text-xl leading-tight font-extrabold md:text-2xl">
-                    {sign ? sign.word : "Tap a feather, or Mor"}
-                </strong>
-                {sign && <span>{sign.unit}</span>}
-            </p>
+            {/* The buttons stay in their place, so that you can press one again and again. */}
+            <div className="mx-auto my-3 flex max-w-104 items-center justify-between gap-1 px-1">
+                <Button
+                    variant="clear"
+                    size="icon"
+                    className="rounded-full"
+                    aria-label="Previous sign"
+                    onClick={() => move(-1)}
+                >
+                    <ChevronLeft aria-hidden="true" />
+                </Button>
+                <p
+                    role="status"
+                    className="flex min-h-14 flex-col items-center justify-center rounded-full bg-white px-4 whitespace-nowrap text-night sm:min-h-11 sm:flex-row sm:items-baseline sm:gap-2 sm:px-5 sm:py-1.5"
+                >
+                    <strong className="font-heading text-lg leading-tight font-extrabold sm:text-xl md:text-2xl">
+                        {sign ? sign.word : "Tap a feather, or Mor"}
+                    </strong>
+                    {sign && <span className="leading-tight">{sign.unit}</span>}
+                </p>
+                <Button
+                    variant="clear"
+                    size="icon"
+                    className="rounded-full"
+                    aria-label="Next sign"
+                    onClick={() => move(1)}
+                >
+                    <ChevronRight aria-hidden="true" />
+                </Button>
+            </div>
         </div>
     );
 }

@@ -270,6 +270,9 @@ export function subscribeSound(onChange: () => void): () => void {
     const fromOtherTab = (event: StorageEvent) => {
         if (event.key === null) chosen.clear();
         else chosen.delete(event.key);
+        const changed = (key: string) => event.key === null || event.key === key;
+        if (changed(SOUND_KEY) && !soundOn()) stopSound();
+        if (changed(VIBRATION_KEY) && !vibrationOn()) navigator.vibrate?.(0);
         onChange();
     };
     window.addEventListener(EVENT, onChange);

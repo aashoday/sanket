@@ -405,6 +405,8 @@ Target: **WCAG 2.2 AA**.
 - **Reduced motion:** with `prefers-reduced-motion`, the avatar does not
   autoplay, the countdown shows numbers without animation and progress rings do
   not animate.
+- **Mor's tail on Home:** the Previous and Next buttons show every sign in order, so nobody needs a
+  mouse to use the feathers.
 - **Sound is never needed:** it is off until the learner turns it on, and every sound goes
   with something on the screen (see [Sound and vibration](#sound-and-vibration)).
 - **Screen readers:** the avatar has a text description of the sign; toggles use
