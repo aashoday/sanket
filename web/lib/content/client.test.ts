@@ -257,11 +257,98 @@ describe("fetchCourse", () => {
 
         expect(await fetchCourse({ url: "", key: KEY, fetch })).toMatchObject({ ok: false });
         expect(await fetchCourse({ url: URL_, key: "", fetch })).toMatchObject({ ok: false });
-        expect(await fetchCourse({ url: URL_, key: "sb_secret_abc", fetch })).toEqual({
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["a secret key", "sb_secret_abc"],
+        // The old JWT keys: the payload of this one says "role": "service_role".
+        ["an old service role key", "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.sig"],
+        ["an old anon key", "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.sig"],
+    ])("refuses %s, and accepts only a publishable key", async (_name, key) => {
+        const { fetch } = fakeFetch();
+
+        expect(await fetchCourse({ url: URL_, key, fetch })).toEqual({
             ok: false,
-            error: "This is a secret key. Use the publishable key.",
+            error: "Use the publishable key (sb_publishable_...), never a secret key.",
         });
         expect(fetch).not.toHaveBeenCalled();
+    });
+});
+
+describe("fetchCourse in pages", () => {
+    /** A fake fetch that answers with the rows that `offset` and `limit` ask for. */
+    function pagedFetch(data: CourseRows) {
+        const tables: Record<string, unknown[]> = {
+            units: data.units,
+            lessons: data.lessons,
+            lesson_signs: data.links,
+            signs: data.signs,
+        };
+        const requests: URL[] = [];
+        const fetch = vi.fn(async (input: RequestInfo | URL) => {
+            const url = new URL(input instanceof Request ? input.url : String(input));
+            requests.push(url);
+            const offset = Number(url.searchParams.get("offset"));
+            const limit = Number(url.searchParams.get("limit"));
+            const all = tables[url.pathname.replace("/rest/v1/", "")];
+            return new Response(JSON.stringify(all.slice(offset, offset + limit)), {
+                status: 200,
+                headers: { "content-type": "application/json" },
+            });
+        });
+        return { fetch: fetch as unknown as typeof globalThis.fetch, requests };
+    }
+
+    it("reads every page, so that no row is lost", async () => {
+        const { fetch, requests } = pagedFetch(rows());
+
+        const result = await fetchCourse({ url: URL_, key: KEY, fetch, pageSize: 2 });
+
+        if (!result.ok) throw new Error(result.error);
+        expect(result.value.lessons.find((lesson) => lesson.id === "greetings-1")?.signs).toEqual([
+            "hello",
+            "thank-you",
+        ]);
+        expect(result.value.signs).toHaveLength(4);
+        // 4 links and 4 signs in pages of 2: 3 requests each (2, 2, then an empty page).
+        const links = requests.filter((url) => url.pathname === "/rest/v1/lesson_signs");
+        expect(links.map((url) => url.searchParams.get("offset"))).toEqual(["0", "2", "4"]);
+        expect(links[0].searchParams.get("order")).toBe("lesson_id.asc,sign_slug.asc");
+    });
+
+    it("stops after a short page", async () => {
+        const { fetch, requests } = pagedFetch(rows());
+
+        await fetchCourse({ url: URL_, key: KEY, fetch, pageSize: 3 });
+
+        const units = requests.filter((url) => url.pathname === "/rest/v1/units");
+        expect(units).toHaveLength(1);
+        expect(units[0].searchParams.get("limit")).toBe("3");
+    });
+});
+
+describe("fetchCourse with a deadline", () => {
+    it("gives up on a request that never answers", async () => {
+        const fetch = vi.fn(
+            (_input: RequestInfo | URL, init?: RequestInit) =>
+                new Promise<Response>((_resolve, reject) => {
+                    init?.signal?.addEventListener("abort", () =>
+                        reject(new DOMException("The operation timed out.", "TimeoutError")),
+                    );
+                }),
+        ) as unknown as typeof globalThis.fetch;
+
+        const loaded = await loadCourse({
+            url: URL_,
+            key: KEY,
+            fetch,
+            retry: false,
+            timeoutMs: 50,
+        });
+
+        expect(loaded.source).toBe("bundled");
+        expect(loaded.error).toMatch(/timed out|abort/i);
     });
 });
 

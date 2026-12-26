@@ -105,6 +105,11 @@ The steps in the sample are not real instructions. Only a fluent signer can writ
   of `updated_at`. Then it runs `validateContent`. It returns `{ ok: true, value }` or
   `{ ok: false, error }` and never throws. A request that fails for a network error is tried
   again 3 times (after 1, 2 and 4 s).
+- It reads each table in pages of 1000 rows, the most that Supabase sends in one response, in a
+  fixed order, until a page is short. Without this, a table with more rows would come back cut
+  short with no error, and lessons would quietly lose signs.
+- It gives up after 10 s in all (`timeoutMs`), so a request that never answers cannot keep the
+  page waiting for the bundled course.
 - `loadCourse()` uses the bundled course when `fetchCourse()` fails for any reason: Supabase is
   not set up, a request fails, or the data is not valid. It returns `source` (`remote` or
   `bundled`), so the page can say which, and the error. The bundled course is
@@ -112,4 +117,5 @@ The steps in the sample are not real instructions. Only a fluent signer can writ
 - `clipUrl(slug, version)` gives
   `<project url>/storage/v1/object/public/avatar/clips/<slug>.glb?v=<version>`, the address of
   `supabase.md` (section 7). It is `null` when Supabase is not set up.
-- It refuses a key that starts with `sb_secret_`. Only the publishable key belongs in the site.
+- It accepts only a publishable key (`sb_publishable_…`). It refuses secret keys and the old JWT
+  keys, so the service role key can never be used, even by mistake.

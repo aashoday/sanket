@@ -36,7 +36,14 @@ export type ClientOptions = {
      * true. Tests turn it off.
      */
     retry?: boolean;
+    /** Give up on the remote course after this many ms, all requests together. Default 10000. */
+    timeoutMs?: number;
+    /** Rows read in one request. Default 1000, the most that Supabase sends. Tests use less. */
+    pageSize?: number;
 };
+
+/** The most rows that the Supabase API sends in one response. */
+export const PAGE_SIZE = 1000;
 
 const unitRow = z.object({ id: z.string(), title: z.string(), position: z.number() });
 const lessonRow = z.object({
@@ -170,6 +177,44 @@ function message(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
 }
 
+function makeClient(url: string, key: string, fetch: typeof globalThis.fetch | undefined) {
+    return createClient(url, key, {
+        global: fetch ? { fetch } : {},
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+}
+
+type Client = ReturnType<typeof makeClient>;
+type Read = { ok: true; rows: unknown[] } | { ok: false; error: string };
+
+/**
+ * Reads every row of a table, one page at a time, in a fixed order, so that no row is lost
+ * when a table has more rows than one response holds.
+ */
+async function readAll(
+    client: Client,
+    table: string,
+    columns: string,
+    order: readonly string[],
+    request: { signal: AbortSignal; retry: boolean; pageSize: number },
+): Promise<Read> {
+    const rows: unknown[] = [];
+    for (let from = 0; ; from += request.pageSize) {
+        let query = client.from(table).select(columns);
+        for (const column of order) query = query.order(column);
+        const response = await query
+            .range(from, from + request.pageSize - 1)
+            .abortSignal(request.signal)
+            .retry(request.retry);
+        if (response.error) {
+            return { ok: false, error: `Could not read ${table}: ${response.error.message}` };
+        }
+        const page: unknown[] = response.data ?? [];
+        rows.push(...page);
+        if (page.length < request.pageSize) return { ok: true, rows };
+    }
+}
+
 /**
  * Reads the course from Supabase and checks it with `validateContent`. It returns the content,
  * or an error text. It never throws.
@@ -181,33 +226,44 @@ export async function fetchCourse(options: ClientOptions = {}): Promise<CourseRe
     if (!url || !key) {
         return { ok: false, error: "Supabase is not set up (see web/.env.example)." };
     }
-    if (key.startsWith("sb_secret_")) {
-        return { ok: false, error: "This is a secret key. Use the publishable key." };
+    // Only a publishable key. This also refuses secret keys and the old JWT keys, among them
+    // the service role key.
+    if (!key.startsWith("sb_publishable_")) {
+        return {
+            ok: false,
+            error: "Use the publishable key (sb_publishable_...), never a secret key.",
+        };
     }
-    const retry = options.retry ?? true;
+    const request = {
+        signal: AbortSignal.timeout(options.timeoutMs ?? 10_000),
+        retry: options.retry ?? true,
+        pageSize: options.pageSize ?? PAGE_SIZE,
+    };
     try {
-        const client = createClient(url, key, {
-            global: options.fetch ? { fetch: options.fetch } : {},
-            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-        });
-        const [units, lessons, links, signs] = await Promise.all([
-            client.from("units").select("id,title,position").retry(retry),
-            client.from("lessons").select("id,unit_id,title,position").retry(retry),
-            client.from("lesson_signs").select("lesson_id,sign_slug,position").retry(retry),
-            client.from("signs").select(SIGN_COLUMNS).order("slug").retry(retry),
+        const client = makeClient(url, key, options.fetch);
+        const reads = await Promise.all([
+            readAll(client, "units", "id,title,position", ["id"], request),
+            readAll(client, "lessons", "id,unit_id,title,position", ["id"], request),
+            readAll(
+                client,
+                "lesson_signs",
+                "lesson_id,sign_slug,position",
+                ["lesson_id", "sign_slug"],
+                request,
+            ),
+            readAll(client, "signs", SIGN_COLUMNS, ["slug"], request),
         ]);
         const tables = [
-            ["units", units, unitRow],
-            ["lessons", lessons, lessonRow],
-            ["lesson_signs", links, linkRow],
-            ["signs", signs, signRow],
+            ["units", unitRow],
+            ["lessons", lessonRow],
+            ["lesson_signs", linkRow],
+            ["signs", signRow],
         ] as const;
         const parsed: unknown[][] = [];
-        for (const [name, response, row] of tables) {
-            if (response.error) {
-                return { ok: false, error: `Could not read ${name}: ${response.error.message}` };
-            }
-            const rows = z.array(row).safeParse(response.data);
+        for (const [index, [name, row]] of tables.entries()) {
+            const read = reads[index];
+            if (!read.ok) return read;
+            const rows = z.array(row).safeParse(read.rows);
             if (!rows.success) {
                 const issue = rows.error.issues[0];
                 return {
