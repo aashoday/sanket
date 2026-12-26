@@ -215,3 +215,15 @@ To test on a fresh database: `supabase db reset` (local only).
 - The dashboard and the secret key ignore the clip lock. Do not replace a reviewed clip there.
 - A date that goes back (a changed clock) does not matter here: the database uses its own clock.
 - The learner app must name the columns it reads (see section 6).
+
+## 14. Sign-in and sessions
+
+Only maintainers and signers sign in, with email and password. Public sign-up is off (section 8).
+
+- The session is kept in the browser only, in the normal storage of `supabase-js`. There are no
+  cookies, and the server of the site never sees the session.
+- The rules in the database are the real protection. A check in the page is only for comfort.
+- The maintainer area has its own client, `web/lib/maintainer/client.ts`. The course client,
+  `web/lib/content/client.ts`, stays without a session.
+- Learner pages must not import the sign-in code. A test checks this
+  (`web/lib/maintainer/boundary.test.ts`).
