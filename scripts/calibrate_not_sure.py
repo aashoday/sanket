@@ -141,9 +141,15 @@ def main() -> int:
 
     rows, targets, names, unusable = [], [], [], []
     for video in val:
-        sample = every_kth(load_sample(landmark_path(args.data, video)), args.step)
+        sample = load_sample(landmark_path(args.data, video))
+        if sample.label != video.label:
+            print(
+                f"error: label mismatch for {video.path}: manifest {video.label!r}, "
+                f"file {sample.label!r}"
+            )
+            return 1
         try:
-            normalised = normalize(sample)
+            normalised = normalize(every_kth(sample, args.step))
         except ValueError:
             unusable.append(video.path)
             continue
@@ -151,8 +157,15 @@ def main() -> int:
         rows.append(score(batch.landmarks, batch.mask, batch.lengths)[0])
         targets.append(index[video.label])
         names.append(Path(video.path).stem)
+    # The rule is chosen on the whole validation split, never on a smaller set.
+    if unusable:
+        print(
+            f"error: {len(unusable)} validation videos cannot be used at every {args.step}th "
+            f"frame (no frame with both shoulders), so no rule is chosen: {', '.join(unusable)}"
+        )
+        return 1
     if not rows:
-        print("error: no usable validation video")
+        print("error: no validation video in the manifest")
         return 1
     scores, target_array = np.stack(rows), np.array(targets)
     if scores.shape[1] != len(classes):
@@ -167,7 +180,7 @@ def main() -> int:
     top1 = float(1 - wrong.mean())
     print(
         f"val: {len(rows)} videos, every {args.step}th frame (about {SOURCE_FPS / args.step:.1f}"
-        f" fps), model {args.model.name}, top-1 {top1:.3f}, not usable {len(unusable)}"
+        f" fps), model {args.model.name}, top-1 {top1:.3f}"
     )
     print(f"Accept: at most {MAX_FALSE_LOOKS_LIKE:.0%} of videos give 'Looks like' to a wrong sign")
     print(report(outcomes, best))
@@ -182,7 +195,6 @@ def main() -> int:
         "videos": len(rows),
         "step": args.step,
         "top1": top1,
-        "unusable": unusable,
         "chosen": None if best is None else as_dict(best),
         "wrong_top_probabilities": wrong_top,
         "outcomes": [as_dict(o) for o in outcomes],

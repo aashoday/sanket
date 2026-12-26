@@ -36,8 +36,8 @@ Cases within 0.0001 of the threshold are left out, so floating point cannot chan
 
 The limit was written on the issue before the run: at most **1%** of videos (3 of 340).
 No rule met it. Even at 0.99, 6 or 7 videos still got a confident wrong "Looks like":
-the model is more than 99% sure on some mistakes. Keeping 1% needed a threshold of
-0.999, where more than half of right attempts get "I'm not sure". The code owners then
+the model is more than 99% sure on some mistakes, and at 0.99 already about a third of
+right attempts get "I'm not sure" (see the results below). The code owners then
 chose a limit of **5%** (17 of 340 videos) on the issue, and a later issue for
 look-alike signs (below).
 

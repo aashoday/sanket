@@ -171,3 +171,38 @@ def test_when_no_rule_passes_the_numbers_are_written_but_no_golden_file(
     assert "No probability rule passes. Closest:" in out
     assert "Chosen rule: none" in out
     assert "no golden file was written" in out
+
+
+def test_a_file_with_another_label_than_the_manifest_stops_the_run(
+    monkeypatch: pytest.MonkeyPatch,
+    dataset: dict[str, Path],
+    capsys: pytest.CaptureFixture[str],
+    rng: np.random.Generator,
+) -> None:
+    sample = make_sample(rng, frames=12, label="sign_b")
+    save_sample(sample, dataset["data"] / "landmarks" / "A" / "sign_a" / "MVI_1.npz")
+
+    assert _run(monkeypatch, dataset) == 1
+
+    assert "label mismatch for A/sign_a/MVI_1.MOV" in capsys.readouterr().out
+    assert not (dataset["tmp"] / "golden.json").exists()
+
+
+def test_a_validation_video_that_cannot_be_used_stops_the_run(
+    monkeypatch: pytest.MonkeyPatch,
+    dataset: dict[str, Path],
+    capsys: pytest.CaptureFixture[str],
+    rng: np.random.Generator,
+) -> None:
+    sample = make_sample(rng, frames=12, label="sign_b")
+    sample.mask[:, [LEFT_SHOULDER, RIGHT_SHOULDER]] = False
+    sample.landmarks[:, [LEFT_SHOULDER, RIGHT_SHOULDER]] = 0
+    save_sample(sample, dataset["data"] / "landmarks" / "A" / "sign_b" / "MVI_2.npz")
+
+    assert _run(monkeypatch, dataset) == 1
+
+    out = capsys.readouterr().out
+    assert "1 validation videos cannot be used" in out
+    assert "A/sign_b/MVI_2.MOV" in out
+    assert not (dataset["tmp"] / "rule.json").exists()
+    assert not (dataset["tmp"] / "golden.json").exists()
