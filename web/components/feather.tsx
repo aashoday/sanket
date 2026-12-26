@@ -11,7 +11,7 @@ const BARBS = [-1, 1]
     )
     .join("");
 
-/** Each unit has its own feather. "off" is a feather that is not lit, and "yellow-off" is the same on yellow. */
+/** Each unit has its own feather. "off" is a feather that is not lit. "yellow-off" and "night-off" are the same on yellow and on night. */
 const COLOURS = {
     yellow: { plume: "#ffd23f", barbs: "#f0b000", ring: "#00b8a6", eye: "#fff", heart: "#142a86" },
     teal: { plume: "#00b8a6", barbs: "#008f84", ring: "#142a86", eye: "#ffd23f", heart: "#142a86" },
@@ -23,6 +23,13 @@ const COLOURS = {
         ring: "#e5b010",
         eye: "#f5c52a",
         heart: "#e5b010",
+    },
+    "night-off": {
+        plume: "#1c3087",
+        barbs: "#16277a",
+        ring: "#2a40a0",
+        eye: "#1c3087",
+        heart: "#2a40a0",
     },
     off: {
         plume: "var(--feather-off)",

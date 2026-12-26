@@ -135,11 +135,19 @@ pill. **Touch targets:** at least 44 × 44 px.
 
 ## Learn
 
-- **Course map:** units (Unit 1 of 8: Greetings) with lessons in a suggested
-  order. Every lesson is open: "You can open any lesson. We suggest this order."
-  Each lesson shows its signs, whether it is done, and its review chip.
-  Desktop adds a "Today" card (daily goal, days in a row) and "Signs to look at
-  again" (spaced review).
+- **Course map:** Mor's tail at the top, with a feather for each sign. A feather is lit when
+  the learner got its sign right at least once. The heading gives the number ("3 of 40 feathers
+  lit"), and one button opens the next lesson. Under it, the units (4 in the demo; the number
+  comes from the content) with lessons in a suggested order. Every lesson is open: "You can open
+  any lesson. We suggest this order." Each lesson shows its signs, a small fan of feathers, and
+  "Done", "2 of 5 signs", "Start here" or the number of signs. A lesson is done when the learner
+  finished it once (`lessons` in the progress), as for the badges.
+  Next to it is a "Today" card (daily goal, days in a row). On a phone it is under the lessons.
+  "Signs to look at again" (spaced review) is on Progress.
+  While no lesson is reviewed, the review chip shows once under the lessons. When a signer
+  approved every sign of a lesson, each lesson shows its own chip.
+  If the course comes from the site and not from the server, the page says: "These lessons came
+  with the site. Newer changes can be missing."
 - **Lesson screen:** a large avatar with Replay, Repeat (loop), 0.5× and the
   view button. Under it: the sign word, "How to sign it" in short numbered
   steps, and the review chip.
@@ -389,6 +397,9 @@ Rules:
 | Offline | "You are offline" + what still works | "Try again", "Open a saved lesson" |
 | Error | "Something went wrong" / "This page did not load. Your progress is safe." | "Try again", "Go to Home" |
 | 404 | "We could not find that page" (avatar with "?") | "Go to Home", "Browse lessons" |
+
+Only a page that waits for something shows the loading screen. Today no page does: the server
+puts the course into the page (#209).
 
 The error screen shows a short code (for example `LESSON_LOAD_FAILED`) to share
 on GitHub.

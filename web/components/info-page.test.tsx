@@ -19,6 +19,9 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
 afterEach(cleanup);
 
+// Learn reads the course on the server, so it is an async component.
+const learn = await Learn();
+
 const webFile = (path: string) => resolve(import.meta.dirname, "..", path);
 
 const INFO_PAGES = [
@@ -31,7 +34,7 @@ const INFO_PAGES = [
 const SITE_PAGES = [
     ...INFO_PAGES,
     { href: "/", Page: Home },
-    { href: "/learn", Page: Learn },
+    { href: "/learn", Page: () => learn },
     { href: "/practice", Page: Practice },
     { href: "/progress", Page: Progress },
     { href: "/maintainer", Page: Maintainer },
@@ -61,7 +64,7 @@ describe("every page of the site", () => {
             if (href?.startsWith("#")) return container.querySelector(href) === null;
             // A lesson has one page for all lessons, and its id is in the course.
             const lesson = COURSE_UNITS.some(({ lessons }) =>
-                lessons.some((id) => href === `/learn/${id}`),
+                lessons.some(({ id }) => href === `/learn/${id}`),
             );
             const page = lesson ? "/learn/[lesson]" : href;
             return !page?.startsWith("/") || !existsSync(webFile(`app/(site)${page}/page.tsx`));
@@ -82,9 +85,9 @@ describe("info pages", () => {
     });
 
     // Remove this test together with the note in info-page.tsx (#210 and #212).
-    it.each(INFO_PAGES)("$href says that Learn and Practice are not ready", ({ Page }) => {
+    it.each(INFO_PAGES)("$href says that the lessons and Practice are not ready", ({ Page }) => {
         const text = render(<Page />).container.textContent;
-        expect(text).toContain("Learn and Practice are not ready yet");
+        expect(text).toContain("The lessons and Practice are not ready yet");
     });
 
     it("gives the numbers of docs/web/curriculum.md", () => {

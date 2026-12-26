@@ -2,12 +2,9 @@ import { cn } from "cn";
 import Link from "next/link";
 import { Feather } from "@/components/feather";
 import { MorCircle } from "@/components/mor";
-import { MorTail } from "@/components/mor-tail";
+import { TailHero, WIDE } from "@/components/tail-hero";
 import { buttonVariants } from "@/components/ui/button";
-import { FIRST_SIGNS } from "@/lib/first-signs";
-
-/** A panel as wide as the window. */
-const WIDE = "relative left-1/2 w-screen -translate-x-1/2 overflow-hidden";
+import { COURSE_UNITS } from "@/lib/course-outline";
 
 /** One lesson: three signs learned, two to go. */
 function LessonFeathers() {
@@ -44,42 +41,33 @@ function CameraGuides() {
 export default function Home() {
     return (
         <>
-            <section className={`${WIDE} -mt-4 bg-night text-white [--focus:#fff] md:-mt-8`}>
-                <div className="mx-auto max-w-280 px-4 pt-10 md:px-8 lg:flex lg:min-h-150 xl:min-h-172 lg:items-center lg:py-16">
-                    <div className="relative z-10">
-                        <h1
-                            tabIndex={-1}
-                            className="max-w-[9em] text-[clamp(2.75rem,5vw,4.25rem)] leading-[0.92] font-extrabold tracking-tight text-balance"
-                        >
-                            Learn Indian Sign Language
-                        </h1>
-                        <p className="mt-5 max-w-[34ch] text-xl lg:max-w-[min(30ch,25vw)]">
-                            Short lessons for your first 40 signs. Learn one, and Mor lights a
-                            feather.
-                        </p>
-                        <div className="mt-7 flex flex-wrap gap-3">
-                            <Link
-                                href="/learn"
-                                className={buttonVariants({ variant: "sun", size: "lg" })}
-                            >
-                                Start learning
-                            </Link>
-                            <Link
-                                href="/practice"
-                                className={buttonVariants({ variant: "clear", size: "lg" })}
-                            >
-                                Practise a sign
-                            </Link>
-                        </div>
-                        <p className="mt-5">Free and open source. No account.</p>
-                    </div>
+            <TailHero units={COURSE_UNITS}>
+                <h1
+                    tabIndex={-1}
+                    className="max-w-[9em] lg:max-w-[5.5em] text-[clamp(2.75rem,5vw,4.25rem)] leading-[0.92] font-extrabold tracking-tight text-balance"
+                >
+                    Learn Indian Sign Language
+                </h1>
+                <p className="mt-5 max-w-[34ch] text-xl lg:max-w-[min(30ch,25vw)]">
+                    Short lessons for your first 40 signs. Learn one, and Mor lights a feather.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                    <Link href="/learn" className={buttonVariants({ variant: "sun", size: "lg" })}>
+                        Start learning
+                    </Link>
+                    <Link
+                        href="/practice"
+                        className={buttonVariants({ variant: "clear", size: "lg" })}
+                    >
+                        Practise a sign
+                    </Link>
                 </div>
-                <MorTail className="mx-auto mt-6 max-w-200 lg:absolute lg:right-0 lg:bottom-0 lg:mt-0 lg:w-[63vw] lg:max-w-245 2xl:right-[max(0px,calc(50vw-56rem))]" />
-            </section>
+                <p className="mt-5">Free and open source. No account.</p>
+            </TailHero>
 
-            {/* Remove this note when Learn (#210) and Practice (#212) work. */}
+            {/* Remove this note when the lessons (#210) and Practice (#212) work. */}
             <p className="mt-8 rounded-lg border p-3">
-                <strong>Sanket is not finished.</strong> Learn and Practice are not ready yet.
+                <strong>Sanket is not finished.</strong> The lessons and Practice are not ready yet.
             </p>
 
             <div className="mt-8 grid gap-5 text-night [--focus:#11216b] lg:grid-cols-[7fr_5fr]">
@@ -122,9 +110,9 @@ export default function Home() {
                     Your first 40 signs
                 </h2>
                 <dl className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
-                    {FIRST_SIGNS.map(({ unit, colour, signs }) => (
+                    {COURSE_UNITS.map(({ id, title, colour, signs }) => (
                         <div
-                            key={unit}
+                            key={id}
                             className="grid grid-cols-[3.5rem_1fr] grid-rows-[auto_1fr] gap-x-5 gap-y-2"
                         >
                             <dt className="contents">
@@ -136,10 +124,12 @@ export default function Home() {
                                     <Feather colour={colour} />
                                 </svg>
                                 <span className="font-heading text-3xl leading-none font-extrabold">
-                                    {unit}
+                                    {title}
                                 </span>
                             </dt>
-                            <dd className="col-start-2 text-lg">{signs.join(", ")}</dd>
+                            <dd className="col-start-2 text-lg">
+                                {signs.map(({ word }) => word).join(", ")}
+                            </dd>
                         </div>
                     ))}
                 </dl>

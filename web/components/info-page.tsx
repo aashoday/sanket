@@ -54,8 +54,8 @@ export function InfoPage({ href, title, intro, children }: InfoPageProps) {
                 </div>
                 {/* Remove this note when Learn (#210) and Practice (#212) work. */}
                 <p className="mt-6 rounded-lg border p-3">
-                    <strong>Sanket is not finished.</strong> Learn and Practice are not ready yet.
-                    These pages tell you how they will work.
+                    <strong>Sanket is not finished.</strong> The lessons and Practice are not ready
+                    yet. These pages tell you how they will work.
                 </p>
                 <div className="mt-8">{children}</div>
             </div>

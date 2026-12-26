@@ -1,0 +1,11 @@
+/* The feathers of a lesson open when you point at it. globals.css turns this off for reduced motion. */
+.feather {
+    transform-origin: 0 230px;
+    transition: scale 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lesson:hover .feather,
+.lesson:focus-visible .feather {
+    scale: 1.1;
+    transition-delay: var(--delay);
+}

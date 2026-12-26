@@ -1,5 +1,5 @@
 import { Check, Feather as FeatherIcon, Lock, UserRound, Video } from "lucide-react";
-import { COURSE_UNITS } from "@/lib/course-outline";
+import { UNITS } from "@/lib/course-outline";
 import { BADGES } from "@/lib/progress/badges";
 import type { ProgressState } from "@/lib/progress/state";
 import styles from "./progress.module.css";
@@ -59,7 +59,7 @@ export function BadgeList({ state, today }: { state: ProgressState; today: strin
             {BADGES.map((badge, i) => {
                 const { id, name, how, target } = badge;
                 const earned = Object.hasOwn(state.badges, id) ? state.badges[id] : null;
-                const have = Math.min(badge.count({ state, units: COURSE_UNITS, today }), target);
+                const have = Math.min(badge.count({ state, units: UNITS, today }), target);
                 const { mark, counts } = LOOK[id];
                 return (
                     <li key={id} className="grid grid-cols-[4.5rem_1fr] items-center gap-5 py-3">
