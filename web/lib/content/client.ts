@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import sample from "@/content/sample.json";
+import course from "@/content/course.json";
 import { validateContent } from "@/lib/content/rules";
 import { contentSchema, SLUG_PATTERN, type Content } from "@/lib/content/schema";
 
@@ -291,10 +291,10 @@ export async function fetchCourse(options: ClientOptions = {}): Promise<CourseRe
 }
 
 /**
- * The course content that ships with the site. It is `content/sample.json` until the course
- * file of #193 is merged.
+ * The course content that ships with the site: `content/course.json` (#193). The site uses it
+ * when the course in Supabase cannot be used.
  */
-export const BUNDLED_COURSE: Content = contentSchema.parse(sample);
+export const BUNDLED_COURSE: Content = contentSchema.parse(course);
 
 /**
  * The course from Supabase, or the bundled course if that fails. `source` says which, and

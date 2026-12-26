@@ -114,8 +114,7 @@ The steps in the sample are not real instructions. Only a fluent signer can writ
   not set up, a request fails, or the data is not valid. It returns `source` (`remote` or
   `bundled`), so the page can say which, and the error. An empty course (no units, as before
   the seed script of #207 has run) also uses the bundled course, with the error "The course in
-  Supabase is empty." The bundled course is
-  `web/content/sample.json` until the course file of #193 is merged.
+  Supabase is empty." The bundled course is `web/content/course.json`, the course of #193.
 - `clipUrl(slug, version)` gives
   `<project url>/storage/v1/object/public/avatar/clips/<slug>.glb?v=<version>`, the address of
   `supabase.md` (section 7). It is `null` when Supabase is not set up.
