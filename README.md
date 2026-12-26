@@ -211,8 +211,9 @@ questions and ideas, open a [discussion](https://github.com/aashoday/sanket/disc
 
 ## Maintainers
 
-[@aashoday](https://github.com/aashoday), [@harishwargad](https://github.com/harishwargad) and
-[@SanskarShinde07](https://github.com/SanskarShinde07).
+[@aashoday](https://github.com/aashoday), [@harishwargad](https://github.com/harishwargad),
+[@SanskarShinde07](https://github.com/SanskarShinde07) and
+[@ParthSuryawanshi2728](https://github.com/ParthSuryawanshi2728).
 
 ## How to cite
 
