@@ -167,7 +167,15 @@ def compare_extractors(
     classes: Sequence[str],
     score: Scorer,
 ) -> ExtractorResult:
-    """Score one video three ways. ``python`` must already be at the browser frame rate."""
+    """Score one video three ways. ``python`` must already be at the browser frame rate.
+
+    All three must have the same number of frames, so that they are the same moments of
+    the video.
+    """
+    if len(python.landmarks) != len(holistic.landmarks):
+        raise ValueError(
+            f"Python has {len(python.landmarks)} frames, Holistic {len(holistic.landmarks)}"
+        )
     found = left_hand_found(holistic)
     stripped = without_missed_left_hand(holistic, fast)
     return ExtractorResult(
@@ -225,9 +233,14 @@ def summarize_extractors(results: Sequence[ExtractorResult]) -> dict[str, object
     drop = top1["python"] - top1["fast"]
     summary["rule"] = (
         f"go if Pose + Hand top-1 is at most {MAX_ACCURACY_DROP:.0%} below Python top-1"
-        " at the same frame rate"
+        " at the same frame rate, with every Python video usable"
     )
-    summary["decision"] = "go" if drop <= MAX_ACCURACY_DROP + 1e-12 else "no-go"
+    # A video that Python cannot score counts as wrong, which would lower the reference.
+    # So the decision needs every Python video.
+    reference_complete = summary["python_unusable"] == 0
+    summary["decision"] = (
+        "go" if reference_complete and drop <= MAX_ACCURACY_DROP + 1e-12 else "no-go"
+    )
     return summary
 
 

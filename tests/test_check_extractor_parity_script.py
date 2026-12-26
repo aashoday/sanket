@@ -153,6 +153,21 @@ def test_different_frame_counts_are_an_error(
     assert "Holistic has 3 frames, Pose + Hand 2" in capsys.readouterr().out
 
 
+def test_python_and_browser_frame_counts_must_match(
+    monkeypatch: pytest.MonkeyPatch,
+    dataset: dict[str, Path],
+    capsys: pytest.CaptureFixture[str],
+    rng: np.random.Generator,
+) -> None:
+    path = dataset["data"] / "landmarks" / "Greetings" / "48. Hello" / "MVI_1.npz"
+    save_sample(_video(rng, "48. Hello", frames=20), path)  # 4 frames at step 5, not 3
+
+    code, _ = _run(monkeypatch, dataset)
+
+    assert code == 1
+    assert "Python has 4 frames, Holistic 3" in capsys.readouterr().out
+
+
 def test_a_label_mismatch_is_an_error(
     monkeypatch: pytest.MonkeyPatch,
     dataset: dict[str, Path],

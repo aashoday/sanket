@@ -133,6 +133,13 @@ def test_extractors_with_different_frame_counts_are_refused(rng: np.random.Gener
         without_missed_left_hand(_video(rng, 6), _video(rng, 5))
 
 
+def test_python_with_another_frame_count_is_refused(rng: np.random.Generator) -> None:
+    browser = _video(rng, 6)
+
+    with pytest.raises(ValueError, match="Python has 5 frames, Holistic 6"):
+        compare_extractors(VIDEO, _video(rng, 5), browser, browser, CLASSES, _needs_left_hand(1))
+
+
 def test_a_missed_left_hand_that_changes_the_sign_is_reported(rng: np.random.Generator) -> None:
     sample = _video(rng)
     fast = _drop_left_hand(sample, [0, 1, 2])
@@ -196,6 +203,22 @@ def test_unusable_landmarks_count_as_wrong(rng: np.random.Generator) -> None:
     assert summary["fast_unusable"] == 1
     assert summary["fast_top1"] == 0.0
     assert summary["missed_left_share"] == 1.0
+
+
+def test_no_go_when_a_python_video_cannot_be_scored(rng: np.random.Generator) -> None:
+    sample = _video(rng)
+    no_shoulders = LandmarkSample(
+        np.zeros_like(sample.landmarks), np.zeros_like(sample.mask), "sign_a"
+    )
+    good = compare_extractors(VIDEO, sample, sample, sample, CLASSES, _needs_left_hand(1))
+    unusable = compare_extractors(VIDEO, no_shoulders, sample, sample, CLASSES, _needs_left_hand(1))
+
+    summary = summarize_extractors([good] * 19 + [unusable])
+
+    # Pose + Hand is above Python here, but the reference is not complete.
+    assert summary["fast_top1"] > summary["python_top1"]
+    assert summary["python_unusable"] == 1
+    assert summary["decision"] == "no-go"
 
 
 def test_an_empty_summary_is_refused() -> None:

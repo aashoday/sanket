@@ -144,8 +144,9 @@ top-1 drops from 85.7% to 81.0% (3 videos: Tuesday, Today, Family).
   left hands are part of the cause, not all of it. Sunday stays right on Holistic without
   its left hand, but not on Pose + Hand. Pose + Hand also finds the right hand less often
   (64.8% against 74.0%), which #183 did not see on its laptop.
-- When Pose + Hand is wrong, it is not sure: the probability of the right sign is at most
-  0.09 in 6 of the 7 lost videos, and its top sign is a sign outside the curriculum in 5.
+- In 6 of the 7 lost videos, Pose + Hand gives the right sign a probability of at most
+  0.09, and its top sign is a sign outside the curriculum in 5. Whether the "I'm not sure"
+  rule would catch these mistakes was not measured (see the next steps).
 
 ## Decision
 
