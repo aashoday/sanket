@@ -30,6 +30,7 @@ const WRISTS = [33, 54] as const;
 export class SignChecker implements Checker<HTMLCanvasElement> {
     /** MediaPipe needs a time that goes up from frame to frame, also from one recording to the next. */
     private lastTime = 0;
+    private closed = false;
 
     constructor(
         private readonly landmarker: Pick<Landmarker, "frame" | "close">,
@@ -85,6 +86,7 @@ export class SignChecker implements Checker<HTMLCanvasElement> {
     }
 
     close(): void {
+        this.closed = true;
         this.landmarker.close();
         this.classifier.close();
     }
@@ -95,6 +97,11 @@ export class SignChecker implements Checker<HTMLCanvasElement> {
             bitmap = await this.toBitmap(item);
         } finally {
             freeCanvas(item);
+        }
+        if (this.closed) {
+            // The learner left while the bitmap was made. The worker is gone and cannot answer.
+            bitmap.close();
+            throw new Error("the checker was closed");
         }
         this.lastTime += Math.max(1, Math.round(step));
         // The bitmap goes to the worker, which closes it.

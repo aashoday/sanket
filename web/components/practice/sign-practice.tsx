@@ -35,7 +35,7 @@ const TAIL = [
 
 function Checking() {
     return (
-        <div role="status" className="grid justify-items-center gap-4">
+        <div className="grid justify-items-center gap-4">
             <svg viewBox="-300 -320 600 330" aria-hidden="true" className="w-56 max-w-full">
                 {TAIL.map(({ angle, colour }, i) => (
                     <g
@@ -86,6 +86,12 @@ const RESULT_CUES: Record<PracticeOutcome, Cue> = {
     looks_like: "right",
     does_not_look_like: "not-this-time",
     not_sure: "not-sure",
+};
+
+/** What a screen reader says while the learner waits. Without the percent, which changes often. */
+const SPOKEN: Partial<Record<PracticeState["step"], string>> = {
+    loading: "Getting Sanket ready…",
+    checking: "Checking your sign…",
 };
 
 /** The sound of the moment, or null. Every one goes with something on the screen. */
@@ -216,6 +222,10 @@ function You({ sign }: { sign: PracticeSign }) {
         );
     return (
         <div ref={area} tabIndex={-1} className="outline-none">
+            {/* Always here: a screen reader can miss a status that comes with its words. */}
+            <p role="status" data-testid="spoken" className="sr-only">
+                {SPOKEN[step]}
+            </p>
             {screen}
         </div>
     );

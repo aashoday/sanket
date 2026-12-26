@@ -198,6 +198,28 @@ describe("one sign", () => {
         );
     });
 
+    it("tells a screen reader that it is loading or checking, without the percent", () => {
+        const { rerender } = show(CAMERA);
+        const spoken = screen.getByTestId("spoken");
+        expect(spoken.getAttribute("role")).toBe("status");
+        expect(spoken.textContent).toBe("");
+        for (const [state, words] of [
+            [{ step: "loading", percent: 64 }, "Getting Sanket ready…"],
+            [{ step: "checking" }, "Checking your sign…"],
+        ] as const) {
+            vi.mocked(usePractice).mockReturnValue({
+                camera: { status: "ready", tooDark: false },
+                state,
+                practice: actions,
+                videoRef: () => {},
+            } as unknown as ReturnType<typeof usePractice>);
+            rerender(<SignPractice sign={HELLO} checkerReady />);
+            // The same element: only its words change.
+            expect(screen.getByTestId("spoken")).toBe(spoken);
+            expect(spoken.textContent).toBe(words);
+        }
+    });
+
     it("moves the focus to the result, and keeps it near when the button goes away", () => {
         show(result("looks_like", 5), DONE);
         expect(document.activeElement?.textContent).toBe("Looks like “Hello”");

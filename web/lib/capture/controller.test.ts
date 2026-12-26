@@ -228,6 +228,13 @@ describe("recording", () => {
         expect(controller.getState()).toEqual({ status: "ready", tooDark: false });
     });
 
+    it("knows that it is dark before it tells anyone that it is ready", async () => {
+        const { controller } = setUp(undefined, 12);
+        controller.subscribe(() => controller.record());
+        await controller.start();
+        expect(controller.getState()).toEqual({ status: "ready", tooDark: true });
+    });
+
     it("forgets the light checks that already ran", async () => {
         const { controller } = setUp();
         await controller.start();

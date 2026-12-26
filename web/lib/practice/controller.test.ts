@@ -115,6 +115,21 @@ describe("the way to a result", () => {
         expect(loader).toHaveBeenCalledOnce();
     });
 
+    it("waits for enough light after Try again, and then records without a new press", async () => {
+        const { capture, practice, ready } = setUp();
+        await ready();
+        practice.record();
+        capture.finish();
+        await vi.advanceTimersByTimeAsync(0);
+
+        practice.again();
+        capture.set({ status: "ready", tooDark: true });
+        await vi.advanceTimersByTimeAsync(0);
+        expect(capture.getState().status).toBe("ready");
+        capture.set({ status: "ready", tooDark: false });
+        expect(capture.getState().status).toBe("countdown");
+    });
+
     it("is not sure when the camera missed most of the sign, and frees the frames", async () => {
         const { capture, checker, practice, release, ready } = setUp();
         await ready();
@@ -185,6 +200,31 @@ describe("the checker", () => {
         capture.set({ status: "ready", tooDark: false });
         capture.set({ status: "failed" });
         expect(practice.getState()).toEqual({ step: "camera", handsHidden: false });
+    });
+});
+
+describe("a camera that starts again while the checker loads", () => {
+    it("looks for hands once at a time, and stops when the learner leaves", async () => {
+        let finish: (checker: Checker<string>) => void = () => {};
+        const { capture, checker, practice, disconnect } = setUp({
+            load: () => new Promise((resolve) => (finish = resolve)),
+        });
+        practice.turnOn();
+        capture.set({ status: "ready", tooDark: false });
+        capture.set({ status: "failed" });
+        practice.turnOn();
+        capture.set({ status: "ready", tooDark: false });
+        finish(checker);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(practice.getState()).toEqual({ step: "camera", handsHidden: false });
+
+        await vi.advanceTimersByTimeAsync(LOOK_MS);
+        expect(capture.peek).toHaveBeenCalledTimes(1);
+        capture.peek.mockReturnValue(null as unknown as string);
+        disconnect();
+        await vi.advanceTimersByTimeAsync(10 * LOOK_MS);
+        expect(capture.peek).toHaveBeenCalledTimes(1);
+        expect(vi.getTimerCount()).toBe(0);
     });
 });
 

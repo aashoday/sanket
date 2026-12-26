@@ -134,7 +134,8 @@ export class CaptureController<T> {
             return;
         }
         this.source = source;
-        this.set({ status: "ready", tooDark: false });
+        // Measure the light first: a listener can start the recording as soon as this is ready.
+        this.set({ status: "ready", tooDark: this.isDark() });
         this.checkLight(run);
     }
 
@@ -198,10 +199,14 @@ export class CaptureController<T> {
         this.set({ status: "done", picks, frameTimes });
     }
 
+    private isDark(): boolean {
+        const luma = this.source?.luma() ?? null;
+        return luma !== null && isTooDark(luma);
+    }
+
     private checkLight(run: number): void {
         if (run !== this.run || this.state.status !== "ready") return;
-        const luma = this.source?.luma() ?? null;
-        const tooDark = luma !== null && isTooDark(luma);
+        const tooDark = this.isDark();
         if (tooDark !== this.state.tooDark) this.set({ status: "ready", tooDark });
         this.after(LIGHT_CHECK_MS, () => this.checkLight(run));
     }

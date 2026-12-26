@@ -37,8 +37,11 @@ async function framesOf(video: HTMLVideoElement, file: File) {
 export default function PracticeSpike() {
     const [status, setStatus] = useState("Choose videos. Name each one like: 48. Hello__MVI_1.MOV");
     const [output, setOutput] = useState("");
+    const [busy, setBusy] = useState(false);
 
     async function run(files: File[]) {
+        if (files.length === 0) return;
+        setBusy(true);
         setOutput("");
         const attempts: Attempt[] = [];
         const checker = await loadChecker((percent) => setStatus(`Loading ${percent}%`));
@@ -74,10 +77,11 @@ export default function PracticeSpike() {
                 accept="video/*"
                 multiple
                 aria-label="Videos"
+                disabled={busy}
                 onChange={(event) =>
-                    run(Array.from(event.target.files ?? [])).catch((error: unknown) =>
-                        setStatus(`Failed: ${String(error)}`),
-                    )
+                    run(Array.from(event.target.files ?? []))
+                        .catch((error: unknown) => setStatus(`Failed: ${String(error)}`))
+                        .finally(() => setBusy(false))
                 }
             />
             <p role="status">{status}</p>

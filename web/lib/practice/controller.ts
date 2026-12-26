@@ -51,6 +51,11 @@ export class PracticeController<T> {
     /** Counts stops, so that a late answer of an old run is ignored. */
     private run = 0;
     private captureStatus: CaptureState<T>["status"] = "asking";
+    /**
+     * Goes up each time that the camera changes its screen. The work of one preview (loading the
+     * checker, looking for hands) stops when it changes, also if the camera is ready again.
+     */
+    private session = 0;
 
     constructor(private readonly deps: PracticeDeps<T>) {}
 
@@ -93,6 +98,7 @@ export class PracticeController<T> {
 
     private stop(): void {
         this.run += 1;
+        this.session += 1;
         clearTimeout(this.timer);
         this.recordNext = false;
         this.loaded = null;
@@ -105,7 +111,12 @@ export class PracticeController<T> {
         const capture = this.deps.capture.getState();
         const before = this.captureStatus;
         this.captureStatus = capture.status;
-        if (capture.status === before) return;
+        if (capture.status === before) {
+            // Still ready, but the light can be different now.
+            this.recordIfAsked();
+            return;
+        }
+        this.session += 1;
         clearTimeout(this.timer);
         if (capture.status === "ready") void this.prepare();
         else if (capture.status === "done") void this.check(capture.picks);
@@ -125,53 +136,54 @@ export class PracticeController<T> {
 
     /** The camera is on: get the checker, then let the learner record. */
     private async prepare(): Promise<void> {
-        const run = this.run;
+        const session = this.session;
         this.looks = 0;
         if (!this.loaded) {
             const show = (percent: number) => {
-                if (run === this.run && this.captureStatus === "ready") {
-                    this.set({ step: "loading", percent });
-                }
+                if (session === this.session) this.set({ step: "loading", percent });
             };
             show(0);
             try {
                 const checker = await this.deps.checker.get(show);
-                if (run !== this.run) return;
+                // The camera can stop while the checker loads. Its own screen says what happened.
+                if (session !== this.session) return;
                 this.loaded = checker;
             } catch {
-                if (run === this.run) this.fail();
+                if (session === this.session) this.fail();
                 return;
             }
-            // The camera can stop while the checker loads. Its own screen says what happened.
-            if (this.captureStatus !== "ready") return;
         }
         this.set({ step: "camera", handsHidden: false });
-        if (this.recordNext) {
-            this.recordNext = false;
-            this.deps.capture.record();
-            // If it is too dark, the camera waits. The learner starts the recording when it is not.
-            if (this.deps.capture.getState().status !== "ready") return;
-        }
-        this.look(run);
+        this.recordIfAsked();
+        if (session === this.session) this.look(session);
+    }
+
+    /** After "Try again": record now, or as soon as it is not too dark. */
+    private recordIfAsked(): void {
+        const capture = this.deps.capture.getState();
+        if (!this.recordNext || !this.loaded) return;
+        if (capture.status !== "ready" || capture.tooDark) return;
+        this.recordNext = false;
+        this.deps.capture.record();
     }
 
     /** One look at the preview, and then the next one after a pause. */
-    private look(run: number): void {
+    private look(session: number): void {
         this.timer = setTimeout(async () => {
             const item = this.deps.capture.peek();
             if (item !== null && this.loaded) {
                 try {
                     const hands = await this.loaded.countHands(item);
-                    if (run !== this.run || this.captureStatus !== "ready") return;
+                    if (session !== this.session) return;
                     this.looks = hands === 2 ? 0 : this.looks + 1;
                     const handsHidden = this.looks >= LOOKS_BEFORE_HINT;
                     if (handsHidden !== this.handsHidden) this.set({ step: "camera", handsHidden });
                 } catch {
-                    if (run === this.run && this.captureStatus === "ready") this.fail();
+                    if (session === this.session) this.fail();
                     return;
                 }
             }
-            this.look(run);
+            this.look(session);
         }, LOOK_MS);
     }
 

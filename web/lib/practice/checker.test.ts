@@ -105,6 +105,25 @@ describe("SignChecker", () => {
         await expect(checker.check(canvases(1), "1. Nothing")).rejects.toThrow("does not know");
     });
 
+    it("frees everything when it closes while a bitmap is made", async () => {
+        const { landmarker, classifier } = setUp();
+        const bitmap = { close: vi.fn() };
+        let made: (bitmap: ImageBitmap) => void = () => {};
+        const checker = new SignChecker(
+            landmarker,
+            classifier,
+            () => new Promise((resolve) => (made = resolve)),
+        );
+        const frames = canvases(15);
+        const check = checker.check(frames, "48. Hello");
+        checker.close();
+        made(bitmap as unknown as ImageBitmap);
+        await expect(check).rejects.toThrow("closed");
+        expect(bitmap.close).toHaveBeenCalledOnce();
+        expect(landmarker.frame).not.toHaveBeenCalled();
+        for (const { item } of frames) expect(item.width).toBe(0);
+    });
+
     it("stops both workers", () => {
         const { checker, landmarker, classifier } = setUp();
         checker.close();
