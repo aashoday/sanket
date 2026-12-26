@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
     experimental: {
         agentUpgrade: false,
     },
+    async headers() {
+        return [
+            {
+                source: "/:path*",
+                headers: [{ key: "Permissions-Policy", value: "camera=(self)" }],
+            },
+        ];
+    },
     turbopack: {
         rules: {
             "*.css": {
