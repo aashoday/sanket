@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme-banner.svg" alt="Sanket: Indian Sign Language recognition, first for people who learn ISL" width="100%">
+  <img src="assets/brand/github/readme-banner.svg" alt="Sanket: Indian Sign Language recognition, first for people who learn ISL" width="100%">
 </p>
 
 <p align="center">
