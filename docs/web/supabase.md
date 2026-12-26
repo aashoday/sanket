@@ -227,3 +227,6 @@ Only maintainers and signers sign in, with email and password. Public sign-up is
   `web/lib/content/client.ts`, stays without a session.
 - Learner pages must not import the sign-in code. A test checks this
   (`web/lib/maintainer/boundary.test.ts`).
+- The Content-Security-Policy lets only `/maintainer` routes connect to Supabase (`next.config.ts`).
+  Open the area with a full page load. A link from a learner page must be a plain `<a>`, not
+  `<Link>`, or the stricter header stays.
