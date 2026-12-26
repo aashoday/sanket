@@ -1,0 +1,548 @@
+{
+  "units": [
+    {
+      "id": "greetings",
+      "title": "Greetings",
+      "lessons": ["greetings-1", "greetings-2"]
+    },
+    {
+      "id": "family",
+      "title": "Family",
+      "lessons": ["family-1", "family-2"]
+    },
+    {
+      "id": "colours",
+      "title": "Colours",
+      "lessons": ["colours-1", "colours-2"]
+    },
+    {
+      "id": "days",
+      "title": "Days",
+      "lessons": ["days-1", "days-2"]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "greetings-1",
+      "title": "Greetings 1",
+      "signs": ["hello", "how-are-you", "alright", "thank-you", "pleased"]
+    },
+    {
+      "id": "greetings-2",
+      "title": "Greetings 2",
+      "signs": ["good-morning", "good-afternoon", "good-evening", "good-night"]
+    },
+    {
+      "id": "family-1",
+      "title": "Family 1",
+      "signs": ["mother", "father", "brother", "sister", "baby"]
+    },
+    {
+      "id": "family-2",
+      "title": "Family 2",
+      "signs": ["son", "daughter", "grandfather", "grandmother", "friend", "family"]
+    },
+    {
+      "id": "colours-1",
+      "title": "Colours 1",
+      "signs": ["red", "green", "blue", "yellow", "black"]
+    },
+    {
+      "id": "colours-2",
+      "title": "Colours 2",
+      "signs": ["white", "brown", "pink", "orange", "grey"]
+    },
+    {
+      "id": "days-1",
+      "title": "Days 1",
+      "signs": ["monday", "tuesday", "wednesday", "thursday", "friday"]
+    },
+    {
+      "id": "days-2",
+      "title": "Days 2",
+      "signs": ["saturday", "sunday", "today", "tomorrow", "yesterday"]
+    }
+  ],
+  "signs": [
+    {
+      "slug": "hello",
+      "word": "Hello",
+      "includeClass": "48. Hello",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "how-are-you",
+      "word": "How are you",
+      "includeClass": "49. How are you",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "alright",
+      "word": "Alright",
+      "includeClass": "50. Alright",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "thank-you",
+      "word": "Thank you",
+      "includeClass": "55. Thank you",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "pleased",
+      "word": "Pleased",
+      "includeClass": "56. Pleased",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "good-morning",
+      "word": "Good Morning",
+      "includeClass": "51. Good Morning",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "good-afternoon",
+      "word": "Good afternoon",
+      "includeClass": "52. Good afternoon",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "good-evening",
+      "word": "Good evening",
+      "includeClass": "53. Good evening",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "good-night",
+      "word": "Good night",
+      "includeClass": "54. Good night",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "mother",
+      "word": "Mother",
+      "includeClass": "60. Mother",
+      "practice": false,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "father",
+      "word": "Father",
+      "includeClass": "61. Father",
+      "practice": false,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "brother",
+      "word": "Brother",
+      "includeClass": "66. Brother",
+      "practice": false,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "sister",
+      "word": "Sister",
+      "includeClass": "67. Sister",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "baby",
+      "word": "Baby",
+      "includeClass": "63. Baby",
+      "practice": false,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "son",
+      "word": "Son",
+      "includeClass": "58. Son",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "daughter",
+      "word": "Daughter",
+      "includeClass": "59. Daughter",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "grandfather",
+      "word": "Grandfather",
+      "includeClass": "69. Grandfather",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "grandmother",
+      "word": "Grandmother",
+      "includeClass": "70. Grandmother",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "friend",
+      "word": "Friend",
+      "includeClass": "81. Friend",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "family",
+      "word": "Family",
+      "includeClass": "68. Family",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "red",
+      "word": "Red",
+      "includeClass": "47. Red",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "green",
+      "word": "Green",
+      "includeClass": "48. Green",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "blue",
+      "word": "Blue",
+      "includeClass": "49. Blue",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "yellow",
+      "word": "Yellow",
+      "includeClass": "50. Yellow",
+      "practice": false,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "black",
+      "word": "Black",
+      "includeClass": "54. Black",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "white",
+      "word": "White",
+      "includeClass": "55. White",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "brown",
+      "word": "Brown",
+      "includeClass": "51. Brown",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "pink",
+      "word": "Pink",
+      "includeClass": "52. Pink",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "orange",
+      "word": "Orange",
+      "includeClass": "53. Orange",
+      "practice": false,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "grey",
+      "word": "Grey",
+      "includeClass": "56. Grey",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "monday",
+      "word": "Monday",
+      "includeClass": "67. Monday",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "tuesday",
+      "word": "Tuesday",
+      "includeClass": "68. Tuesday",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "wednesday",
+      "word": "Wednesday",
+      "includeClass": "69. Wednesday",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "thursday",
+      "word": "Thursday",
+      "includeClass": "70. Thursday",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "friday",
+      "word": "Friday",
+      "includeClass": "71. Friday",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "saturday",
+      "word": "Saturday",
+      "includeClass": "72. Saturday",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "sunday",
+      "word": "Sunday",
+      "includeClass": "66. Sunday",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "today",
+      "word": "Today",
+      "includeClass": "73. Today",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "tomorrow",
+      "word": "Tomorrow",
+      "includeClass": "74. Tomorrow",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    },
+    {
+      "slug": "yesterday",
+      "word": "Yesterday",
+      "includeClass": "75. Yesterday",
+      "practice": true,
+      "steps": [],
+      "clip": null,
+      "regionalNote": null,
+      "status": "draft",
+      "reviewer": null,
+      "updated": "2026-12-26"
+    }
+  ]
+}
