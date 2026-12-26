@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { cn } from "cn";
@@ -9,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import type { CaptureState } from "@/lib/capture/controller";
 import { RECORD_MS } from "@/lib/capture/schedule";
 import { useCapture } from "@/lib/capture/use-capture";
+import { CHECKER_MB } from "@/lib/practice/download";
 
 /** The texts of docs/web/design.md, "All Practice texts". */
 export const TEXTS = {
@@ -39,6 +41,9 @@ const ERRORS: Record<"asking" | "blocked" | "no-camera" | "failed", ErrorCopy> =
                     <strong>Allow</strong>.
                 </p>
                 <p>You can turn it off at any time.</p>
+                <p>
+                    The first time, Sanket also downloads the sign checker (about {CHECKER_MB} MB).
+                </p>
             </>
         ),
         retry: "Turn on camera",
@@ -95,28 +100,76 @@ type ViewProps<T> = {
     videoRef?: Ref<HTMLVideoElement>;
     onStart?: () => void;
     onRecord?: () => void;
+    /** Covers the camera picture, for example while the sign is checked. */
+    cover?: ReactNode;
+    /** Comes in the place of the hint line. It is under the picture, so it does not cover the hands. */
+    hint?: { heading: string; body: string } | null;
+    /** What the button says while the learner must wait for something else than the camera. */
+    busy?: string;
+    /** Comes in the place of the hint line and the button, for example the result. */
+    children?: ReactNode;
 };
 
+/** A message in place of the camera picture, with what the learner can do now. */
+export function StopCard({
+    heading,
+    children,
+    actions,
+    alert = true,
+}: {
+    heading: string;
+    children: ReactNode;
+    actions: ReactNode;
+    alert?: boolean;
+}) {
+    return (
+        <Card
+            role={alert ? "alert" : undefined}
+            className="flex flex-col gap-4 rounded-xl border-0 bg-muted p-6 md:p-8"
+        >
+            <h3 className="text-3xl leading-tight font-extrabold">{heading}</h3>
+            <div className="flex max-w-[52ch] flex-col gap-2.5">{children}</div>
+            <div className="flex flex-wrap gap-3">{actions}</div>
+        </Card>
+    );
+}
+
 /** The screens of the capture for one state. It holds no state itself. */
-export function CaptureView<T>({ state, videoRef, onStart, onRecord }: ViewProps<T>) {
+export function CaptureView<T>({
+    state,
+    videoRef,
+    onStart,
+    onRecord,
+    cover,
+    hint,
+    busy,
+    children,
+}: ViewProps<T>) {
     const live = ["ready", "countdown", "recording"].includes(state.status);
     const error = state.status in ERRORS ? ERRORS[state.status as keyof typeof ERRORS] : null;
+    const tooDark = state.status === "ready" && state.tooDark;
     return (
         <div className="flex flex-col gap-4">
-            {error && (
-                <Card
-                    role={state.status === "asking" ? undefined : "alert"}
-                    className="flex flex-col gap-3"
+            {error && !cover && (
+                <StopCard
+                    heading={error.heading}
+                    alert={state.status !== "asking"}
+                    actions={
+                        <>
+                            <Button size="lg" onClick={onStart}>
+                                {error.retry}
+                            </Button>
+                            <Link
+                                href="/learn"
+                                className={buttonVariants({ variant: "outline", size: "lg" })}
+                            >
+                                {error.other}
+                            </Link>
+                        </>
+                    }
                 >
-                    <h2 className="text-xl font-bold">{error.heading}</h2>
-                    <div className="flex flex-col gap-2 text-muted-foreground">{error.body}</div>
-                    <div className="flex flex-wrap gap-2">
-                        <Button onClick={onStart}>{error.retry}</Button>
-                        <Link href="/learn" className={buttonVariants({ variant: "outline" })}>
-                            {error.other}
-                        </Link>
-                    </div>
-                </Card>
+                    {error.body}
+                </StopCard>
             )}
             {state.status === "starting" && (
                 <p role="status" className="text-muted-foreground">
@@ -125,8 +178,8 @@ export function CaptureView<T>({ state, videoRef, onStart, onRecord }: ViewProps
             )}
             <div
                 className={cn(
-                    "relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-stage",
-                    !live && "hidden",
+                    "relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#1a2138] text-white",
+                    !live && !cover && "hidden",
                 )}
             >
                 {/* Mirrored like a mirror; the frames themselves are not mirrored. */}
@@ -140,44 +193,74 @@ export function CaptureView<T>({ state, videoRef, onStart, onRecord }: ViewProps
                     aria-hidden
                     className="pointer-events-none absolute inset-[8%] rounded-[40%] border-4 border-dashed border-white/80"
                 />
-                <span className="absolute top-2 left-2 rounded-full bg-black/60 px-3 py-1 text-[13px] font-bold text-white">
+                <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-white py-1 pr-3.5 pl-2.5 text-sm font-semibold text-[#101a3c]">
+                    <Lock aria-hidden="true" className="size-4" />
                     {TEXTS.badge}
                 </span>
                 {state.status === "countdown" && (
                     <div
                         role="status"
-                        className="absolute inset-0 grid place-items-center bg-black/40"
+                        className="absolute inset-0 grid place-items-center bg-[#0b1024]/60"
                     >
                         <span
                             key={state.step}
-                            className="text-5xl font-bold text-white motion-safe:animate-in motion-safe:zoom-in-50"
+                            className={cn(
+                                "font-heading font-extrabold motion-safe:animate-in motion-safe:zoom-in-50",
+                                state.step === "Get ready"
+                                    ? "text-5xl"
+                                    : "grid size-36 place-items-center rounded-full border-[7px] border-saffron text-8xl leading-none md:size-44",
+                            )}
                         >
                             {state.step}
                         </span>
                     </div>
                 )}
                 {state.status === "recording" && <RecordingBar secondsLeft={state.secondsLeft} />}
+                {tooDark && !cover && (
+                    <div
+                        role="alert"
+                        className="absolute inset-x-3 bottom-3 rounded-lg bg-saffron px-4 py-3 text-night"
+                    >
+                        <strong className="block text-lg leading-tight">{TOO_DARK.heading}</strong>
+                        {TOO_DARK.body}
+                    </div>
+                )}
+                {cover && (
+                    <div className="absolute inset-0 grid place-items-center bg-[#1a2138] p-5 text-center">
+                        {cover}
+                    </div>
+                )}
             </div>
-            {live && <p className="text-muted-foreground">{TEXTS.hint}</p>}
-            {state.status === "ready" && state.tooDark && (
-                <Card role="alert" className="flex flex-col gap-1">
-                    <h2 className="text-lg font-bold">{TOO_DARK.heading}</h2>
-                    <p className="text-muted-foreground">{TOO_DARK.body}</p>
-                </Card>
-            )}
-            {live && (
-                <Button
-                    size="lg"
-                    onClick={onRecord}
-                    disabled={state.status !== "ready" || state.tooDark}
-                >
-                    {state.status === "countdown"
-                        ? TEXTS.countdownBusy
-                        : state.status === "recording"
-                          ? TEXTS.recordingBusy
-                          : TEXTS.record}
-                </Button>
-            )}
+            {children ??
+                (live && (
+                    <>
+                        {/* Always here, so that a screen reader reads a change of the words. */}
+                        <div role="status">
+                            {hint && state.status === "ready" ? (
+                                <p className="rounded-lg bg-saffron px-4 py-3 text-night">
+                                    <strong className="block text-lg leading-tight">
+                                        {hint.heading}
+                                    </strong>
+                                    {hint.body}
+                                </p>
+                            ) : (
+                                <p className="text-muted-foreground">{TEXTS.hint}</p>
+                            )}
+                        </div>
+                        <Button
+                            size="lg"
+                            className="min-h-14 text-lg"
+                            onClick={onRecord}
+                            disabled={state.status !== "ready" || state.tooDark || Boolean(busy)}
+                        >
+                            {state.status === "countdown"
+                                ? TEXTS.countdownBusy
+                                : state.status === "recording"
+                                  ? TEXTS.recordingBusy
+                                  : (busy ?? TEXTS.record)}
+                        </Button>
+                    </>
+                ))}
         </div>
     );
 }
@@ -190,7 +273,7 @@ function RecordingBar({ secondsLeft }: { secondsLeft: number }) {
             {secondsLeft > 0 && (
                 <span
                     role="status"
-                    className="absolute top-2 right-2 rounded-full bg-destructive px-3 py-1 text-[13px] font-bold text-white"
+                    className="absolute top-12 left-3 rounded-full bg-[#b3261e] px-3.5 py-1 text-sm font-bold text-white sm:top-3 sm:right-3 sm:left-auto"
                 >
                     {secondsLeft === total ? `Recording ${secondsLeft} s` : `${secondsLeft} s`}
                 </span>

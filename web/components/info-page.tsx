@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NOT_READY } from "@/lib/practice/ready";
 import { Feather } from "./feather";
 import { PageHeading } from "./page-heading";
 
@@ -52,10 +53,10 @@ export function InfoPage({ href, title, intro, children }: InfoPageProps) {
                         <p className="mt-3 text-lg md:text-xl">{intro}</p>
                     </div>
                 </div>
-                {/* Remove this note when Learn (#210) and Practice (#212) work. */}
+                {/* Remove this note when the lessons (#210) work and the checker is on the site (#208). */}
                 <p className="mt-6 rounded-lg border p-3">
-                    <strong>Sanket is not finished.</strong> The lessons and Practice are not ready
-                    yet. These pages tell you how they will work.
+                    <strong>Sanket is not finished.</strong> {NOT_READY} These pages tell you how
+                    everything will work.
                 </p>
                 <div className="mt-8">{children}</div>
             </div>

@@ -19,7 +19,7 @@ export default function About() {
             <InfoSection title="Practice">
                 <p>
                     Choose a sign and sign it to your camera for 3 seconds. Sanket tells you if it
-                    looks like that sign. You can practise 34 of the 40 signs.
+                    looks like that sign. You can practise 33 of the 40 signs.
                 </p>
                 <p>Sanket can be wrong. It helps you practise. It is not a test.</p>
             </InfoSection>

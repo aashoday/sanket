@@ -1,7 +1,7 @@
+import { Landmarker, type Delegate, type PoseModel } from "@/lib/landmarker-client";
 import type { FrameArrays } from "@/lib/landmarks";
 
 import { waitFor } from "./extract-video";
-import { FastExtractor, type Delegate, type PoseModel } from "./fast-client";
 
 /** Run Pose + Hand Landmarker over every frame of a video file, seeking so that none is dropped. */
 export async function extractVideoFast(
@@ -16,8 +16,8 @@ export async function extractVideoFast(
     if (!(fps > 0 && fps <= 1000)) {
         throw new Error(`fps must be above 0 and at most 1000, got ${fps}`);
     }
-    // A new extractor per video, so tracking does not carry over.
-    const { extractor, loadMs } = await FastExtractor.load(delegate, poseModel);
+    // A new landmarker per video, so tracking does not carry over.
+    const { landmarker, loadMs } = await Landmarker.load(delegate, poseModel);
     const url = URL.createObjectURL(file);
     try {
         const loaded = waitFor(video, "loadeddata");
@@ -36,7 +36,7 @@ export async function extractVideoFast(
 
             const start = performance.now();
             const bitmap = await createImageBitmap(video);
-            const result = await extractor.frame(bitmap, Math.floor((i * 1000) / fps));
+            const result = await landmarker.frame(bitmap, Math.floor((i * 1000) / fps));
             roundTripMs += performance.now() - start;
             poseMs += result.poseMs;
             handMs += result.handMs;
@@ -46,7 +46,7 @@ export async function extractVideoFast(
         if (!frames.length) throw new Error("No frames could be read");
         return { frames, poseMs, handMs, roundTripMs, loadMs };
     } finally {
-        extractor.close();
+        landmarker.close();
         URL.revokeObjectURL(url);
     }
 }

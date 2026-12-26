@@ -3,10 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { CaptureController } from "./controller";
+import { freeCanvas } from "./free-canvas";
 import { videoSource } from "./video-source";
 
 /** A capture with the real camera, and a callback ref for its video element. */
-function createBrowserCapture() {
+export function createBrowserCapture() {
     let video: HTMLVideoElement | null = null;
     const controller = new CaptureController<HTMLCanvasElement>({
         mediaDevices: () => (typeof navigator === "undefined" ? undefined : navigator.mediaDevices),
@@ -15,6 +16,7 @@ function createBrowserCapture() {
                 ? videoSource(video, stream)
                 : Promise.reject(new Error("the video element is missing")),
         now: () => performance.now(),
+        release: freeCanvas,
     });
     const setVideo = (element: HTMLVideoElement | null) => {
         video = element;

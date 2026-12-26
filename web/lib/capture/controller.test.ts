@@ -301,6 +301,20 @@ describe("recording", () => {
     });
 });
 
+describe("peek", () => {
+    it("gives a copy only while the preview is ready and has a picture", async () => {
+        const { controller, luma } = setUp();
+        expect(controller.peek()).toBeNull();
+        await controller.start();
+        expect(controller.peek()).toBe("frame 1");
+        luma.value = null;
+        expect(controller.peek()).toBeNull();
+        luma.value = 120;
+        controller.record();
+        expect(controller.peek()).toBeNull();
+    });
+});
+
 describe("errorState", () => {
     it("treats anything that is not an error as failed", () => {
         expect(errorState("NotAllowedError")).toBe("failed");

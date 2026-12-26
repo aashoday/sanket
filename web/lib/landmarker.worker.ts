@@ -1,15 +1,21 @@
 // Runs Pose Landmarker + Hand Landmarker off the main thread. Use it through
-// `FastExtractor` in ./fast-client.ts, not directly.
+// `Landmarker` in lib/landmarker-client.ts, not directly.
 import { FilesetResolver, HandLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
 
 import { frameArraysFromPoseHands } from "@/lib/landmarks";
 
-import type { WorkerRequest, WorkerResponse } from "./fast-client";
+import type { WorkerRequest, WorkerResponse } from "@/lib/landmarker-client";
 
 const scope = self as unknown as {
     onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null;
     postMessage(message: WorkerResponse): void;
 };
+
+/**
+ * Lower than the default of 0.5, to find more hands. On the validation videos it gave fewer wrong
+ * results (docs/web/practice-rule.md, "In the browser").
+ */
+const HAND_LIMIT = 0.2;
 
 let pose: PoseLandmarker | null = null;
 let hands: HandLandmarker | null = null;
@@ -31,6 +37,9 @@ async function handle(request: WorkerRequest): Promise<WorkerResponse> {
             baseOptions: { modelAssetPath: "/models/hand_landmarker.task", delegate },
             runningMode: "VIDEO",
             numHands: 2,
+            minHandDetectionConfidence: HAND_LIMIT,
+            minHandPresenceConfidence: HAND_LIMIT,
+            minTrackingConfidence: HAND_LIMIT,
         });
         return { id, ok: true, type: "load", loadMs: performance.now() - start };
     }

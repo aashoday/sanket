@@ -246,6 +246,16 @@ These are the exact words on the screens. `{sign}` is the chosen sign word.
 | Does not look like | "Does not look like “{sign}” yet" | "Watch the avatar at half speed (0.5×) and try again. Look at where the hand starts and which way it moves." | **+1 XP** for practising |
 | I'm not sure | "I'm not sure" | "Sanket could not tell this time. Try again in good light, with your face and both hands inside the dotted line." | **+1 XP** for practising |
 
+While a sign has no avatar clip, the texts do not speak of the avatar:
+
+- Avatar card: "The avatar clip of “{sign}” is not ready yet. If you know this sign, you
+  can practise it now."
+- Looks like: "Your hand shape and movement look right."
+- Does not look like: "Try again. Think about where the hand starts and which way it moves."
+
+From the 4th practice of a sign on one day there is no XP. The XP line then says "You have
+the most XP for this sign today."
+
 Under every result: "Sanket can be wrong. It helps you practise. It is not a
 test. Only a fluent signer can tell you for sure."
 
@@ -255,12 +265,12 @@ Buttons: "Try again" · "Next sign".
 
 | State | Heading | Text | Buttons |
 |---|---|---|---|
-| Asking for the camera | "Sanket needs your camera" | "To check your sign, Sanket looks at your hands through the camera for 3 seconds." "Next, your browser will ask if Sanket can use the camera. Choose **Allow**." "You can turn it off at any time." | "Turn on camera" · "Not now: keep learning" |
+| Asking for the camera | "Sanket needs your camera" | "To check your sign, Sanket looks at your hands through the camera for 3 seconds." "Next, your browser will ask if Sanket can use the camera. Choose **Allow**." "You can turn it off at any time." "The first time, Sanket also downloads the sign checker (about 24 MB)." | "Turn on camera" · "Not now: keep learning" |
 | Camera blocked | "Camera is blocked" | "Sanket can't use your camera because it is turned off for this website." Steps: "1. Click the lock icon next to the web address. 2. Find **Camera** and choose **Allow**. 3. Reload this page." | "Try again" · "Learn without a camera" |
 | No camera | "No camera found" | "We could not find a camera on this device. Connect one, or open Sanket on a phone or laptop that has a camera." "Learning with the avatar works without a camera." | "Try again" · "Go to Learn" |
 | Too dark (on the preview) | "It is too dark" | "Turn on a light or face a window. Sanket needs to see your hands clearly." | (recording waits) |
-| Hands not visible (on the preview) | "We can't see both hands" | "Step back a little so your face and both hands fit inside the dotted line." | (recording waits) |
-| Checker loading | "Getting Sanket ready… 64%" | "Downloading the sign checker (about 2 MB). This happens only the first time." | (button disabled: "Getting ready…") |
+| Hands not visible (on the preview) | "We can't see both hands" | "Step back a little so your face and both hands fit inside the dotted line." | (a hint under the picture; the learner can record) |
+| Checker loading | "Getting Sanket ready… 64%" | "Downloading the sign checker (about 24 MB). This happens only the first time." | (button disabled: "Getting ready…") |
 | Checker failed | "The sign checker did not start" | "The download may have stopped, or this browser may not work with it. Your progress is safe." "Tip: an up-to-date Chrome, Edge, Firefox or Safari works best." | "Try again" · "Learn instead" |
 
 In the lesson exercise "Sign it yourself", the same camera rules apply, with
@@ -354,12 +364,12 @@ There is no account. Progress is kept only on this device (browser storage).
 
 About, Privacy, Limits and Credits. Tabs on mobile, a side menu on desktop.
 The text is in `web/app/(site)/`. The numbers follow [curriculum.md](curriculum.md): 4 units,
-8 lessons and 40 signs, and Practice offers 34 of them.
+8 lessons and 40 signs, and Practice offers 33 of them.
 
 - **About:** what Learn and Practice do, who makes Sanket, and "Learn from people
   too" (join a class or a Deaf community event).
-- **Privacy:** the camera video never leaves the device; MediaPipe sends usage and
-  speed data (not the video) to Google; no account for learners; progress is only in
+- **Privacy:** the camera video never leaves the device; MediaPipe tries
+  to send usage and speed data to Google, and the site blocks it; no account for learners; progress is only in
   the browser; the server holds the course, the team accounts and the review log.
   Save, load and delete are added with their screens (#214).
 - **Limits:** Sanket can be wrong; single signs only; 40 signs for now; no check of

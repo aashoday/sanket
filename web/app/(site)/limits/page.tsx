@@ -19,8 +19,8 @@ export default function Limits() {
             </InfoSection>
             <InfoSection title="40 signs for now">
                 <p>
-                    The lessons have 40 signs. You can practise 34 of them with the camera. Sanket
-                    made mistakes with the other 6 in our checks, so they are only in Learn.
+                    The lessons have 40 signs. You can practise 33 of them with the camera. Sanket
+                    made mistakes with the other 7 in our checks, so they are only in Learn.
                 </p>
             </InfoSection>
             <InfoSection title="Practice can be wrong">

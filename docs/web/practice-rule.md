@@ -15,7 +15,7 @@ For one recording, the model gives 262 scores (`web/lib/classes.json` order).
 5. Otherwise: "Does not look like".
 
 The Python version is `decide` in `src/sanket/practice_rule.py`. The TypeScript port
-(M8) must give the same results on `web/lib/fixtures/practice-rule-golden.json`: 9 cases,
+is `decide` in `web/lib/practice/rule.ts`. It must give the same results on `web/lib/fixtures/practice-rule-golden.json`: 9 cases,
 3 of each result, each with the rounded scores, the chosen sign and the expected result.
 Cases within 0.0001 of the threshold are left out, so floating point cannot change them.
 
@@ -74,6 +74,41 @@ Blue. No threshold can catch these. The follow-up is option C of #192: when the 
 the chosen sign are a known look-alike pair, say "I'm not sure". The pairs would come
 from the training split, not validation.
 
+## In the browser
+
+Issue #212. The same rule, with the real checker of Practice (`web/lib/practice/checker.ts`):
+Pose Landmarker lite and Hand Landmarker in the browser, then the ONNX model.
+
+- Data: 63 **validation** videos of the course signs. 51 of them are of the 34 signs that
+  Practice offered at the time of the run ("offered" in the table). The test split was not used.
+- Frames: one every 200 ms, read from the video file. No camera was used.
+- Each video is tried with its true sign as the chosen sign.
+
+| Setting of the hand search | Videos | Looks like | Not sure | Does not look like |
+|---|---|---|---|---|
+| MediaPipe defaults (0.5) | all 63 | 46 | 10 | 7 |
+| Hands searched again in every frame | all 63 | 44 | 12 | 7 |
+| **Limits of 0.2 (chosen)** | all 63 | **48** | **8** | **7** |
+| MediaPipe defaults (0.5) | 51 offered | 40 | 6 | 5 |
+| Hands searched again in every frame | 51 offered | 38 | 11 | 2 |
+| **Limits of 0.2 (chosen)** | 51 offered | **42** | **6** | **3** |
+
+With the chosen setting, 3 of the 51 offered videos (6%) get a confident wrong result:
+Sister → Brother twice, and Friend → Bank once. That is a little over the 5% target.
+So Practice no longer offers Sister. For the 33 signs that are left, 1 of 49 videos (2%) gets a
+confident wrong result, 42 get "Looks like" and 6 get "I'm not sure". The 2% is optimistic,
+because Sister was taken out after seeing these same videos.
+
+One check took 336 ms on average, on a Mac with the GPU.
+
+The setting was chosen on the same few videos, so a difference of 1 or 2 videos can be
+chance. These are videos of the dataset. A learner at home has another camera, room and
+light, so real use can be worse.
+
+To run it again, start the site with the model files (`web/README.md`) and open
+`/spike/practice`. Give it videos named `<class>__<file name>`, for example
+`48. Hello__MVI_0001.MOV`.
+
 ## Limits
 
 - The rule was chosen on the same 340 videos it is reported on, and the limit was
@@ -82,7 +117,7 @@ from the training split, not validation.
   about 17 videos, so one video moves a rate by 0.3 points.
 - The frames are cut from the INCLUDE videos and the landmarks come from Python. Real
   Practice frames come from the browser camera (`frame-rate.md`, #191) and its landmark
-  extractor. **Check the rule again after #190**, with the extractor Practice will use.
+  extractor. The check with that extractor is in "In the browser" below.
 - Practice offers only the curriculum signs that pass (`curriculum.md`). The rule is
   chosen on all 262 classes, because the model always scores all of them.
 

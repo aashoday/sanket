@@ -28,7 +28,7 @@ type Success = Extract<WorkerResponse, { ok: true }>;
 type Pending = { resolve: (response: Success) => void; reject: (error: Error) => void };
 
 /** Pose Landmarker + Hand Landmarker, run in a Web Worker so the page stays responsive. */
-export class FastExtractor {
+export class Landmarker {
     private nextId = 0;
     private readonly pending = new Map<number, Pending>();
 
@@ -54,17 +54,17 @@ export class FastExtractor {
     static async load(
         delegate: Delegate,
         poseModel: PoseModel,
-    ): Promise<{ extractor: FastExtractor; loadMs: number }> {
-        const worker = new Worker(new URL("./fast.worker.ts", import.meta.url), {
+    ): Promise<{ landmarker: Landmarker; loadMs: number }> {
+        const worker = new Worker(new URL("./landmarker.worker.ts", import.meta.url), {
             type: "module",
         });
-        const extractor = new FastExtractor(worker);
+        const landmarker = new Landmarker(worker);
         try {
-            const response = await extractor.request({ type: "load", delegate, poseModel });
+            const response = await landmarker.request({ type: "load", delegate, poseModel });
             if (response.type !== "load") throw new Error("unexpected worker response");
-            return { extractor, loadMs: response.loadMs };
+            return { landmarker, loadMs: response.loadMs };
         } catch (error) {
-            extractor.close();
+            landmarker.close();
             throw error;
         }
     }
@@ -83,7 +83,7 @@ export class FastExtractor {
     /** Stop the worker. Calls still waiting fail. */
     close() {
         this.worker.terminate();
-        this.failAll(new Error("the extractor was closed"));
+        this.failAll(new Error("the landmarker was closed"));
     }
 
     private request(message: Message, transfer: Transferable[] = []): Promise<Success> {

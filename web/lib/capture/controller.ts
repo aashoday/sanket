@@ -150,6 +150,13 @@ export class CaptureController<T> {
         this.after(COUNTDOWN.length * STEP_MS, () => this.startRecording(run));
     }
 
+    /** A copy of the preview now, or null if the camera is not ready. The caller must free it. */
+    peek(): T | null {
+        if (this.state.status !== "ready" || !this.source || this.source.luma() === null)
+            return null;
+        return this.source.copy();
+    }
+
     /** Stop the camera and go back to the first screen. The controller can start again. */
     dispose(): void {
         this.run += 1;

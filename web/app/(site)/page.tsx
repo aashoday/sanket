@@ -5,6 +5,7 @@ import { MorCircle } from "@/components/mor";
 import { TailHero, WIDE } from "@/components/tail-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { COURSE_UNITS } from "@/lib/course-outline";
+import { NOT_READY } from "@/lib/practice/ready";
 
 /** One lesson: three signs learned, two to go. */
 function LessonFeathers() {
@@ -65,9 +66,9 @@ export default function Home() {
                 <p className="mt-5">Free and open source. No account.</p>
             </TailHero>
 
-            {/* Remove this note when the lessons (#210) and Practice (#212) work. */}
+            {/* Remove this note when the lessons (#210) work and the checker is on the site (#208). */}
             <p className="mt-8 rounded-lg border p-3">
-                <strong>Sanket is not finished.</strong> The lessons and Practice are not ready yet.
+                <strong>Sanket is not finished.</strong> {NOT_READY}
             </p>
 
             <div className="mt-8 grid gap-5 text-night [--focus:#11216b] lg:grid-cols-[7fr_5fr]">

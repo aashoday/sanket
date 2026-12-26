@@ -20,8 +20,7 @@ let session: ort.InferenceSession | null = null;
 async function handle(request: WorkerRequest): Promise<WorkerResponse> {
     if (request.type === "load") {
         const start = performance.now();
-        // no-store: measure a real download, not the browser cache.
-        const response = await fetch(request.url, { cache: "no-store" });
+        const response = await fetch(request.url);
         if (!response.ok) throw new Error(`cannot download ${request.url} (${response.status})`);
         const bytes = new Uint8Array(await response.arrayBuffer());
         const downloaded = performance.now();

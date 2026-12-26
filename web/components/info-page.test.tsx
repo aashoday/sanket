@@ -19,8 +19,9 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
 afterEach(cleanup);
 
-// Learn reads the course on the server, so it is an async component.
+// Learn reads the course on the server, so it is an async component. So does Practice.
 const learn = await Learn();
+const practice = await Practice();
 
 const webFile = (path: string) => resolve(import.meta.dirname, "..", path);
 
@@ -35,7 +36,7 @@ const SITE_PAGES = [
     ...INFO_PAGES,
     { href: "/", Page: Home },
     { href: "/learn", Page: () => learn },
-    { href: "/practice", Page: Practice },
+    { href: "/practice", Page: () => practice },
     { href: "/progress", Page: Progress },
     { href: "/maintainer", Page: Maintainer },
 ];
@@ -66,7 +67,10 @@ describe("every page of the site", () => {
             const lesson = COURSE_UNITS.some(({ lessons }) =>
                 lessons.some(({ id }) => href === `/learn/${id}`),
             );
-            const page = lesson ? "/learn/[lesson]" : href;
+            const sign = COURSE_UNITS.some(({ signs }) =>
+                signs.some(({ slug }) => href === `/practice/${slug}`),
+            );
+            const page = lesson ? "/learn/[lesson]" : sign ? "/practice/[sign]" : href;
             return !page?.startsWith("/") || !existsSync(webFile(`app/(site)${page}/page.tsx`));
         });
         expect(broken).toEqual([]);
@@ -84,7 +88,7 @@ describe("info pages", () => {
         expect(page.metadata.title).toBe(`${current[0]?.textContent} | Sanket`);
     });
 
-    // Remove this test together with the note in info-page.tsx (#210 and #212).
+    // Remove this test together with the note in info-page.tsx (#210 and #208).
     it.each(INFO_PAGES)("$href says that the lessons and Practice are not ready", ({ Page }) => {
         const text = render(<Page />).container.textContent;
         expect(text).toContain("The lessons and Practice are not ready yet");
@@ -115,6 +119,6 @@ describe("info pages", () => {
         expect(limits).toContain("It is not a test");
         expect(limits).toContain("Only a fluent signer can tell you for sure");
         const privacy = render(<Privacy />).container.textContent;
-        expect(privacy).toContain("MediaPipe sends Google data");
+        expect(privacy).toContain("Google gets no data from Practice");
     });
 });

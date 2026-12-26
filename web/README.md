@@ -34,6 +34,31 @@ vectors and times it (see `docs/web/onnx-browser.md`). `lib/classes.json` holds 
 sign names, in the order of the scores. It is the `classes` list of `onnx-golden.json`,
 and a test checks that the two match.
 
+## Practice
+
+Practice needs the sign model above and the MediaPipe files. Without them the site still
+builds, and Practice says that the camera check is not ready yet. Run this in `web/`:
+
+```bash
+cp -r node_modules/@mediapipe/tasks-vision/wasm public/wasm
+B=https://storage.googleapis.com/mediapipe-models
+curl -fL -o public/models/pose_landmarker_lite.task $B/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
+curl -fL -o public/models/hand_landmarker.task $B/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+```
+
+Then start the site again: `next.config.ts` looks for the files only at the start.
+
+- `lib/capture/` runs the camera and picks 15 frames of a 3-second recording.
+- `lib/practice/checker.ts` finds the hands and body in the frames
+  (`lib/landmarker.worker.ts`), asks the model, and uses the rule in `lib/practice/rule.ts`.
+- `lib/practice/controller.ts` holds the steps of the screen, from the camera to the result.
+- The test page `/spike/practice` gives videos to the checker and counts the results
+  (`docs/web/practice-rule.md`).
+
+The header `Content-Security-Policy: connect-src 'self'` in `next.config.ts` stops the usage
+data that MediaPipe sends to Google. The Privacy page depends on it. If browser code must
+call another server, add only that server to the header.
+
 ## Test and check
 
 ```bash
@@ -50,10 +75,11 @@ npm run build
 web code gives the same results as Python on them. Do not edit them by hand: run the
 script again from the repository root.
 
-| File                    | Made by                                                    | Used by                  |
-| ----------------------- | ---------------------------------------------------------- | ------------------------ |
-| `normalize-golden.json` | `scripts/make_normalize_golden.py`                         | `lib/normalize.test.ts`  |
-| `onnx-golden.json`      | `scripts/export_onnx.py --golden` (see `docs/web/onnx.md`) | `lib/classifier.test.ts` |
+| File                        | Made by                                                    | Used by                     |
+| --------------------------- | ---------------------------------------------------------- | --------------------------- |
+| `normalize-golden.json`     | `scripts/make_normalize_golden.py`                         | `lib/normalize.test.ts`     |
+| `onnx-golden.json`          | `scripts/export_onnx.py --golden` (see `docs/web/onnx.md`) | `lib/classifier.test.ts`    |
+| `practice-rule-golden.json` | `scripts/calibrate_not_sure.py`                            | `lib/practice/rule.test.ts` |
 
 `normalize-golden.json` holds 5 validation videos, cut to their first 8 frames: the raw
 landmarks (6 decimals), the mask and the output of Python `normalize`. With 12 frames, as

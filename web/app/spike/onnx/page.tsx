@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Classifier } from "@/lib/classifier-client";
+import { Classifier, MODEL_URL } from "@/lib/classifier-client";
 import golden from "@/lib/fixtures/onnx-golden.json";
 import { median } from "@/lib/normalize";
 
@@ -34,7 +34,8 @@ export default function OnnxSpikePage() {
             add("CPU threads (navigator)", String(navigator.hardwareConcurrency));
 
             setStatus("Downloading and loading the model...");
-            const loaded = await Classifier.load();
+            // A new address, to measure a real download and not the browser cache.
+            const loaded = await Classifier.load(`${MODEL_URL}?t=${Date.now()}`);
             classifier = loaded.classifier;
             const { bytes, downloadMs, loadMs } = loaded.timing;
             add("Model file", `${(bytes / 1e6).toFixed(2)} MB`);

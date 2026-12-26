@@ -8,7 +8,7 @@ export default function Privacy() {
         <InfoPage
             href="/privacy"
             title="Privacy"
-            intro="Your camera video stays on your device. Google gets some technical data when you use Practice."
+            intro="Your camera video stays on your device. Practice sends nothing about you to anyone."
         >
             <InfoSection title="Camera">
                 <p>
@@ -20,18 +20,15 @@ export default function Privacy() {
                     not save it.
                 </p>
             </InfoSection>
-            <InfoSection title="Data that goes to Google">
+            <InfoSection title="The tool from Google">
                 <p>
                     To find your hands and body in the video, Practice uses MediaPipe, a tool made
-                    by Google. MediaPipe sends Google data about how it is used and how fast it
-                    runs, for example the type of device. It does not send your video.
+                    by Google. It runs on your device.
                 </p>
                 <p>
-                    Read the{" "}
-                    <a href="https://policies.google.com/privacy" className="underline">
-                        Google privacy policy
-                    </a>
-                    .
+                    MediaPipe tries to send Google data about how it is used and how fast it runs.
+                    This site does not let your browser send it. So Google gets no data from
+                    Practice.
                 </p>
             </InfoSection>
             <InfoSection title="Your progress">

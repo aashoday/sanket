@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { Landmarker } from "@/lib/landmarker-client";
 import { frameArrays, type FrameArrays } from "@/lib/landmarks";
 
 import { createLandmarker, type Delegate } from "./extract-video";
-import { FastExtractor } from "./fast-client";
 import { saveFrames } from "./report";
 
 export type ExtractorName = "holistic" | "pose-lite" | "pose-full";
@@ -103,14 +103,14 @@ export function Camera({
         setBusy(true);
         setStatus("Waiting for the camera...");
         let stream: MediaStream | undefined;
-        let fast: FastExtractor | undefined;
+        let fast: Landmarker | undefined;
         const frames: FrameArrays[] = [];
         try {
             stream = await navigator.mediaDevices.getUserMedia({ video: true });
             if (!signal.aborted) {
                 setStatus("Loading the models...");
                 const poseModel = extractor === "pose-lite" ? "lite" : "full";
-                fast = (await FastExtractor.load(delegate, poseModel)).extractor;
+                fast = (await Landmarker.load(delegate, poseModel)).landmarker;
             }
             if (fast && !signal.aborted) {
                 setStatus("Starting the video...");

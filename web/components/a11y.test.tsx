@@ -25,7 +25,7 @@ const inLayout = (page: React.ReactNode) => <SiteLayout>{page}</SiteLayout>;
 it.each([
     ["/", inLayout(<Home />)],
     ["/learn", inLayout(await Learn())],
-    ["/practice", inLayout(<Practice />)],
+    ["/practice", inLayout(await Practice())],
     ["/progress", inLayout(<Progress />)],
     ["/about", inLayout(<About />)],
     ["/privacy", inLayout(<Privacy />)],
