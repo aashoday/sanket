@@ -112,7 +112,9 @@ The steps in the sample are not real instructions. Only a fluent signer can writ
   page waiting for the bundled course.
 - `loadCourse()` uses the bundled course when `fetchCourse()` fails for any reason: Supabase is
   not set up, a request fails, or the data is not valid. It returns `source` (`remote` or
-  `bundled`), so the page can say which, and the error. The bundled course is
+  `bundled`), so the page can say which, and the error. An empty course (no units, as before
+  the seed script of #207 has run) also uses the bundled course, with the error "The course in
+  Supabase is empty." The bundled course is
   `web/content/sample.json` until the course file of #193 is merged.
 - `clipUrl(slug, version)` gives
   `<project url>/storage/v1/object/public/avatar/clips/<slug>.glb?v=<version>`, the address of

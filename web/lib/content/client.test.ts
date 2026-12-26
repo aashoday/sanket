@@ -375,6 +375,18 @@ describe("loadCourse", () => {
         expect(loaded.error).toContain("fetch failed");
     });
 
+    it("falls back when the four tables are empty", async () => {
+        const { fetch } = fakeFetch({ units: [], lessons: [], links: [], signs: [] });
+
+        const loaded = await loadCourse({ url: URL_, key: KEY, fetch });
+
+        expect(loaded).toEqual({
+            content: BUNDLED_COURSE,
+            source: "bundled",
+            error: "The course in Supabase is empty.",
+        });
+    });
+
     it("falls back when Supabase is not set up", async () => {
         const loaded = await loadCourse({ url: "", key: "" });
 

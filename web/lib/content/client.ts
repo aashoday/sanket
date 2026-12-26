@@ -273,6 +273,11 @@ export async function fetchCourse(options: ClientOptions = {}): Promise<CourseRe
             }
             parsed.push(rows.data);
         }
+        // An empty course is valid for `contentSchema`, but useless to a learner. It happens
+        // until the seed script (#207) has run.
+        if (parsed[0].length === 0) {
+            return { ok: false, error: "The course in Supabase is empty." };
+        }
         const built = buildContent({
             units: parsed[0] as CourseRows["units"],
             lessons: parsed[1] as CourseRows["lessons"],
