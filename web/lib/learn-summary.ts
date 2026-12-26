@@ -58,11 +58,12 @@ export function learnSummary(units: readonly OutlineUnit[], state: ProgressState
         };
     }
     const done = lessons.filter((lesson) => isDone(state, lesson)).length;
+    // No lesson is done, so `next` is the first one.
     if (done === 0) {
         return {
             ...numbers,
             line: "Every feather is a sign. Learn one, and Mor lights it.",
-            action: { href, label: next === lessons[0] ? "Start lesson 1" : `Start ${next.title}` },
+            action: { href, label: "Start lesson 1" },
         };
     }
     const words = next.signs.slice(0, 2).map(({ word }) => word);

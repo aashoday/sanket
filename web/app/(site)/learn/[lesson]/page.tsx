@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StateScreen } from "@/components/state-screen";
 import { buttonVariants } from "@/components/ui/button";
-import { loadCourse } from "@/lib/content/client";
+import { getCourse } from "@/lib/content/course-server";
 import { courseOutline, COURSE_UNITS } from "@/lib/course-outline";
 
 export const revalidate = 3600;
@@ -12,7 +12,7 @@ export const generateStaticParams = () =>
     COURSE_UNITS.flatMap(({ lessons }) => lessons.map(({ id }) => ({ lesson: id })));
 
 async function findLesson(params: PageProps<"/learn/[lesson]">["params"]) {
-    const [{ lesson: id }, { content }] = await Promise.all([params, loadCourse()]);
+    const [{ lesson: id }, { content }] = await Promise.all([params, getCourse()]);
     return courseOutline(content)
         .flatMap(({ lessons }) => lessons)
         .find((lesson) => lesson.id === id);

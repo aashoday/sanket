@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CourseMap } from "@/components/learn/course-map";
-import { loadCourse, type LoadedCourse } from "@/lib/content/client";
+import type { LoadedCourse } from "@/lib/content/client";
+import { getCourse } from "@/lib/content/course-server";
 import { reviewChip } from "@/lib/content/rules";
 import { courseOutline } from "@/lib/course-outline";
 
@@ -23,7 +24,7 @@ function reviewedLessons({ lessons, signs }: LoadedCourse["content"]): string[] 
 }
 
 export default async function Learn() {
-    const { content, source, error } = await loadCourse();
+    const { content, source, error } = await getCourse();
     if (error) console.warn(`Learn uses the course that comes with the site. ${error}`);
     return (
         <CourseMap

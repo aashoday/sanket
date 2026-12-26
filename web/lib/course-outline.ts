@@ -48,7 +48,7 @@ export function courseOutline({ units, lessons, signs }: Source): OutlineUnit[] 
 /**
  * The course that comes with the site (`content/course.json`), for the parts that run in the
  * browser: Home, Progress and the badges. A page that must have the newest course uses
- * `loadCourse` (lib/content/client.ts) on the server.
+ * `getCourse` (lib/content/course-server.ts) on the server.
  */
 export const UNITS = course.units;
 export const COURSE_UNITS = courseOutline(course);
