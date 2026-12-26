@@ -12,6 +12,10 @@ const buttonVariants = cva(
                 secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
                 ghost: "text-primary hover:bg-accent",
                 destructive: "border-destructive bg-card text-destructive hover:bg-danger-soft",
+                // These are for the brand panels.
+                sun: "bg-saffron text-night hover:bg-saffron/85",
+                clear: "border-white/70 text-white hover:bg-white/15",
+                night: "bg-night text-white hover:bg-night/85",
                 link: "text-primary underline underline-offset-4",
             },
             size: {

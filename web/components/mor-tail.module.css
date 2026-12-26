@@ -1,0 +1,42 @@
+.feather {
+    cursor: pointer;
+}
+
+.lift {
+    transform-origin: 0 230px;
+    transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.feather:hover .lift,
+.picked .lift {
+    transform: scale(1.28);
+}
+
+/* The tail opens once, when the page loads. */
+.open {
+    transform-origin: 0 230px;
+    animation: open 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* A tap on Mor sends a wave through the tail. */
+.wave {
+    transform-origin: 0 230px;
+    animation: wave 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.pupils {
+    transform: translate(var(--look-x, -5px), var(--look-y, 1px));
+    transition: transform 160ms ease-out;
+}
+
+@keyframes open {
+    from {
+        transform: scale(0.35);
+    }
+}
+
+@keyframes wave {
+    35% {
+        transform: scale(1.22);
+    }
+}

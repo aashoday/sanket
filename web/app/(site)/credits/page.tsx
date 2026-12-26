@@ -51,10 +51,7 @@ export default function Credits() {
             </InfoCard>
             <InfoCard title="Fonts">
                 <p>
-                    <Source href="https://github.com/ateliertriay/bricolage">
-                        Bricolage Grotesque
-                    </Source>{" "}
-                    and{" "}
+                    <Source href="https://github.com/EkType/Baloo2">Baloo 2</Source> and{" "}
                     <Source href="https://github.com/googlefonts/atkinson-hyperlegible-next">
                         Atkinson Hyperlegible Next
                     </Source>{" "}

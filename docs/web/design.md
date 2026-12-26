@@ -38,12 +38,19 @@ clip" for Learn. In Practice, "video" means the learner's own camera.
 ## Brand
 
 - **Name:** Sanket (संकेत, "sign" or "signal").
-- **Mark:** a rounded indigo square with a single curved stroke, like the path a
-  hand makes when signing. No mascot.
-- **Feel:** calm, warm and respectful. Paper-cream background, deep indigo and a
-  saffron accent. It should feel like a good study notebook, not a game arcade.
-- **What we do not copy:** no cartoon mascot, no green-owl palette, no hearts or
-  lives, no leaderboards, no pushy notifications, no sounds.
+- **Word mark:** "sanket" in drawn round letters.
+- **Mascot:** Mor, a blue peacock. Mor's tail is like an open hand. Mor welcomes
+  and encourages the learner. Mor never shows a sign: only the avatar does that.
+- **Main idea:** one feather for each sign. When you learn a sign, its feather
+  lights up.
+- **Feel:** bright, warm and confident. The colours are the same as in the README
+  banner and the community avatars: deep blue, feather blue, teal and yellow.
+- **Do not use too much blue.** The page is white. Use one deep blue panel on a
+  page, for the most important part. Use yellow and teal for the other panels.
+- **Feathers:** each unit has one feather. Greetings is yellow, Family is teal,
+  Colours is mint and Days is blue.
+- **What we do not copy:** no green-owl palette, no hearts or lives, no
+  leaderboards, no pushy notifications, no sounds.
 - **Two words only on Home:** **Learn** and **Practice**. Sanket never says it
   "translates" signs (see [Limits](#info-pages)).
 
@@ -51,27 +58,29 @@ clip" for Learn. In Practice, "video" means the learner's own camera.
 
 All colours are CSS variables on `.t-light` and `.t-dark`. Every text colour
 passes WCAG 2.2 AA (4.5:1 for body text, 3:1 for large text and controls) on the
-surfaces it is used on.
+surfaces it is used on. `web/app/globals.test.ts` checks this.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--surface` | `#faf6ee` | `#13151d` | Page background |
-| `--surface-raised` | `#ffffff` | `#1c1f2b` | Cards |
-| `--surface-sunken` | `#f1eadc` | `#0d0f15` | Wells, tracks |
-| `--stage` | `#ece4d4` | `#232736` | Behind the avatar |
-| `--ink` | `#1b1d2c` | `#f3eee4` | Main text |
-| `--ink-muted` | `#565a6e` | `#aeb0c0` | Secondary text |
-| `--line` | `#e2dacb` | `#2c3041` | Card borders |
-| `--line-strong` | `#857f70` | `#767b96` | Control borders |
-| `--brand` | `#2e3a92` | `#a3adff` | Primary buttons, links |
-| `--brand-soft` | `#e3e5f6` | `#262c55` | Selected items |
-| `--accent` | `#f0b429` | `#f0b429` | Streak, daily goal, "current" |
-| `--accent-ink` | `#835b00` | `#f5c451` | Accent as text |
-| `--match` / `--match-soft` | `#0b6a87` / `#dcf0f6` | `#6fcbe6` / `#13323d` | "Looks like" result, correct |
-| `--nomatch` / `--nomatch-soft` | `#a8460a` / `#fbe8da` | `#f6a66e` / `#3b2414` | "Does not look like" result |
-| `--unsure-soft` | `#ebe8e1` | `#2a2c36` | "I'm not sure" result |
-| `--danger` / `--danger-soft` | `#b3261e` / `#fbe3e1` | `#ff9086` / `#3d1a18` | Delete, errors, recording |
-| `--focus` | `#c2410c` | `#f5c451` | Focus ring (3 px) |
+| `--surface` | `#ffffff` | `#10131c` | Page background |
+| `--surface-raised` | `#ffffff` | `#1a1e2b` | Cards |
+| `--surface-sunken` | `#f3f5f9` | `#0a0c13` | Wells, tracks |
+| `--stage` | `#e8ecf5` | `#232838` | Behind the avatar |
+| `--night` | `#11216b` | `#11216b` | Panel behind Mor on Home, text on yellow or teal |
+| `--teal` | `#00b8a6` | `#00b8a6` | Practice panel |
+| `--ink` | `#101a3c` | `#f3f5fc` | Main text |
+| `--ink-muted` | `#4c5878` | `#b4bace` | Secondary text |
+| `--line` | `#d9deea` | `#2f3547` | Card borders |
+| `--line-strong` | `#6b7797` | `#7a839f` | Control borders |
+| `--brand` | `#1f3fb8` | `#a9b8ff` | Primary buttons, links |
+| `--brand-soft` | `#e1e8fb` | `#28335f` | Selected items |
+| `--accent` | `#ffd23f` | `#ffd23f` | Streak, daily goal, "current" |
+| `--accent-ink` | `#7a5200` | `#ffd86b` | Accent as text |
+| `--match` / `--match-soft` | `#006b61` / `#ddf5f2` | `#5fdccf` / `#0e3a3c` | "Looks like" result, correct |
+| `--nomatch` / `--nomatch-soft` | `#a23c0b` / `#ffebe1` | `#ffab85` / `#45241a` | "Does not look like" result |
+| `--unsure-soft` | `#ebedf3` | `#2a2f3e` | "I'm not sure" result |
+| `--danger` / `--danger-soft` | `#b3261e` / `#fbe3e1` | `#ff9a91` / `#451c24` | Delete, errors, recording |
+| `--focus` | `#101a3c` | `#ffd23f` | Focus ring (3 px) |
 | `--avatar-body` / `--avatar-hands` | `#b5b7c1` / `#363947` | `#5a5e6e` / `#eceef4` | Placeholder avatar |
 
 Results never use red and green as their only signal. "Looks like" is teal
@@ -80,7 +89,7 @@ with a question mark, and each says its result in words.
 
 **Type**
 
-- **Display:** Bricolage Grotesque (headings, numbers, sign words).
+- **Display:** Baloo 2 (headings, numbers, sign words).
 - **Body:** Atkinson Hyperlegible Next (made by the Braille Institute for
   readability). Body text is 16 px with 24 px line height; nothing a learner
   must read is smaller than 13 px.
@@ -91,11 +100,12 @@ pill. **Touch targets:** at least 44 × 44 px.
 
 ## Navigation and layout
 
-- **Mobile (390 px):** a bottom bar with Home, Learn, Practice, Progress. The
-  current tab has a filled background and bold label (not colour alone).
-- **Desktop (1440 px):** a top bar with the same four items plus About, and the
-  streak and XP on the right. Content is at most 1120 px wide; lessons at most
-  640 px for the reading column.
+- **Mobile (390 px):** the word mark, streak and XP at the top, and a bottom bar
+  with Home, Learn, Practice, Progress. The current tab has a filled background
+  and bold label (not colour alone).
+- **Desktop (1440 px):** a top bar with the word mark, the same four items plus
+  About, and the streak and XP on the right. Content is at most 1120 px wide;
+  lessons at most 640 px for the reading column.
 - The footer (mobile and desktop) links to About, Privacy, Limits and Credits and repeats
   "Sanket helps you practise. It can be wrong."
 

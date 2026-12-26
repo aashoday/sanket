@@ -4,6 +4,7 @@ import { BookOpen, ChartColumn, Hand, House } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ProgressSummary } from "./progress-summary";
+import { Wordmark } from "./wordmark";
 
 const TABS = [
     { href: "/", label: "Home", Icon: House },
@@ -24,20 +25,29 @@ const CURRENT = "bg-primary font-bold text-primary-foreground";
 export function TopNav() {
     const isCurrent = useIsCurrent();
     return (
-        <header className="hidden border-b md:flex md:pr-8">
-            <nav aria-label="Main" className="mx-auto flex w-full max-w-280 gap-2 px-8 py-2">
-                {[...TABS, { href: "/about", label: "About" }].map(({ href, label }) => (
-                    <Link
-                        key={href}
-                        href={href}
-                        aria-current={isCurrent(href) ? "page" : undefined}
-                        className={`${LINK} ${isCurrent(href) ? CURRENT : ""}`}
-                    >
-                        {label}
-                    </Link>
-                ))}
-            </nav>
-            <ProgressSummary />
+        <header className="border-b">
+            <div className="mx-auto flex w-full max-w-280 items-center gap-6 px-4 py-2 md:px-8">
+                <Link
+                    href="/"
+                    aria-label="Sanket, home"
+                    className="flex min-h-target items-center text-primary"
+                >
+                    <Wordmark className="w-28" />
+                </Link>
+                <nav aria-label="Main" className="hidden gap-2 md:flex">
+                    {[...TABS, { href: "/about", label: "About" }].map(({ href, label }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={isCurrent(href) ? "page" : undefined}
+                            className={`${LINK} ${isCurrent(href) ? CURRENT : ""}`}
+                        >
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
+                <ProgressSummary />
+            </div>
         </header>
     );
 }
