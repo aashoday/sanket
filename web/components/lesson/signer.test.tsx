@@ -67,7 +67,7 @@ async function open(at: number, done: number, models: Partial<typeof ALL> = ALL)
                     clips={Object.fromEntries(lesson.signs.map((slug) => [slug, `/${slug}.glb`]))}
                     model="/noor.glb"
                     models={models}
-                    hello="/hello.glb"
+                    hello={{ clip: "/hello.glb", reviewed: false }}
                     checkerReady={false}
                     random={seededRandom(3)}
                     now={() => new Date(2026, 11, 27, 10)}
@@ -118,6 +118,7 @@ it("Noor signs the first lesson, and then Maya joins and signs Hello", async () 
         clip: "/hello.glb",
         background: SIGNERS.maya.background,
     });
+    expect(screen.getByText("Not yet reviewed by a fluent signer")).toBeTruthy();
     // The greeting can end before the learner scrolls to it.
     click("button", "Watch again");
     expect(restart).toHaveBeenCalledOnce();
@@ -133,7 +134,8 @@ it("the signer who joined signs the whole next lesson, on their own background",
 });
 
 it("brings nobody when the learner repeats a lesson", async () => {
-    finish(await open(0, 1));
+    // Noor signs lesson 1 again, not Maya, who signs the next new lesson.
+    expect(finish(await open(0, 1))).toEqual(new Set(["/noor.glb"]));
     expect(screen.getByRole("heading", { name: "Lesson complete" })).toBeTruthy();
     expect(screen.queryByText(/joins you/)).toBeNull();
 });

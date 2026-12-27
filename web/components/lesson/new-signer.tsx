@@ -4,13 +4,17 @@ import { SIGNERS, type SignerId } from "@/lib/avatar/address";
 import type { PlayerState } from "@/lib/avatar/state";
 import { AvatarPlayer, type AvatarPlayerHandle } from "../avatar/avatar-player";
 import { Button } from "../ui/button";
+import { ReviewChip } from "../ui/review-chip";
+
+/** The address of the clip of "Hello", and whether a fluent signer approved the sign. */
+export type Hello = { clip: string; reviewed: boolean };
 
 export type NewSignerProps = {
     signer: SignerId;
     /** The address of the avatar of this signer. */
     model: string;
-    /** The address of the clip of "Hello", or null if it has none. */
-    hello: string | null;
+    /** Null if "Hello" has no clip. */
+    hello: Hello | null;
     /** False when there is no lesson left to sign. */
     hasNext: boolean;
 };
@@ -32,7 +36,7 @@ export function NewSigner({ signer, model, hello, hasNext }: NewSignerProps) {
                         onStatus={setStatus}
                         label={`${name} signs “Hello”`}
                         model={model}
-                        clip={hello}
+                        clip={hello.clip}
                         background={background}
                     />
                 </div>
@@ -44,6 +48,11 @@ export function NewSigner({ signer, model, hello, hasNext }: NewSignerProps) {
                 <p className="mt-2 text-lg">
                     {hasNext ? `${name} signs your next lesson.` : `${name} signs with you now.`}
                 </p>
+                {hello && (
+                    <p className="mt-3">
+                        <ReviewChip reviewed={hello.reviewed} />
+                    </p>
+                )}
                 {/* The greeting can end before the learner scrolls to it. */}
                 {hello && status !== "error" && (
                     <Button
