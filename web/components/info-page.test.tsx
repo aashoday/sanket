@@ -15,7 +15,10 @@ import Privacy, { metadata as privacyMetadata } from "@/app/(site)/privacy/page"
 import Progress from "@/app/(site)/progress/page";
 import { COURSE_UNITS } from "@/lib/course-outline";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({
+    usePathname: () => "/",
+    useSearchParams: () => new URLSearchParams(),
+}));
 
 afterEach(cleanup);
 

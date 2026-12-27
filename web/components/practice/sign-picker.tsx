@@ -2,6 +2,7 @@
 
 import { CircleHelp, CircleX, CircleCheck, Lock, Search } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { learnSummary } from "@/lib/learn-summary";
 import { findSigns, nearestSign, type PracticeSign, type PracticeUnit } from "@/lib/practice/signs";
@@ -54,23 +55,43 @@ type Props = {
     units: PracticeUnit[];
     /** False if the sign checker is not on this site yet. */
     checkerReady: boolean;
+    /** Show only the signs of this lesson at first. "Practise these signs" uses it. */
+    lesson?: PracticeLesson;
 };
 
+export type PracticeLesson = { id: string; title: string; signs: string[] };
+
+/** The sign picker for an address like /practice?lesson=greetings-1. */
+export function SignPickerFromAddress({
+    lessons,
+    ...props
+}: Omit<Props, "lesson"> & { lessons: PracticeLesson[] }) {
+    const id = useSearchParams().get("lesson");
+    return <SignPicker key={id} {...props} lesson={lessons.find((lesson) => lesson.id === id)} />;
+}
+
 /** Practice, step 1: pick a sign. */
-export function SignPicker({ units, checkerReady }: Props) {
+export function SignPicker({ units, checkerReady, lesson }: Props) {
     const { state } = useProgress();
     const [search, setSearch] = useState("");
     const [mine, setMine] = useState(false);
+    const [inLesson, setInLesson] = useState(lesson !== undefined);
     const searchId = useId();
 
     const all = units.flatMap(({ signs }) => signs);
     const { learned } = learnSummary([], state);
-    const found = findSigns(units, search, ({ slug }) => !mine || learned.has(slug));
+    const found = findSigns(
+        units,
+        search,
+        ({ slug }) =>
+            (!mine || learned.has(slug)) && (!inLesson || !lesson || lesson.signs.includes(slug)),
+    );
     const total = found.reduce((sum, { signs }) => sum + signs.length, 0);
     const near = search.trim() ? nearestSign(all, search) : undefined;
     const reset = () => {
         setSearch("");
         setMine(false);
+        setInLesson(false);
     };
 
     return (
@@ -108,12 +129,17 @@ export function SignPicker({ units, checkerReady }: Props) {
                         onValueChange={setSearch}
                     />
                 </div>
+                {lesson && (
+                    <Toggle pressed={inLesson} onPressedChange={setInLesson}>
+                        {lesson.title}
+                    </Toggle>
+                )}
                 <Toggle pressed={mine} onPressedChange={setMine}>
                     From my lessons
                 </Toggle>
             </div>
             <p role="status" className="sr-only">
-                {(search || mine) && `${total} ${total === 1 ? "sign" : "signs"}`}
+                {(search || mine || inLesson) && `${total} ${total === 1 ? "sign" : "signs"}`}
             </p>
 
             {found.map(({ id, title, colour, signs }) => (
@@ -151,7 +177,9 @@ export function SignPicker({ units, checkerReady }: Props) {
                         <h2 className="text-3xl leading-tight font-extrabold break-words">
                             {search.trim()
                                 ? `No signs match “${search.trim()}”`
-                                : "No signs from your lessons yet"}
+                                : mine
+                                  ? "No signs from your lessons yet"
+                                  : "The camera cannot check these signs yet"}
                         </h2>
                         {near ? (
                             <p>
@@ -165,9 +193,8 @@ export function SignPicker({ units, checkerReady }: Props) {
                                 ?
                             </p>
                         ) : (
-                            !search.trim() && (
-                                <p>A sign comes here when you get it right in a lesson.</p>
-                            )
+                            !search.trim() &&
+                            mine && <p>A sign comes here when you get it right in a lesson.</p>
                         )}
                         <Button variant="outline" onClick={reset}>
                             Show all {all.length} signs

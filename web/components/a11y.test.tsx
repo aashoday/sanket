@@ -16,7 +16,10 @@ import Privacy from "@/app/(site)/privacy/page";
 import Progress from "@/app/(site)/progress/page";
 import NotFound from "@/app/not-found";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({
+    usePathname: () => "/",
+    useSearchParams: () => new URLSearchParams(),
+}));
 
 afterEach(cleanup);
 

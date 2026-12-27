@@ -21,8 +21,8 @@ const LOOK: Record<string, { mark: React.ReactNode; counts: string }> = {
 /** "26 December 2026". The day is a calendar day, so the time zone must not move it. */
 const DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
-/** An earned badge is the eye of a feather. */
-function Medal({ earned, children }: { earned: boolean; children: React.ReactNode }) {
+/** An earned badge is the eye of a feather. `id` is the id of the badge. */
+export function Medal({ id, earned }: { id: string; earned: boolean }) {
     return (
         <div
             aria-hidden="true"
@@ -48,7 +48,7 @@ function Medal({ earned, children }: { earned: boolean; children: React.ReactNod
                     />
                 )}
             </svg>
-            <span className="relative [&>svg]:size-6 [&>svg]:stroke-[2.6]">{children}</span>
+            <span className="relative [&>svg]:size-6 [&>svg]:stroke-[2.6]">{LOOK[id].mark}</span>
         </div>
     );
 }
@@ -60,10 +60,10 @@ export function BadgeList({ state, today }: { state: ProgressState; today: strin
                 const { id, name, how, target } = badge;
                 const earned = Object.hasOwn(state.badges, id) ? state.badges[id] : null;
                 const have = Math.min(badge.count({ state, units: UNITS, today }), target);
-                const { mark, counts } = LOOK[id];
+                const { counts } = LOOK[id];
                 return (
                     <li key={id} className="grid grid-cols-[4.5rem_1fr] items-center gap-5 py-3">
-                        <Medal earned={earned !== null}>{mark}</Medal>
+                        <Medal id={id} earned={earned !== null} />
                         <div className="text-muted-foreground">
                             <h3 className="font-sans text-xl font-bold text-foreground">{name}</h3>
                             {earned !== null ? (
