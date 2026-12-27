@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { PlayerState } from "@/lib/avatar/state";
 import type { MatchPairs, SignIt, WhichClip, WhichSign } from "@/lib/lesson/plan";
 import type { Answer } from "@/lib/lesson/run";
 import {
@@ -29,7 +30,26 @@ type Common = {
     /** After the answer, the screen stays, but nothing can change. */
     locked: boolean;
     onAnswer: (answer: Answer) => void;
+    /** Goes on without an answer. A skip is not a wrong answer. */
+    onSkip: () => void;
 };
+
+/**
+ * Which clips did not load. A clip that loads after "Try again" is taken off. While one is broken,
+ * the learner could only guess, so the screen does not let them check.
+ */
+function useBrokenClips() {
+    const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
+    const watch = (slug: string) => (status: PlayerState["status"]) =>
+        setBroken((old) => {
+            if (status === "error" && !old.has(slug)) return new Set(old).add(slug);
+            if (status === "loading" || status === "error" || !old.has(slug)) return old;
+            const next = new Set(old);
+            next.delete(slug);
+            return next;
+        });
+    return { broken: broken.size > 0, watch };
+}
 
 function signOf(signs: Common["signs"], slug: string): LessonSign {
     const sign = signs.get(slug);
@@ -43,13 +63,31 @@ function CheckBar({
     locked,
     waiting,
     onCheck,
+    broken = false,
+    onSkip,
 }: {
     ready: boolean;
     locked: boolean;
     waiting: string;
     onCheck: () => void;
+    /** A clip did not load: there is no Check, only a skip. */
+    broken?: boolean;
+    onSkip?: () => void;
 }) {
     if (locked) return null;
+    if (broken) {
+        return (
+            <div className="mt-6 grid gap-2 border-t pt-4 text-center">
+                <p>
+                    A clip did not load, so you cannot answer this one. Choose “Try again” on the
+                    avatar, or skip it. A skip is not a wrong answer.
+                </p>
+                <Button variant="outline" size="lg" className="min-h-14 text-lg" onClick={onSkip}>
+                    Skip this question
+                </Button>
+            </div>
+        );
+    }
     return (
         <div className="mt-6 grid gap-2 border-t pt-4 text-center">
             <Button size="lg" className="min-h-14 text-lg" disabled={!ready} onClick={onCheck}>
@@ -67,8 +105,10 @@ export function WhichSignScreen({
     model,
     locked,
     onAnswer,
+    onSkip,
 }: Common & { exercise: WhichSign }) {
     const [chosen, setChosen] = useState<string | null>(null);
+    const { broken, watch } = useBrokenClips();
     return (
         <div className="grid gap-4">
             <ExerciseClip
@@ -77,6 +117,7 @@ export function WhichSignScreen({
                 label="The avatar signs a word"
                 // The steps would give the answer away.
                 steps={false}
+                onStatus={watch(exercise.sign)}
             />
             <ChoiceList
                 legend="Which sign is this?"
@@ -93,6 +134,8 @@ export function WhichSignScreen({
                 locked={locked}
                 waiting="Choose an answer first"
                 onCheck={() => chosen && onAnswer({ kind: "choice", choice: chosen })}
+                broken={broken}
+                onSkip={onSkip}
             />
         </div>
     );
@@ -105,8 +148,10 @@ export function WhichClipScreen({
     model,
     locked,
     onAnswer,
+    onSkip,
 }: Common & { exercise: WhichClip }) {
     const [chosen, setChosen] = useState<string | null>(null);
+    const { broken, watch } = useBrokenClips();
     /** Only one clip plays at a time. A new key plays it again from the start. */
     const [playing, setPlaying] = useState<{ slug: string; key: number } | null>(null);
     const name = (i: number) => `clip ${i + 1}`;
@@ -121,6 +166,7 @@ export function WhichClipScreen({
                         sign={signOf(signs, playing.slug)}
                         model={model}
                         label={`The avatar signs ${name(playingIndex)}`}
+                        onStatus={watch(playing.slug)}
                     />
                 </section>
             )}
@@ -147,6 +193,8 @@ export function WhichClipScreen({
                 locked={locked}
                 waiting="Choose a clip first"
                 onCheck={() => chosen && onAnswer({ kind: "choice", choice: chosen })}
+                broken={broken}
+                onSkip={onSkip}
             />
         </div>
     );
@@ -197,8 +245,10 @@ export function MatchScreen({
     model,
     locked,
     onAnswer,
+    onSkip,
 }: Common & { exercise: MatchPairs }) {
     const [picks, setPicks] = useState<MatchPicks>(NO_PICKS);
+    const { broken, watch } = useBrokenClips();
     const [playing, setPlaying] = useState<{ slug: string; key: number } | null>(null);
     const clipName = (slug: string) => `Clip ${exercise.clips.indexOf(slug) + 1}`;
     const word = (slug: string) => signOf(signs, slug).word;
@@ -214,6 +264,7 @@ export function MatchScreen({
                         sign={signOf(signs, playing.slug)}
                         model={model}
                         label={`The avatar signs ${clipName(playing.slug)}`}
+                        onStatus={watch(playing.slug)}
                     />
                 </section>
             )}
@@ -283,6 +334,8 @@ export function MatchScreen({
                 locked={locked}
                 waiting="Match every clip first"
                 onCheck={() => onAnswer({ kind: "match", pairs: matchAnswer(picks) })}
+                broken={broken}
+                onSkip={onSkip}
             />
         </div>
     );
@@ -349,7 +402,7 @@ export function SignItScreen({
     onAnswer,
     onSkip,
     checkerReady,
-}: Common & { exercise: SignIt; onSkip: () => void; checkerReady: boolean }) {
+}: Common & { exercise: SignIt; checkerReady: boolean }) {
     const sign = signOf(signs, exercise.sign);
     return (
         <div className="grid gap-4">

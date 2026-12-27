@@ -226,3 +226,27 @@ it("shows only the message when there is no clip", async () => {
     expect(screen.getByRole("alert").textContent).toContain("not ready yet");
     expect(screen.queryByRole("group")).toBeNull();
 });
+
+it("tells the exercise when the clip did not load, and when it loads again", async () => {
+    const { open } = fakeLoader();
+    open.mockRejectedValueOnce(new Error("404"));
+    const onStatus = vi.fn();
+    render(
+        <ProgressProvider>
+            <SignClip
+                slug="hello"
+                label="The avatar signs a word"
+                model="/noor.glb"
+                clip="/hello.glb"
+                open={open}
+                onStatus={onStatus}
+            />
+        </ProgressProvider>,
+    );
+    await act(async () => {});
+    expect(onStatus).toHaveBeenLastCalledWith("error");
+    press("Try again");
+    await act(async () => {});
+    expect(onStatus).not.toHaveBeenLastCalledWith("error");
+    expect(onStatus).toHaveBeenCalledWith("loading");
+});
