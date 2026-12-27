@@ -9,6 +9,7 @@ import { CHECKER_MB } from "@/lib/practice/download";
 import type { PracticeSign } from "@/lib/practice/signs";
 import type { PracticeOutcome } from "@/lib/progress/state";
 import { playCue, type Cue } from "@/lib/sound";
+import { SignClip } from "../avatar/sign-clip";
 import { CaptureView, StopCard } from "../capture/camera-capture";
 import { Feather } from "../feather";
 import { MorCircle } from "../mor";
@@ -104,13 +105,30 @@ function cueOf(camera: CaptureState<unknown>, state: PracticeState): Cue | null 
     return null;
 }
 
-function CopyTheSign({ sign: { word, steps } }: { sign: PracticeSign }) {
+/** The addresses of the avatar and of the clip of the sign. */
+export type PracticeAvatar = { model: string; clip: string };
+
+function CopyTheSign({
+    sign: { slug, word, steps },
+    avatar,
+}: {
+    sign: PracticeSign;
+    avatar: PracticeAvatar | null;
+}) {
     return (
         <section aria-labelledby="copy">
             <h2 id="copy" className="text-2xl font-extrabold">
-                {steps.length > 0 ? "How to sign it" : "Copy the avatar"}
+                {avatar || steps.length === 0 ? "Copy the avatar" : "How to sign it"}
             </h2>
-            {/* The avatar clip comes here (#215). No sign has one yet. */}
+            {avatar && (
+                <SignClip
+                    slug={slug}
+                    label={`The avatar signs “${word}”`}
+                    model={avatar.model}
+                    clip={avatar.clip}
+                    className="mt-3"
+                />
+            )}
             {steps.length > 0 ? (
                 <ol className="mt-3 list-decimal space-y-2 rounded-xl bg-muted p-6 pl-11 text-lg">
                     {steps.map((step) => (
@@ -118,19 +136,21 @@ function CopyTheSign({ sign: { word, steps } }: { sign: PracticeSign }) {
                     ))}
                 </ol>
             ) : (
-                <div className="mt-3 flex items-center gap-5 rounded-xl bg-muted p-5 lg:aspect-[4/3] lg:flex-col lg:justify-center lg:text-center">
-                    <MorCircle mood="think" className="w-20 shrink-0 lg:w-44" />
-                    <p className="max-w-[34ch]">
-                        The avatar clip of “{word}” is not ready yet. If you know this sign, you can
-                        practise it now.
-                    </p>
-                </div>
+                !avatar && (
+                    <div className="mt-3 flex items-center gap-5 rounded-xl bg-muted p-5 lg:aspect-[4/3] lg:flex-col lg:justify-center lg:text-center">
+                        <MorCircle mood="think" className="w-20 shrink-0 lg:w-44" />
+                        <p className="max-w-[34ch]">
+                            The avatar clip of “{word}” is not ready yet. If you know this sign, you
+                            can practise it now.
+                        </p>
+                    </div>
+                )
             )}
         </section>
     );
 }
 
-function You({ sign }: { sign: PracticeSign }) {
+function You({ sign, hasClip }: { sign: PracticeSign; hasClip: boolean }) {
     const { camera, state, practice, videoRef } = usePractice(sign);
     const cue = cueOf(camera, state);
     // Each number of the countdown has its own sound.
@@ -199,7 +219,7 @@ function You({ sign }: { sign: PracticeSign }) {
                     </Button>
                 ) : step === "result" ? (
                     <>
-                        <ResultCard result={state.result} word={sign.word} hasClip={false} />
+                        <ResultCard result={state.result} word={sign.word} hasClip={hasClip} />
                         <div className="flex flex-wrap gap-3">
                             <Button
                                 size="lg"
@@ -253,9 +273,12 @@ function NotReady() {
 export function SignPractice({
     sign,
     checkerReady,
+    avatar = null,
 }: {
     sign: PracticeSign;
     checkerReady: boolean;
+    /** Null while the sign has no clip. */
+    avatar?: PracticeAvatar | null;
 }) {
     return (
         <div>
@@ -271,12 +294,12 @@ export function SignPractice({
                 <ReviewChip reviewed={sign.reviewed} />
             </div>
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
-                <CopyTheSign sign={sign} />
+                <CopyTheSign sign={sign} avatar={avatar} />
                 <section aria-labelledby="you">
                     <h2 id="you" className="mb-3 text-2xl font-extrabold">
                         You
                     </h2>
-                    {checkerReady ? <You sign={sign} /> : <NotReady />}
+                    {checkerReady ? <You sign={sign} hasClip={avatar !== null} /> : <NotReady />}
                 </section>
             </div>
         </div>

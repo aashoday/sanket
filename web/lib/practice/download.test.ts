@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { MODEL_URL } from "@/lib/classifier-client";
 
 import { CHECKER_FILES, downloadFiles } from "./download";
 
@@ -42,12 +42,9 @@ describe("downloadFiles", () => {
         await expect(downloadFiles(() => {})).rejects.toThrow("404");
     });
 
-    it("downloads every file that next.config.ts looks for, except the small scripts", () => {
-        const config = readFileSync(new URL("../../next.config.ts", import.meta.url), "utf8");
-        const listed = [...config.matchAll(/"((?:models|wasm|ort)\/[^"]+)"/g)].map(
-            ([, file]) => `/${file}`,
-        );
-        const big = listed.filter((file) => !/\.m?js$/.test(file));
-        expect(big.sort()).toEqual(CHECKER_FILES.map(({ url }) => url).sort());
+    it("downloads the sign model and the 4 other large files", () => {
+        const urls = CHECKER_FILES.map(({ url }) => url);
+        expect(urls).toContain(MODEL_URL);
+        expect(urls).toHaveLength(5);
     });
 });

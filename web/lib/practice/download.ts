@@ -1,16 +1,12 @@
-import { MODEL_URL } from "@/lib/classifier-client";
+import FILES from "./checker-files.json";
 
 /**
- * Every file that the checker needs, with its size in bytes after the browser unpacks it. The
- * sizes are only for the progress bar, so a small difference does no harm.
+ * Every large file that the checker needs, with its size in bytes after the browser unpacks it. The
+ * small scripts load by themselves.
  */
-export const CHECKER_FILES = [
-    { url: "/models/pose_landmarker_lite.task", bytes: 5_777_746 },
-    { url: "/models/hand_landmarker.task", bytes: 7_819_105 },
-    { url: MODEL_URL, bytes: 2_094_951 },
-    { url: "/wasm/vision_wasm_internal.wasm", bytes: 14_754_812 },
-    { url: "/ort/ort-wasm-simd-threaded.wasm", bytes: 14_848_852 },
-] as const;
+export const CHECKER_FILES = FILES.filter(({ file }) => !/\.m?js$/.test(file)).map(
+    ({ file, bytes }) => ({ url: `/${file}`, bytes }),
+);
 
 /** What the learner downloads the first time. It is less than the sizes above, because the site packs the files. */
 export const CHECKER_MB = 24;
