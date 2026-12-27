@@ -39,6 +39,16 @@ export async function uploadClip(
     if (file.size > MAX_CLIP_BYTES) return "The clip is larger than 5 MB.";
     const name = `${sign.slug}.glb`;
     try {
+        // Check first: the upload replaces the file even if the row is not saved after it.
+        const fresh = await client
+            .from("signs")
+            .select("updated_at")
+            .eq("slug", sign.slug)
+            .single();
+        if (fresh.error) return errorText(fresh.error);
+        if (fresh.data.updated_at !== sign.updated_at) {
+            return "The sign changed. Check it and upload again.";
+        }
         const { error } = await client.storage
             .from("avatar")
             .upload(`clips/${name}`, file, { upsert: true, contentType: "model/gltf-binary" });
@@ -46,8 +56,9 @@ export async function uploadClip(
     } catch {
         return errorText({});
     }
-    return saveSign(client, sign, {
+    const failed = await saveSign(client, sign, {
         clip_file: name,
         clip_version: (sign.clip_version ?? 0) + 1,
     });
+    return failed && `The file was replaced, but the sign was not updated. Upload again. ${failed}`;
 }

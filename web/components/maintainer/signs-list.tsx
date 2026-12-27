@@ -60,6 +60,7 @@ export function SignsList() {
             <SignsView
                 signs={signs}
                 onSelect={(next) => {
+                    if (busy) return;
                     setSlug(next);
                     setError(null);
                 }}
@@ -77,7 +78,14 @@ export function SignsList() {
             )}
             {sign && roles.includes("maintainer") && (
                 <SignEditor
-                    key={`edit-${sign.slug}-${sign.updated_at}`}
+                    key={JSON.stringify([
+                        sign.slug,
+                        sign.word,
+                        sign.steps,
+                        sign.regional_note,
+                        sign.include_class,
+                        sign.practice,
+                    ])}
                     sign={sign}
                     busy={busy}
                     onSave={(changes) => run((client, s) => saveSign(client, s, changes))}
