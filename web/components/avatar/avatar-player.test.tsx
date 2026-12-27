@@ -121,6 +121,37 @@ it("pauses, goes on, and starts again from the ref", async () => {
     expect(shown()).toBeLessThan(0.4);
 });
 
+it.each(["restart", "play"] as const)("can %s from onEnd", async (action) => {
+    const { open, shown } = fakeLoader();
+    const player = createRef<AvatarPlayerHandle>();
+    const onStatus = vi.fn();
+    const onEnd = vi.fn(() => {
+        if (onEnd.mock.calls.length === 1) player.current![action]();
+    });
+    await show(
+        <AvatarPlayer {...files} open={open} ref={player} onEnd={onEnd} onStatus={onStatus} />,
+    );
+    run(1.5);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(shown()).toBeGreaterThan(0);
+    expect(shown()).toBeLessThan(DURATION);
+    expect(onStatus).toHaveBeenLastCalledWith("playing");
+    run(1.5);
+    expect(onEnd).toHaveBeenCalledTimes(2);
+    expect(onStatus).toHaveBeenLastCalledWith("ended");
+});
+
+it("does not start by itself when the learner paused it while it loaded", async () => {
+    const { open, shown } = fakeLoader();
+    const player = createRef<AvatarPlayerHandle>();
+    render(<AvatarPlayer {...files} open={open} ref={player} />);
+    act(() => player.current!.pause());
+    await act(async () => {});
+    run(0.5);
+    expect(shown()).toBe(0);
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+});
+
 it("changes the view and keeps the same scene and time", async () => {
     const { open, scenes, shown } = fakeLoader();
     const page = await show(<AvatarPlayer {...files} open={open} />);

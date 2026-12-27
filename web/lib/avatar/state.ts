@@ -13,7 +13,9 @@ export type FailReason =
     | "load-failed";
 
 export type PlayerState =
-    | { status: "loading" | "ready" | "playing" | "paused" | "ended" }
+    /** `play` is what the learner chose while it loads. Without it, `loaded` decides. */
+    | { status: "loading"; play?: boolean }
+    | { status: "ready" | "playing" | "paused" | "ended" }
     | { status: "error"; reason: FailReason };
 
 export type PlayerEvent =
@@ -32,13 +34,15 @@ export function nextState(state: PlayerState, event: PlayerEvent): PlayerState {
             return { status: "error", reason: event.reason };
         case "loaded":
             return state.status === "loading"
-                ? { status: event.play ? "playing" : "ready" }
+                ? { status: (state.play ?? event.play) ? "playing" : "ready" }
                 : state;
         case "play":
-            return state.status === "loading" || state.status === "error"
-                ? state
+            if (state.status === "error") return state;
+            return state.status === "loading"
+                ? { status: "loading", play: true }
                 : { status: "playing" };
         case "pause":
+            if (state.status === "loading") return { status: "loading", play: false };
             return state.status === "playing" ? { status: "paused" } : state;
         case "end":
             return state.status === "playing" ? { status: "ended" } : state;

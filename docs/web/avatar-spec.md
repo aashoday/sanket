@@ -12,8 +12,8 @@ Issue: #147. Licence and credit: #148 (written in `docs/web/avatar-licence.md`).
 - Format: glTF 2.0 binary (`.glb`).
 - One avatar file, with mesh, skeleton, materials and face controls.
 - Size: 5 MB or less. Triangles: 50,000 or less.
-- Textures: 2048 px or less. PNG or JPEG, or KTX2.
-- Mesh compression (Draco or Meshopt) is allowed. Tell us which one you use.
+- Textures: 2048 px or less. PNG or JPEG, not KTX2.
+- No Draco or Meshopt compression. The player has no decoder for these formats or for KTX2.
 - Units: metres. Y axis up. The avatar faces +Z. Origin at the feet.
 
 ## 2. Skeleton
@@ -45,9 +45,11 @@ blend shapes (morph targets). Use these exact names (ARKit names):
 | Eyes: look left and right | `eyeLookInLeft`, `eyeLookInRight`, `eyeLookOutLeft`, `eyeLookOutRight` |
 | Mouth | `jawOpen`, `mouthClose`, `mouthSmileLeft`, `mouthSmileRight`, `mouthFrownLeft`, `mouthFrownRight`, `mouthPucker` |
 | Cheeks | `cheekPuff` |
+| Eyes: squint and wide | `eyeSquintLeft`, `eyeSquintRight`, `eyeWideLeft`, `eyeWideRight` |
 
-The avatar must have all 23 targets. You can add more. The exported avatar file and
-every clip file must use these exact names in `extras.targetNames`. If your source
+Each animated face mesh must have exactly these 27 targets, in the order of this table. The
+player refuses a clip if its number of targets is different. The exported avatar file and every
+clip file must use these exact names in `extras.targetNames`. If your source
 project uses other names, rename them before you export.
 
 No lip-sync is needed. The avatar does not speak. There is no audio in Sanket.
@@ -97,9 +99,9 @@ The skeleton has 54 bones:
 turns. The other names are VRM humanoid names.
 
 **Face.** The file has a node with the name `Face`, as in the avatar. It holds a stub mesh of one
-triangle, because a glTF weights channel needs a mesh. The stub has the 23 targets of section 3
-and then 4 more: `eyeSquintLeft`, `eyeSquintRight`, `eyeWideLeft`, `eyeWideRight`. The names are in
-`extras.targetNames`, in the same order as in the avatar. One weights channel moves them.
+triangle, because a glTF weights channel needs a mesh. The stub has the 27 targets of section 3,
+with the names in `extras.targetNames`, in the same order as in the avatar. One weights channel
+moves them.
 
 **Address.** The name of the file is the slug of the sign in `docs/web/curriculum.md`, for example
 `clips/thank-you.glb`. A new version has the same name and a higher `clip_version`
@@ -114,7 +116,8 @@ below).
   The player copies the face channel to each part of the face mesh (`web/lib/avatar/face.ts`).
 - The body has only rotation channels. The first version also allowed position channels.
 - The bone names and the two helper bones in each arm are fixed.
-- There are 27 face targets, not 23.
+- There are exactly 27 face targets. The first version had 23 and allowed more.
+- Draco, Meshopt and KTX2 are not allowed.
 - The file name is `<slug>.glb`, not `<slug>/<version>.glb` as in issue #215. The database accepts
   only this name.
 

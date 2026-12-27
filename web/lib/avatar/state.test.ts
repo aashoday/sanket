@@ -30,7 +30,6 @@ describe("nextState", () => {
     );
 
     it.each([
-        ["play while it loads", LOADING, { type: "play" }],
         ["play after an error", failed, { type: "play" }],
         ["a file that comes after an error", failed, { type: "loaded", play: true }],
         ["pause before it plays", at("ready"), { type: "pause" }],
@@ -38,6 +37,27 @@ describe("nextState", () => {
         ["the end while it is paused", at("paused"), { type: "end" }],
     ] as const)("ignores %s", (_name, state, event) => {
         expect(nextState(state, event)).toBe(state);
+    });
+});
+
+describe("a choice while it loads", () => {
+    const loaded = (state: PlayerState, play: boolean) =>
+        nextState(state, { type: "loaded", play });
+
+    it("does not start by itself after a pause", () => {
+        const paused = nextState(LOADING, { type: "pause" });
+        expect(paused.status).toBe("loading");
+        expect(loaded(paused, true)).toEqual(at("ready"));
+    });
+
+    it("starts after a play, also with reduced motion", () => {
+        expect(loaded(nextState(LOADING, { type: "play" }), false)).toEqual(at("playing"));
+    });
+
+    it("follows the last choice, and forgets it for the next sign", () => {
+        const paused = nextState(nextState(LOADING, { type: "play" }), { type: "pause" });
+        expect(loaded(paused, true)).toEqual(at("ready"));
+        expect(loaded(nextState(paused, { type: "load" }), true)).toEqual(at("playing"));
     });
 });
 

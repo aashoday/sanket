@@ -165,6 +165,15 @@ function release(avatar: Object3D) {
 /** Loads the avatar and one clip, and draws them in `box`. */
 export async function openScene(options: SceneOptions): Promise<AvatarScene> {
     const { box, background, signal, onLost } = options;
+    const [model, clip] = await Promise.all([loadModel(options.model), loadClip(options.clip)]);
+    signal.throwIfAborted();
+
+    const avatar = clone(model);
+    const mixer = new AnimationMixer(avatar);
+    mixer.clipAction(addFaceTracks(clip, clip, avatar)).play();
+
+    // Only now, because a browser allows only a few 3D canvases at a time. A player that closed
+    // while its files were on the way must not hold one.
     let renderer: WebGLRenderer;
     try {
         renderer = new WebGLRenderer({ antialias: true });
@@ -172,76 +181,62 @@ export async function openScene(options: SceneOptions): Promise<AvatarScene> {
         throw new AvatarError("no-webgl", String(error));
     }
     const canvas = renderer.domElement;
-    const close = () => {
-        canvas.removeEventListener("webglcontextlost", onLost);
-        canvas.remove();
-        renderer.dispose();
-        // A browser allows only a few 3D canvases at a time, so give this one back now.
-        renderer.forceContextLoss();
+
+    const scene = new Scene();
+    scene.background = new Color(background);
+    const light = new DirectionalLight("#ffffff", 2.1);
+    light.position.set(-1.1, 2, 3);
+    scene.add(avatar, light, new HemisphereLight("#ffffff", "#d8d4e8", 1.15));
+
+    const camera = new PerspectiveCamera(FIELD, 1, 0.1, 20);
+    const draw = () => renderer.render(scene, camera);
+    let field = FIELD;
+    const resize = () => {
+        const { clientWidth: width, clientHeight: height } = box;
+        if (width === 0 || height === 0) return;
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+        renderer.setSize(width, height);
+        camera.aspect = width / height;
+        // In a narrow box, show more height, so that the hands stay inside at the sides.
+        const half = Math.tan(radians(field / 2)) / Math.min(1, camera.aspect);
+        camera.fov = (Math.atan(half) * 360) / Math.PI;
+        camera.updateProjectionMatrix();
+        draw();
     };
-    try {
-        const [model, clip] = await Promise.all([loadModel(options.model), loadClip(options.clip)]);
-        signal.throwIfAborted();
 
-        const avatar = clone(model);
-        const mixer = new AnimationMixer(avatar);
-        mixer.clipAction(addFaceTracks(clip, clip, avatar)).play();
+    canvas.style.display = "block";
+    canvas.addEventListener("webglcontextlost", onLost);
+    box.append(canvas);
+    const watcher = new ResizeObserver(resize);
+    watcher.observe(box);
 
-        const scene = new Scene();
-        scene.background = new Color(background);
-        const light = new DirectionalLight("#ffffff", 2.1);
-        light.position.set(-1.1, 2, 3);
-        scene.add(avatar, light, new HemisphereLight("#ffffff", "#d8d4e8", 1.15));
-
-        const camera = new PerspectiveCamera(FIELD, 1, 0.1, 20);
-        const draw = () => renderer.render(scene, camera);
-        let field = FIELD;
-        const resize = () => {
-            const { clientWidth: width, clientHeight: height } = box;
-            if (width === 0 || height === 0) return;
-            renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-            renderer.setSize(width, height);
-            camera.aspect = width / height;
-            // In a narrow box, show more height, so that the hands stay inside at the sides.
-            const half = Math.tan(radians(field / 2)) / Math.min(1, camera.aspect);
-            camera.fov = (Math.atan(half) * 360) / Math.PI;
-            camera.updateProjectionMatrix();
+    return {
+        duration: clip.duration,
+        show(time) {
+            // At the very end the mixer would start again from 0.
+            mixer.setTime(Math.min(time, clip.duration - 0.001));
             draw();
-        };
-
-        canvas.style.display = "block";
-        canvas.addEventListener("webglcontextlost", onLost);
-        box.append(canvas);
-        const watcher = new ResizeObserver(resize);
-        watcher.observe(box);
-
-        return {
-            duration: clip.duration,
-            show(time) {
-                // At the very end the mixer would start again from 0.
-                mixer.setTime(Math.min(time, clip.duration - 0.001));
-                draw();
-            },
-            setView(view) {
-                const { from, to, field: wide, headless = false } = CAMERAS[view];
-                camera.position.set(...from);
-                camera.lookAt(...to);
-                // Too small to see. The clips never change the size of a bone.
-                avatar.getObjectByName("head")?.scale.setScalar(headless ? 0.001 : 1);
-                // The light is always on the side that the camera sees.
-                light.position.set(-1.1, 2, headless ? -1.5 : 3);
-                field = wide;
-                resize();
-            },
-            dispose() {
-                watcher.disconnect();
-                mixer.stopAllAction();
-                release(avatar);
-                close();
-            },
-        };
-    } catch (error) {
-        close();
-        throw error;
-    }
+        },
+        setView(view) {
+            const { from, to, field: wide, headless = false } = CAMERAS[view];
+            camera.position.set(...from);
+            camera.lookAt(...to);
+            // Too small to see. The clips never change the size of a bone.
+            avatar.getObjectByName("head")?.scale.setScalar(headless ? 0.001 : 1);
+            // The light is always on the side that the camera sees.
+            light.position.set(-1.1, 2, headless ? -1.5 : 3);
+            field = wide;
+            resize();
+        },
+        dispose() {
+            watcher.disconnect();
+            mixer.stopAllAction();
+            release(avatar);
+            canvas.removeEventListener("webglcontextlost", onLost);
+            canvas.remove();
+            renderer.dispose();
+            // Do not wait for the browser to give the canvas back.
+            renderer.forceContextLoss();
+        },
+    };
 }

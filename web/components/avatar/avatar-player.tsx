@@ -167,7 +167,8 @@ export function AvatarPlayer({
             time.current = moved.time;
             scene.show(moved.time);
             if (moved.plays > 0) latest.current.onEnd?.();
-            if (moved.time >= scene.duration && !loop) send({ type: "end" });
+            // `onEnd` can start the clip again. Then the time is not at the end any more.
+            if (!loop && time.current >= scene.duration) send({ type: "end" });
             else frame = requestAnimationFrame(step);
         });
         return () => cancelAnimationFrame(frame);

@@ -66,9 +66,12 @@ only that server to the header.
 page. `lib/avatar/` holds its parts: the state, the addresses and the 3D scene.
 
 ```tsx
-<AvatarPlayer label="The sign for Hello" model={modelUrl("noor")} clip={clipUrl("hello", 1)} />
+<div className="h-100">
+  <AvatarPlayer label="The sign for Hello" model={modelUrl("noor")} clip={clipUrl("hello", 1)} />
+</div>
 ```
 
+- The player fills its parent, so the parent must have a height.
 - `label` is read out by screen readers. In an exercise, do not put the answer in it.
 - `loop`, `speed` and `view` are props. `play()`, `pause()` and `restart()` are on the `ref`.
 - `onEnd` is called each time the clip comes to its end.
