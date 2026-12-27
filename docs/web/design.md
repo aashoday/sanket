@@ -182,6 +182,9 @@ hands (light theme) or lighter hands (dark theme), labelled with the sign word.
 | 0.5× | Plays at half speed | Toggle; most useful for hand shape |
 | View | Cycles **Front → Side → Signer view** | Label always shows the current view |
 
+When the clip has ended, a press on Repeat, 0.5× or View also plays it again. The choices stay for the
+next sign on the same screen.
+
 **View choices**
 
 1. **Front:** the default, as if the signer is facing you.
@@ -341,8 +344,11 @@ border, a lock icon and a progress bar with words ("7 of 10 times").
 - **A sign is learned** after at least one right answer in an exercise. Each sign counts
   once. A Practice result does not count.
 - **Unit 1** is the first unit of the course.
-- **Half speed** counts the watches of all signs together.
-- **All 3 sides** means Front, Side and Signer view of the same sign.
+- **One watch** is one full play of the clip, from its start to its end. With Repeat, each repeat
+  is a watch.
+- **Half speed** counts the watches of all signs together. All of the play must be at 0.5×.
+- **All 3 sides** means Front, Side and Signer view of the same sign, with one watch in each. A
+  change of view during a play does not count for that play.
 - A badge is never taken away. It keeps the day it was first earned.
 
 ## Your data: save, load, delete

@@ -80,6 +80,10 @@ The player adds 204 KB of compressed JavaScript (three.js and the glTF loader). 
 page, and only on pages with a player. The Noor model is 1.3 MB (0.8 MB compressed), and the browser
 keeps it for the next sign. On an Apple M5 laptop, four players at once ran at 60 frames per second.
 
+`components/avatar/sign-clip.tsx` is the player with its buttons (Replay, Repeat, 0.5×, View). Use
+it in a lesson. It needs the `ProgressProvider`, because it counts the half-speed watches and the
+views for the badges (`lib/avatar/watch.ts`). It does not show the word of the sign.
+
 The avatar files are not in git (#148). To try the player, get them from a maintainer, put
 them in `public/avatar/model/` and `public/avatar/clips/`, and open `/spike/player`.
 
