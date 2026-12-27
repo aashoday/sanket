@@ -86,10 +86,11 @@ The design says "You will see this sign again later in this lesson". So:
 
 ## Skips
 
-"Skip: I have no camera now" is always there for Sign it yourself. The other types offer "Skip this
-question" only when a clip did not load: then there is no Check, because the learner could only
-guess. "Try again" on the avatar loads the clip again, and then Check comes back. A skip is not a
-wrong answer: no feedback, the sign does not come back, and it is not a missed sign. It gives no XP.
+"Skip: I have no camera now" is always there for Sign it yourself. In the other types, Check waits
+until every clip that the learner played has loaded. They offer "Skip this question" only when a
+clip did not load: then there is no Check, because the learner could only guess. "Try again" on
+the avatar loads the clip again, and then Check comes back. A skip is not a wrong answer: no
+feedback, the sign does not come back, and it is not a missed sign. It gives no XP.
 
 ## The result: `lessonResult(state)`
 

@@ -158,10 +158,36 @@ describe("Which sign is this?", () => {
         render(<WhichSignScreen exercise={exercise} {...common} />);
         fireEvent.click(screen.getByRole("radio", { name: "Thanks" }));
         clipSays("error");
+        // "Try again" loads it again: Check is back, but it waits for the clip.
         clipSays("loading");
-        expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+        expect(check().disabled).toBe(true);
         clipSays("ready");
         expect(screen.queryByRole("button", { name: "Skip this question" })).toBeNull();
+        fireEvent.click(check());
+        expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "thanks" });
+    });
+
+    it("does not check while the clip still loads, and a slow clip that fails scores nothing", () => {
+        render(<WhichSignScreen exercise={exercise} {...common} />);
+        clipSays("loading");
+        fireEvent.click(screen.getByRole("radio", { name: "Hello" }));
+        expect(check().disabled).toBe(true);
+        expect(screen.getByText("Wait for the clip to load")).toBeTruthy();
+        fireEvent.click(check());
+        clipSays("error");
+        expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+        fireEvent.click(skipQuestion());
+        expect(common.onAnswer).not.toHaveBeenCalled();
+        expect(common.onSkip).toHaveBeenCalledOnce();
+    });
+
+    it("can check once the clip has loaded", () => {
+        render(<WhichSignScreen exercise={exercise} {...common} />);
+        clipSays("loading");
+        fireEvent.click(screen.getByRole("radio", { name: "Thanks" }));
+        clipSays("playing");
+        expect(check().disabled).toBe(false);
+        expect(screen.queryByText("Wait for the clip to load")).toBeNull();
         fireEvent.click(check());
         expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "thanks" });
     });
@@ -213,6 +239,19 @@ describe("Which clip shows the word?", () => {
         expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "sorry" });
     });
 
+    it("cannot check past a clip that is still loading by playing another one", () => {
+        render(<WhichClipScreen exercise={exercise} {...common} />);
+        fireEvent.click(screen.getByRole("radio", { name: "Clip 1" }));
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 2" }));
+        clipSays("loading");
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 4" }));
+        clipSays("ready");
+        expect(check().disabled).toBe(true);
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 2" }));
+        clipSays("ready");
+        expect(check().disabled).toBe(false);
+    });
+
     it("shows the written steps of a clip that is not ready", () => {
         render(<WhichClipScreen exercise={exercise} {...common} />);
         fireEvent.click(screen.getByRole("button", { name: "Play clip 3" }));
@@ -248,6 +287,22 @@ describe("Match the pairs", () => {
         expect(screen.getByText("1 of 3 pairs matched")).toBeTruthy();
         expect(check().disabled).toBe(true);
         expect((await axe(container)).violations).toEqual([]);
+    });
+
+    it("does not check while a clip still loads", () => {
+        render(<MatchScreen exercise={exercise} {...common} />);
+        for (const [clip, word] of [
+            ["Clip 1", "Thanks"],
+            ["Clip 2", "Sorry"],
+            ["Clip 3", "Hello"],
+        ]) {
+            fireEvent.click(screen.getByRole("button", { name: clip }));
+            fireEvent.click(screen.getByRole("button", { name: word }));
+        }
+        clipSays("loading");
+        expect(check().disabled).toBe(true);
+        clipSays("ended");
+        expect(check().disabled).toBe(false);
     });
 
     it("offers a skip, not a guess, when a clip did not load", () => {

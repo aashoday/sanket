@@ -244,6 +244,8 @@ it("tells the exercise when the clip did not load, and when it loads again", asy
         </ProgressProvider>,
     );
     await act(async () => {});
+    // It says "loading" first, so an exercise waits before it lets the learner check.
+    expect(onStatus).toHaveBeenNthCalledWith(1, "loading");
     expect(onStatus).toHaveBeenLastCalledWith("error");
     press("Try again");
     await act(async () => {});
