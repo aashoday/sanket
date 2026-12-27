@@ -13,6 +13,7 @@ import {
     Scene,
     SkinnedMesh,
     Texture,
+    Vector3,
     WebGLRenderer,
     type AnimationClip,
     type Material,
@@ -41,6 +42,8 @@ export type SceneOptions = {
     model: string;
     clip: string;
     background: string;
+    /** For a small picture: the camera is nearer, and leaves out the hands at rest. */
+    close?: boolean;
     signal: AbortSignal;
     /** The browser took the 3D away, for example to save memory. */
     onLost: () => void;
@@ -141,6 +144,10 @@ const CAMERAS: Record<AvatarView, Camera> = {
     signer: { from: [0, 2.12, -0.5], to: [0, 1.17, 0.27], field: 56, headless: true },
 };
 
+/** How much nearer the camera is in a small picture (0 to 1), and how much higher, in metres. */
+const NEARER = 0.22;
+const HIGHER = 0.09;
+
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /**
@@ -164,7 +171,7 @@ function release(avatar: Object3D) {
 
 /** Loads the avatar and one clip, and draws them in `box`. */
 export async function openScene(options: SceneOptions): Promise<AvatarScene> {
-    const { box, background, signal, onLost } = options;
+    const { box, background, close = false, signal, onLost } = options;
     const [model, clip] = await Promise.all([loadModel(options.model), loadClip(options.clip)]);
     signal.throwIfAborted();
 
@@ -219,8 +226,14 @@ export async function openScene(options: SceneOptions): Promise<AvatarScene> {
         },
         setView(view) {
             const { from, to, field: wide, headless = false } = CAMERAS[view];
+            const target = new Vector3(...to);
             camera.position.set(...from);
-            camera.lookAt(...to);
+            if (close) {
+                camera.position.lerp(target, NEARER);
+                camera.position.y += HIGHER;
+                target.y += HIGHER;
+            }
+            camera.lookAt(target);
             // Too small to see. The clips never change the size of a bone.
             avatar.getObjectByName("head")?.scale.setScalar(headless ? 0.001 : 1);
             // The light is always on the side that the camera sees.

@@ -19,7 +19,8 @@ import { CaptureView, StopCard } from "../capture/camera-capture";
 import { HANDS_HIDDEN } from "../practice/sign-practice";
 import { usePractice } from "../practice/use-practice";
 import { Button } from "../ui/button";
-import { ChoiceList, ExerciseClip, PlayButton, type LessonSign } from "./exercise-parts";
+import { Toggle } from "../ui/toggle";
+import { ChoiceList, ClipPicture, ExerciseClip, type LessonSign } from "./exercise-parts";
 
 /** What every exercise screen gets. */
 type Common = {
@@ -37,10 +38,9 @@ type Common = {
 type ClipLoad = "loading" | "error" | "loaded";
 
 /**
- * How each clip that the learner played is loading. Until every one has loaded, the learner has
- * not seen it and could only guess, so the screen does not let them check: `waiting` while one
- * still loads, `broken` while one did not load. Playing another clip does not change that: a clip
- * stays "loading" or "error" until it is played again and loads ("Try again").
+ * How each clip on the screen is loading. Until every one has loaded, the learner has not seen it
+ * and could only guess, so the screen does not let them check: `loading` says so while one still
+ * loads, and `broken` is true while one did not load ("Try again" is on its picture).
  */
 function useClipLoads() {
     const [loads, setLoads] = useState<ReadonlyMap<string, ClipLoad>>(() => new Map());
@@ -50,28 +50,31 @@ function useClipLoads() {
         setLoads((old) => (old.get(slug) === load ? old : new Map(old).set(slug, load)));
     };
     const all = [...loads.values()];
-    const waitingFor = [...loads].filter(([, load]) => load === "loading").map(([slug]) => slug);
-    return { broken: all.includes("error"), waitingFor, watch };
+    const waiting = all.filter((load) => load === "loading").length;
+    return {
+        broken: all.includes("error"),
+        loading:
+            waiting === 0 ? null : `Wait for the ${all.length > 1 ? "clips" : "clip"} to load.`,
+        watch,
+    };
 }
 
-/**
- * What the screen says while a clip has not loaded yet. A clip that the learner left while it was
- * loading stops loading, so the screen names it: they play it again, or skip.
- */
-export function waitNote(
-    waitingFor: readonly string[],
-    playing: string | null,
-    clipName: (slug: string) => string,
-): string | null {
-    const left = waitingFor.filter((slug) => slug !== playing);
-    if (left.length === 0) return waitingFor.length > 0 ? "Wait for the clip to load." : null;
-    const names = left.map(clipName);
-    const list =
-        names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-    return `${list} did not finish loading. Play ${left.length === 1 ? "it" : "them"} again, or skip this question.`;
+/** "Pause" and "0.5×" for all the pictures of one question. The pictures repeat until a pause. */
+function usePictureSpeed() {
+    const [paused, setPaused] = useState(false);
+    const [slow, setSlow] = useState(false);
+    const controls = (
+        <div className="flex shrink-0 gap-2">
+            <Toggle pressed={paused} onPressedChange={setPaused}>
+                Pause
+            </Toggle>
+            <Toggle aria-label="0.5× speed" pressed={slow} onPressedChange={setSlow}>
+                0.5×
+            </Toggle>
+        </div>
+    );
+    return { speed: paused ? 0 : slow ? 0.5 : 1, controls };
 }
-
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function signOf(signs: Common["signs"], slug: string): LessonSign {
     const sign = signs.get(slug);
@@ -147,7 +150,7 @@ export function WhichSignScreen({
     onSkip,
 }: Common & { exercise: WhichSign }) {
     const [chosen, setChosen] = useState<string | null>(null);
-    const { broken, waitingFor, watch } = useClipLoads();
+    const { broken, loading, watch } = useClipLoads();
     return (
         <div className="grid gap-4">
             <ExerciseClip
@@ -174,14 +177,14 @@ export function WhichSignScreen({
                 waiting="Choose an answer first"
                 onCheck={() => chosen && onAnswer({ kind: "choice", choice: chosen })}
                 broken={broken}
-                loading={waitNote(waitingFor, exercise.sign, () => "The clip")}
+                loading={loading}
                 onSkip={onSkip}
             />
         </div>
     );
 }
 
-/** 2 "Which clip shows the word?": read the word, play the 4 clips, choose one. */
+/** 2 "Which clip shows the word?": read the word, watch the 4 avatars, choose one. */
 export function WhichClipScreen({
     exercise,
     signs,
@@ -191,25 +194,14 @@ export function WhichClipScreen({
     onSkip,
 }: Common & { exercise: WhichClip }) {
     const [chosen, setChosen] = useState<string | null>(null);
-    const { broken, waitingFor, watch } = useClipLoads();
-    /** Only one clip plays at a time. A new key plays it again from the start. */
-    const [playing, setPlaying] = useState<{ slug: string; key: number } | null>(null);
-    const name = (i: number) => `clip ${i + 1}`;
-    const playingIndex = playing ? exercise.options.indexOf(playing.slug) : -1;
+    const { speed, controls } = usePictureSpeed();
+    const { broken, loading, watch } = useClipLoads();
     return (
         <div className="grid gap-4">
-            <p>Play each clip. Pick the one that shows the word.</p>
-            {playing && (
-                <section aria-label={`Playing ${name(playingIndex)}`}>
-                    <ExerciseClip
-                        key={`${playing.slug}-${playing.key}`}
-                        sign={signOf(signs, playing.slug)}
-                        model={model}
-                        label={`The avatar signs ${name(playingIndex)}`}
-                        onStatus={watch(playing.slug)}
-                    />
-                </section>
-            )}
+            <div className="flex items-center justify-between gap-4">
+                <p>Pick the one that shows the word.</p>
+                {controls}
+            </div>
             <ChoiceList
                 legend={`Which clip shows “${signOf(signs, exercise.sign).word}”?`}
                 options={exercise.options.map((slug, i) => ({
@@ -219,12 +211,14 @@ export function WhichClipScreen({
                 chosen={chosen}
                 onChoose={setChosen}
                 disabled={locked}
-                extra={({ value }, i) => (
-                    <PlayButton
-                        name={name(i)}
-                        onPlay={() =>
-                            setPlaying((old) => ({ slug: value, key: (old?.key ?? 0) + 1 }))
-                        }
+                picture={({ value }, i) => (
+                    <ClipPicture
+                        sign={signOf(signs, value)}
+                        model={model}
+                        label={`The avatar signs clip ${i + 1}`}
+                        speed={speed}
+                        onStatus={watch(value)}
+                        onPress={locked ? undefined : () => setChosen(value)}
                     />
                 )}
             />
@@ -234,9 +228,7 @@ export function WhichClipScreen({
                 waiting="Choose a clip first"
                 onCheck={() => chosen && onAnswer({ kind: "choice", choice: chosen })}
                 broken={broken}
-                loading={waitNote(waitingFor, playing?.slug ?? null, (slug) =>
-                    capital(name(exercise.options.indexOf(slug))),
-                )}
+                loading={loading}
                 onSkip={onSkip}
             />
         </div>
@@ -251,6 +243,7 @@ function Tile({
     onClick,
     children,
     label,
+    picture,
 }: {
     pressed: boolean;
     matched: boolean;
@@ -258,8 +251,10 @@ function Tile({
     onClick: () => void;
     children: React.ReactNode;
     label: string;
+    /** Over the button, in the same tile. */
+    picture?: React.ReactNode;
 }) {
-    return (
+    const button = (
         <button
             type="button"
             aria-pressed={pressed}
@@ -267,7 +262,17 @@ function Tile({
             disabled={disabled}
             onClick={onClick}
             className={cn(
-                "flex min-h-20 w-full items-center justify-between gap-2 rounded-xl border-2 bg-card px-4 py-3 text-left text-lg font-bold focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default",
+                "flex min-h-14 w-full items-center justify-between gap-2 py-2 text-left text-lg font-bold focus-visible:outline-none disabled:cursor-default",
+                picture ? "px-2.5 sm:px-4" : "flex-1 px-4",
+            )}
+        >
+            {children}
+        </button>
+    );
+    return (
+        <div
+            className={cn(
+                "flex flex-col overflow-hidden rounded-xl border-2 bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring",
                 pressed
                     ? "border-primary bg-accent"
                     : matched
@@ -276,12 +281,13 @@ function Tile({
                       : "border-input",
             )}
         >
-            {children}
-        </button>
+            {picture}
+            {button}
+        </div>
     );
 }
 
-/** 3 "Match the pairs": tap a clip, then tap its word. */
+/** 3 "Match the pairs": tap an avatar, then tap its word. */
 export function MatchScreen({
     exercise,
     signs,
@@ -291,28 +297,21 @@ export function MatchScreen({
     onSkip,
 }: Common & { exercise: MatchPairs }) {
     const [picks, setPicks] = useState<MatchPicks>(NO_PICKS);
-    const { broken, waitingFor, watch } = useClipLoads();
-    const [playing, setPlaying] = useState<{ slug: string; key: number } | null>(null);
+    const { broken, loading, watch } = useClipLoads();
+    const { speed, controls } = usePictureSpeed();
     const clipName = (slug: string) => `Clip ${exercise.clips.indexOf(slug) + 1}`;
     const word = (slug: string) => signOf(signs, slug).word;
     const done = allPaired(picks, exercise);
     const count = Object.keys(picks.pairs).length;
     return (
         <div className="grid gap-4">
-            <p>Tap a clip, then tap its word. Tap a clip again to change its word.</p>
-            {playing && (
-                <section aria-label={`Playing ${clipName(playing.slug)}`}>
-                    <ExerciseClip
-                        key={`${playing.slug}-${playing.key}`}
-                        sign={signOf(signs, playing.slug)}
-                        model={model}
-                        label={`The avatar signs ${clipName(playing.slug)}`}
-                        onStatus={watch(playing.slug)}
-                    />
-                </section>
-            )}
-            <div className="grid grid-cols-2 gap-3">
-                <div role="group" aria-label="Clips" className="grid gap-3">
+            <div className="flex items-center justify-between gap-4">
+                <p>Tap a clip, then tap its word. Tap a clip again to change its word.</p>
+                {controls}
+            </div>
+            {/* The clips in a row and the words under them: on a phone, all are on one screen. */}
+            <div className="grid gap-4">
+                <div role="group" aria-label="Clips" className="grid grid-cols-3 gap-2 sm:gap-3">
                     {exercise.clips.map((slug) => {
                         const given = picks.pairs[slug];
                         return (
@@ -326,10 +325,22 @@ export function MatchScreen({
                                         ? clipName(slug)
                                         : `${clipName(slug)}, matched with ${word(given)}`
                                 }
-                                onClick={() => {
-                                    setPicks(pickClip(picks, slug));
-                                    setPlaying((old) => ({ slug, key: (old?.key ?? 0) + 1 }));
-                                }}
+                                onClick={() => setPicks(pickClip(picks, slug))}
+                                picture={
+                                    <ClipPicture
+                                        sign={signOf(signs, slug)}
+                                        model={model}
+                                        label={`The avatar signs ${clipName(slug)}`}
+                                        className="h-36"
+                                        speed={speed}
+                                        onStatus={watch(slug)}
+                                        onPress={
+                                            locked
+                                                ? undefined
+                                                : () => setPicks(pickClip(picks, slug))
+                                        }
+                                    />
+                                }
                             >
                                 <span className="grid gap-0.5">
                                     {clipName(slug)}
@@ -344,7 +355,7 @@ export function MatchScreen({
                         );
                     })}
                 </div>
-                <div role="group" aria-label="Words" className="grid gap-3">
+                <div role="group" aria-label="Words" className="grid gap-2 sm:grid-cols-3 sm:gap-3">
                     {exercise.words.map((slug) => {
                         const owner = clipOfWord(picks, slug);
                         return (
@@ -378,7 +389,7 @@ export function MatchScreen({
                 waiting="Match every clip first"
                 onCheck={() => onAnswer({ kind: "match", pairs: matchAnswer(picks) })}
                 broken={broken}
-                loading={waitNote(waitingFor, playing?.slug ?? null, clipName)}
+                loading={loading}
                 onSkip={onSkip}
             />
         </div>

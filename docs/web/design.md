@@ -160,10 +160,13 @@ pill. **Touch targets:** at least 44 × 44 px.
   | # | Type | What the learner does |
   |---|---|---|
   | 1 | Which sign is this? | Watch one avatar clip, choose the word from 4. |
-  | 2 | Which clip shows the word? | Read a word, play 4 clips, choose one. |
-  | 3 | Match the pairs | Tap a clip, then tap its word (3 pairs). |
+  | 2 | Which clip shows the word? | Read a word, watch 4 avatars, choose one. |
+  | 3 | Match the pairs | Tap an avatar, then tap its word (3 pairs). |
   | 4 | Sign it yourself | Copy the avatar to the camera (3 seconds). "Skip: I have no camera now" is always there. |
 
+- **Avatars in the answers:** in types 2 and 3, each answer has its own avatar, which repeats its
+  sign. A tap on the avatar chooses the answer. "Pause" and "0.5×" work for all of them. With
+  reduced motion, each avatar waits for its Play button. "Check" waits until all have loaded.
 - **Feedback:** "Correct!" (teal, tick, +2 XP) or "Not this time" (orange, shows
   the right answer and what was chosen, "Watch again" button). The wrong-answer
   text says: "That's OK. You will see this sign again later in this lesson."

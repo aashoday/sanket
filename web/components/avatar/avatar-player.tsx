@@ -39,6 +39,8 @@ type Props = {
     /** The address of the clip (`clipUrl`), or null if the sign has no clip yet. */
     clip: string | null;
     background?: string;
+    /** For a small picture: shows the avatar larger, without the hands at rest. */
+    close?: boolean;
     loop?: boolean;
     /** 1 is the speed of the signer, 0.5 is half. */
     speed?: number;
@@ -81,6 +83,7 @@ export function AvatarPlayer({
     model,
     clip,
     background = SIGNERS.noor.background,
+    close = false,
     loop = false,
     speed = 1,
     view = "front",
@@ -126,6 +129,7 @@ export function AvatarPlayer({
             model,
             clip,
             background,
+            close,
             signal: stop.signal,
             onLost,
         })
@@ -146,7 +150,7 @@ export function AvatarPlayer({
             opened?.dispose();
             setScene(null);
         };
-    }, [model, clip, background, open, attempt, onLost]);
+    }, [model, clip, background, close, open, attempt, onLost]);
 
     useEffect(() => latest.current.onStatus?.(status), [status]);
 
@@ -215,6 +219,8 @@ export function AvatarPlayer({
             {(status === "ready" || status === "paused") && (
                 <Button
                     size="lg"
+                    // More than one small picture can be on the screen.
+                    aria-label={close ? `Play: ${label}` : undefined}
                     className="absolute bottom-4 left-1/2 -translate-x-1/2"
                     onClick={() => {
                         play();
