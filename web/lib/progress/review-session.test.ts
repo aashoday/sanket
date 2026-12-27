@@ -31,6 +31,14 @@ describe("planReview", () => {
         ]);
     });
 
+    it("leaves out the signs that are not in the course before it takes the first ones", () => {
+        const due = ["x1", "x2", "x3", "x4", "x5", "a", "b"];
+        expect(planReview(due, COURSE, seededRandom(5)).map(({ sign }) => sign)).toEqual([
+            "a",
+            "b",
+        ]);
+    });
+
     it("works with a small course", () => {
         const [question] = planReview(["a"], ["a", "b"], seededRandom(3));
         expect([...question.options].sort()).toEqual(["a", "b"]);

@@ -20,10 +20,11 @@ vi.mock("../avatar/sign-clip", () => ({
 }));
 
 const TODAY = localDay(new Date());
-/** The bundled course has no clips yet. Here every sign has one, except "alright". */
+/** The bundled course has no clips yet. Here every sign has one, except these 5. */
+const NO_CLIP = ["alright", "how-are-you", "good-morning", "good-afternoon", "good-evening"];
 const SIGNS = BUNDLED_COURSE.signs.map(toLessonSign).map((sign) => ({
     ...sign,
-    clip: sign.slug === "alright" ? null : `/clips/${sign.slug}/1.glb`,
+    clip: NO_CLIP.includes(sign.slug) ? null : `/clips/${sign.slug}/1.glb`,
 }));
 const word = (slug: string) => SIGNS.find((sign) => sign.slug === slug)!.word;
 let saved: Map<string, string>;
@@ -176,15 +177,36 @@ it("runs a short review: +1 XP for each sign, and the review boxes move", async 
     expect(screen.getByText(/Nothing to look at again today/)).toBeTruthy();
 });
 
-it("can stop, and keeps the answers given so far", () => {
+it("can stop, and saves each answer once, with 1 XP", () => {
     open({ hello: seen(3), mother: seen(2) }, 7);
     fireEvent.click(button("Review 2 signs"));
     const radio = screen.getAllByRole("radio")[0];
     fireEvent.click(radio);
     fireEvent.click(button("Check"));
+    // The answer is given: there is no Check to press again, and the choices are locked.
+    expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+    fireEvent.click(radio);
     fireEvent.click(button("Stop the review"));
     expect(progress().xp).toBe(1);
+    expect(progress().xpByDay[TODAY]).toBe(1);
+    // The answered sign was seen today, so only the other one is still due.
     expect(screen.getByText(/1 sign is ready to look at again/)).toBeTruthy();
+    fireEvent.click(button("Review 1 sign"));
+    fireEvent.click(button("Stop the review"));
+    expect(progress().xp).toBe(1);
+});
+
+it("leaves out the signs it cannot ask before it takes the first 5", () => {
+    // The 7 most overdue signs cannot be asked: 2 left the course, and 5 have no clip.
+    open({
+        "gone-1": seen(30),
+        "gone-2": seen(29),
+        ...Object.fromEntries(NO_CLIP.map((slug, i) => [slug, seen(20 - i)])),
+        hello: seen(2),
+    });
+    fireEvent.click(button("Review 1 sign"));
+    expect(screen.getByRole("heading", { name: "Sign 1 of 1: which sign is this?" })).toBeTruthy();
+    expect(screen.getByRole("img").dataset.clip).toContain("/hello/");
 });
 
 it("leaves out a due sign that is no longer in the course", () => {
