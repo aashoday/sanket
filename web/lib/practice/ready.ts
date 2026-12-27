@@ -5,7 +5,5 @@
  */
 export const CHECKER_READY = process.env.CHECKER_READY === "yes";
 
-/** What is not finished on this site. Home and the info pages say it. */
-export const NOT_READY = CHECKER_READY
-    ? "The lessons are not ready yet."
-    : "The lessons and Practice are not ready yet.";
+/** What is not finished on this site, or null. Home and the info pages say it. */
+export const NOT_READY: string | null = CHECKER_READY ? null : "Practice is not ready yet.";

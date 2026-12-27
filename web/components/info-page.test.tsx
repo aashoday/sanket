@@ -91,10 +91,10 @@ describe("info pages", () => {
         expect(page.metadata.title).toBe(`${current[0]?.textContent} | Sanket`);
     });
 
-    // Remove this test together with the note in info-page.tsx (#210 and #208).
-    it.each(INFO_PAGES)("$href says that the lessons and Practice are not ready", ({ Page }) => {
+    // Remove this test together with the note in info-page.tsx (#208).
+    it.each(INFO_PAGES)("$href says that Practice is not ready", ({ Page }) => {
         const text = render(<Page />).container.textContent;
-        expect(text).toContain("The lessons and Practice are not ready yet");
+        expect(text).toContain("Practice is not ready yet");
     });
 
     it("gives the numbers of docs/web/curriculum.md", () => {

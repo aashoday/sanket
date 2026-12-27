@@ -1,0 +1,313 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { axe } from "vitest-axe";
+import { BUNDLED_COURSE } from "@/lib/content/client";
+import { courseOutline } from "@/lib/course-outline";
+import type { MatchPairs, SignIt, WhichClip, WhichSign } from "@/lib/lesson/plan";
+import { planLesson } from "@/lib/lesson/plan";
+import { seededRandom } from "@/lib/lesson/random";
+import { STORAGE_KEY } from "@/lib/progress/storage";
+import { ProgressProvider } from "../progress-provider";
+import type { LessonSign } from "./exercise-parts";
+import { MatchScreen, SignItScreen, WhichClipScreen, WhichSignScreen } from "./exercises";
+import { LessonRunner } from "./lesson-runner";
+
+vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
+// A fake clip: it shows which clip plays, and needs no 3D.
+vi.mock("../avatar/sign-clip", () => ({
+    SignClip: ({ clip, label }: { clip: string; label: string }) => (
+        <div role="img" aria-label={label} data-clip={clip} />
+    ),
+}));
+
+const saved = new Map<string, string>();
+beforeEach(() => {
+    saved.clear();
+    vi.stubGlobal("localStorage", {
+        getItem: (key: string) => saved.get(key) ?? null,
+        setItem: (key: string, value: string) => void saved.set(key, value),
+        removeItem: (key: string) => void saved.delete(key),
+    });
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    vi.stubGlobal("scrollTo", vi.fn());
+});
+afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+});
+
+const sign = (slug: string, change: Partial<LessonSign> = {}): LessonSign => ({
+    slug,
+    word: slug[0].toUpperCase() + slug.slice(1),
+    steps: [`Step for ${slug}`],
+    clip: `/${slug}.glb`,
+    includeClass: null,
+    ...change,
+});
+const SIGNS = new Map(
+    [sign("hello"), sign("thanks"), sign("sorry"), sign("please", { clip: null })].map((s) => [
+        s.slug,
+        s,
+    ]),
+);
+const common = { signs: SIGNS, model: "/noor.glb", locked: false, onAnswer: vi.fn() };
+const check = () => screen.getByRole("button", { name: "Check" }) as HTMLButtonElement;
+
+describe("Which sign is this?", () => {
+    const exercise: WhichSign = {
+        kind: "which-sign",
+        sign: "thanks",
+        options: ["hello", "thanks", "sorry", "please"],
+    };
+
+    it("shows the clip without the word, and 4 words as a radio group", async () => {
+        const { container } = render(<WhichSignScreen exercise={exercise} {...common} />);
+        const clip = screen.getByRole("img");
+        expect(clip.dataset.clip).toBe("/thanks.glb");
+        expect(clip.getAttribute("aria-label")).not.toContain("Thanks");
+        const group = screen.getByRole("group", { name: "Which sign is this?" });
+        expect(
+            within(group)
+                .getAllByRole("radio")
+                .map((radio) => radio.getAttribute("value")),
+        ).toEqual(exercise.options);
+        expect(check().disabled).toBe(true);
+        expect(screen.getByText("Choose an answer first")).toBeTruthy();
+        expect((await axe(container)).violations).toEqual([]);
+    });
+
+    it("chooses with a number key, says it in words, and checks", () => {
+        render(<WhichSignScreen exercise={exercise} {...common} />);
+        fireEvent.keyDown(screen.getByRole("radio", { name: "Hello" }), { key: "2" });
+        const chosen = screen.getByRole("radio", { name: "Thanks" }) as HTMLInputElement;
+        expect(chosen.checked).toBe(true);
+        expect(chosen.closest("label")?.textContent).toContain("Chosen");
+        fireEvent.keyDown(chosen, { key: "9" });
+        expect(chosen.checked).toBe(true);
+        fireEvent.click(check());
+        expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "thanks" });
+    });
+
+    it("can change nothing after the answer", () => {
+        render(<WhichSignScreen exercise={exercise} {...common} locked />);
+        expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+        fireEvent.keyDown(screen.getAllByRole("radio")[0], { key: "1" });
+        expect(
+            screen.getAllByRole("radio").some((radio) => (radio as HTMLInputElement).checked),
+        ).toBe(false);
+    });
+
+    it("says that the clip is not ready, without the steps that give the answer", () => {
+        render(<WhichSignScreen exercise={{ ...exercise, sign: "please" }} {...common} />);
+        expect(screen.getByText("The animation of this sign is not ready yet.")).toBeTruthy();
+        expect(screen.queryByText("Step for please")).toBeNull();
+        expect(screen.getAllByRole("radio")).toHaveLength(4);
+    });
+});
+
+describe("Which clip shows the word?", () => {
+    const exercise: WhichClip = {
+        kind: "which-clip",
+        sign: "sorry",
+        options: ["sorry", "hello", "please", "thanks"],
+    };
+
+    it("names the word, plays one clip at a time, and chooses a clip", async () => {
+        const { container } = render(<WhichClipScreen exercise={exercise} {...common} />);
+        expect(screen.getByRole("group", { name: "Which clip shows “Sorry”?" })).toBeTruthy();
+        expect(screen.queryByRole("img")).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 2" }));
+        expect(screen.getByRole("img").dataset.clip).toBe("/hello.glb");
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 4" }));
+        expect(screen.getAllByRole("img").map((img) => img.dataset.clip)).toEqual(["/thanks.glb"]);
+        expect((await axe(container)).violations).toEqual([]);
+
+        fireEvent.click(screen.getByRole("radio", { name: "Clip 1" }));
+        fireEvent.click(check());
+        expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "sorry" });
+    });
+
+    it("still works for a clip that is not ready", () => {
+        render(<WhichClipScreen exercise={exercise} {...common} />);
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 3" }));
+        expect(screen.getByText("The animation of this sign is not ready yet.")).toBeTruthy();
+    });
+});
+
+describe("Match the pairs", () => {
+    const exercise: MatchPairs = {
+        kind: "match",
+        signs: ["hello", "thanks", "sorry"],
+        clips: ["thanks", "sorry", "hello"],
+        words: ["hello", "sorry", "thanks"],
+    };
+
+    it("pairs a clip with a word, and says each pair in words", async () => {
+        const { container } = render(<MatchScreen exercise={exercise} {...common} />);
+        expect(screen.getByText("0 of 3 pairs matched")).toBeTruthy();
+        // A word needs a clip first.
+        expect((screen.getByRole("button", { name: "Hello" }) as HTMLButtonElement).disabled).toBe(
+            true,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Clip 1" }));
+        expect(screen.getByRole("button", { name: "Clip 1" }).getAttribute("aria-pressed")).toBe(
+            "true",
+        );
+        expect(screen.getByRole("img").dataset.clip).toBe("/thanks.glb");
+        expect(screen.getByText("Now tap the word for Clip 1.")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Thanks" }));
+        expect(screen.getByRole("button", { name: "Clip 1, matched with Thanks" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Thanks, matched with Clip 1" })).toBeTruthy();
+        expect(screen.getByText("1 of 3 pairs matched")).toBeTruthy();
+        expect(check().disabled).toBe(true);
+        expect((await axe(container)).violations).toEqual([]);
+    });
+
+    it("gives all pairs to the engine, also wrong ones", () => {
+        render(<MatchScreen exercise={exercise} {...common} />);
+        for (const [clip, word] of [
+            ["Clip 1", "Thanks"],
+            ["Clip 2", "Hello"],
+            ["Clip 3", "Sorry"],
+        ]) {
+            fireEvent.click(screen.getByRole("button", { name: clip }));
+            fireEvent.click(screen.getByRole("button", { name: word }));
+        }
+        fireEvent.click(check());
+        const [[answer]] = common.onAnswer.mock.calls;
+        expect(answer.kind).toBe("match");
+        expect([...answer.pairs].sort()).toEqual([
+            ["hello", "sorry"],
+            ["sorry", "hello"],
+            ["thanks", "thanks"],
+        ]);
+    });
+});
+
+describe("Sign it yourself", () => {
+    const exercise: SignIt = { kind: "sign-it", sign: "please" };
+
+    it("shows the word, the steps when there is no clip, and always a skip", async () => {
+        const onSkip = vi.fn();
+        const { container } = render(
+            <SignItScreen exercise={exercise} {...common} onSkip={onSkip} checkerReady={false} />,
+        );
+        expect(screen.getByText("Please")).toBeTruthy();
+        expect(screen.getByText("Step for please")).toBeTruthy();
+        expect(
+            screen.getByRole("heading", { name: "The camera check is not ready yet" }),
+        ).toBeTruthy();
+        expect((await axe(container)).violations).toEqual([]);
+        fireEvent.click(screen.getByRole("button", { name: "Skip: I have no camera now" }));
+        expect(onSkip).toHaveBeenCalledOnce();
+    });
+});
+
+describe("LessonRunner", () => {
+    const content = BUNDLED_COURSE;
+    const lesson = content.lessons.find(({ id }) => id === "greetings-1")!;
+    const signs = lesson.signs.map((slug) => content.signs.find((s) => s.slug === slug)!);
+    const clips = Object.fromEntries(lesson.signs.map((slug) => [slug, `/clips/${slug}.glb`]));
+    const word = (slug: string) => signs.find((s) => s.slug === slug)!.word;
+    const seed = 3;
+
+    const runLesson = async () => {
+        render(
+            <ProgressProvider>
+                <main>
+                    <LessonRunner
+                        units={courseOutline(content)}
+                        lesson={lesson}
+                        signs={signs}
+                        clips={clips}
+                        model="/noor.glb"
+                        checkerReady={false}
+                        random={seededRandom(seed)}
+                        now={() => new Date(2026, 11, 27, 10)}
+                    />
+                </main>
+            </ProgressProvider>,
+        );
+        await act(async () => {});
+    };
+
+    it("runs a whole lesson with right answers and saves it", async () => {
+        const plan = planLesson(lesson, signs, seededRandom(seed));
+        const kinds = new Set(plan.exercises.map(({ kind }) => kind));
+        expect(kinds).toEqual(new Set(["which-sign", "which-clip", "match", "sign-it"]));
+        await runLesson();
+
+        for (const [i, exercise] of plan.exercises.entries()) {
+            expect(screen.getByText(`${i + 1} of 8`)).toBeTruthy();
+            if (exercise.kind === "sign-it") {
+                fireEvent.click(screen.getByRole("button", { name: "Skip: I have no camera now" }));
+                continue;
+            }
+            if (exercise.kind === "which-sign") {
+                fireEvent.click(screen.getByRole("radio", { name: word(exercise.sign) }));
+            } else if (exercise.kind === "which-clip") {
+                const n = exercise.options.indexOf(exercise.sign) + 1;
+                fireEvent.click(screen.getByRole("radio", { name: `Clip ${n}` }));
+            } else {
+                for (const clip of exercise.clips) {
+                    fireEvent.click(
+                        screen.getByRole("button", {
+                            name: `Clip ${exercise.clips.indexOf(clip) + 1}`,
+                        }),
+                    );
+                    fireEvent.click(screen.getByRole("button", { name: word(clip) }));
+                }
+            }
+            fireEvent.click(check());
+            const heading = screen.getByRole("heading", { name: "Correct!" });
+            expect(document.activeElement).toBe(heading);
+            fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+        }
+
+        expect(screen.getByRole("heading", { name: "Lesson complete" })).toBeTruthy();
+        const progress = JSON.parse(saved.get(STORAGE_KEY)!);
+        expect(progress.lessons["greetings-1"]).toBe("2026-12-27");
+        expect(progress.xp).toBeGreaterThan(0);
+    });
+
+    it("shows the right answer after a wrong one, plays it again, and brings it back", async () => {
+        const plan = planLesson(lesson, signs, seededRandom(seed));
+        const first = plan.exercises[0] as WhichSign;
+        await runLesson();
+        const wrong = first.options.find((slug) => slug !== first.sign)!;
+        fireEvent.click(screen.getByRole("radio", { name: word(wrong) }));
+        fireEvent.click(check());
+        expect(screen.getByRole("heading", { name: "Not this time" })).toBeTruthy();
+        expect(screen.getByText(new RegExp(`You chose “${word(wrong)}”`))).toBeTruthy();
+        expect(screen.getByText("1 of 9")).toBeTruthy();
+
+        fireEvent.click(screen.getByRole("button", { name: "Watch again" }));
+        const again = screen.getByRole("img", { name: `The avatar signs “${word(first.sign)}”` });
+        expect(again.dataset.clip).toBe(`/clips/${first.sign}.glb`);
+
+        fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+        expect(screen.getByText("2 of 9")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "Watch again" })).toBeNull();
+    });
+
+    it("waits for the progress before it plans the lesson", () => {
+        // The server knows no progress, and the plan is random, so it shows only a short wait.
+        const html = renderToString(
+            <ProgressProvider>
+                <LessonRunner
+                    units={courseOutline(content)}
+                    lesson={lesson}
+                    signs={signs}
+                    clips={{}}
+                    model={null}
+                    checkerReady={false}
+                />
+            </ProgressProvider>,
+        );
+        expect(html).toContain("Getting the lesson ready…");
+        expect(html).not.toContain("of 8");
+    });
+});

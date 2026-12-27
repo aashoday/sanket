@@ -10,8 +10,14 @@ import { localDay } from "@/lib/progress/day";
 import { useProgress } from "../progress-provider";
 import { useChecker } from "./checker-provider";
 
-/** The Practice of one sign with the real camera and checker. */
-export function usePractice({ slug, includeClass }: PracticeSign) {
+/**
+ * The Practice of one sign with the real camera and checker. With `save: false` the result is not
+ * saved as Practice and gives no Practice XP: a lesson ("Sign it yourself") gives its own XP.
+ */
+export function usePractice(
+    { slug, includeClass }: Pick<PracticeSign, "slug" | "includeClass">,
+    { save = true }: { save?: boolean } = {},
+) {
     const { update } = useProgress();
     const checker = useChecker();
     const [{ capture, setVideo, practice }] = useState(() => {
@@ -22,6 +28,7 @@ export function usePractice({ slug, includeClass }: PracticeSign) {
             includeClass,
             release: freeCanvas,
             onResult: (outcome) => {
+                if (!save) return 0;
                 let earned = 0;
                 update((state) => {
                     const saved = savePractice(state, slug, outcome, localDay(new Date()));

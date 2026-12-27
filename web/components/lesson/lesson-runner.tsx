@@ -1,0 +1,227 @@
+"use client";
+
+import { X } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useMemo, useState } from "react";
+import type { Lesson, Sign } from "@/lib/content/schema";
+import type { OutlineLesson, OutlineUnit } from "@/lib/course-outline";
+import { feedbackText } from "@/lib/lesson/feedback";
+import { finishLesson, type LessonEarned } from "@/lib/lesson/finish";
+import { planLesson } from "@/lib/lesson/plan";
+import type { Random } from "@/lib/lesson/random";
+import {
+    currentExercise,
+    lessonResult,
+    startLesson,
+    stepLesson,
+    type Answer,
+    type LessonEvent,
+    type LessonState,
+} from "@/lib/lesson/run";
+import { exerciseHeading, lessonStep, signToWatch } from "@/lib/lesson/screen";
+import { localDay } from "@/lib/progress/day";
+import type { ProgressState } from "@/lib/progress/state";
+import { useProgress } from "../progress-provider";
+import { StateScreen } from "../state-screen";
+import { ExerciseClip, type LessonSign } from "./exercise-parts";
+import { MatchScreen, SignItScreen, WhichClipScreen, WhichSignScreen } from "./exercises";
+import { FeedbackCard } from "./feedback-card";
+import { LessonComplete } from "./lesson-complete";
+
+export type LessonRunnerProps = {
+    units: readonly OutlineUnit[];
+    lesson: Lesson;
+    /** Every sign of the lesson, as the content has it. */
+    signs: readonly Sign[];
+    /** The clip address of each sign that has one. */
+    clips: Readonly<Record<string, string>>;
+    /** The address of the avatar model, or null. */
+    model: string | null;
+    /** False if the files of the sign checker are not on this site. */
+    checkerReady: boolean;
+    /** Tests pass their own. The default is `Math.random`. */
+    random?: Random;
+    /** The local day. Tests pass their own. */
+    now?: () => Date;
+};
+
+const known = (state: ProgressState) =>
+    new Set(Object.keys(state.signs).filter((slug) => state.signs[slug].correct > 0));
+
+/** A lesson from its first exercise to "Lesson complete". */
+export function LessonRunner(props: LessonRunnerProps) {
+    const { ready } = useProgress();
+    // The plan is random, so the server cannot make it. It starts when the progress is loaded.
+    if (!ready) {
+        return (
+            <StateScreen mood="think" title={props.lesson.title} actions={null}>
+                <p role="status">Getting the lesson ready…</p>
+            </StateScreen>
+        );
+    }
+    return <Run {...props} />;
+}
+
+function Run({
+    units,
+    lesson,
+    signs,
+    clips,
+    model,
+    checkerReady,
+    random = Math.random,
+    now = () => new Date(),
+}: LessonRunnerProps) {
+    const progress = useProgress();
+    const [state, setState] = useState<LessonState>(() =>
+        startLesson(planLesson(lesson, signs, random)),
+    );
+    /** The signs that the learner knew before this lesson. */
+    const [before] = useState(() => known(progress.state));
+    const [finished, setFinished] = useState<{ state: ProgressState; earned: LessonEarned } | null>(
+        null,
+    );
+    const [watch, setWatch] = useState(0);
+
+    const bySlug = useMemo(
+        () =>
+            new Map<string, LessonSign>(
+                signs.map(({ slug, word, steps, includeClass }) => [
+                    slug,
+                    { slug, word, steps, includeClass, clip: clips[slug] ?? null },
+                ]),
+            ),
+        [signs, clips],
+    );
+    const word = useCallback((slug: string) => bySlug.get(slug)?.word ?? slug, [bySlug]);
+    const outline: OutlineLesson = useMemo(
+        () => ({
+            id: lesson.id,
+            title: lesson.title,
+            signs: lesson.signs.map((slug) => ({ slug, word: word(slug) })),
+        }),
+        [lesson, word],
+    );
+    const { update } = progress;
+
+    const send = useCallback(
+        (event: LessonEvent) => {
+            setWatch(0);
+            setState((old) => stepLesson(old, event));
+        },
+        [setState],
+    );
+    const onAnswer = useCallback((answer: Answer) => send({ type: "answer", answer }), [send]);
+
+    /** Continue and skip can end the lesson. Then the progress is saved, once. */
+    const move = (event: LessonEvent) => {
+        const next = stepLesson(state, event);
+        setWatch(0);
+        setState(next);
+        const result = lessonResult(next);
+        if (result === null) return;
+        let done: { state: ProgressState; earned: LessonEarned } | null = null;
+        update((old) => {
+            done = finishLesson(old, result, localDay(now()));
+            return done.state;
+        });
+        setFinished(done);
+    };
+
+    if (finished) {
+        const result = lessonResult(state)!;
+        return (
+            <LessonComplete
+                units={units}
+                lesson={outline}
+                state={finished.state}
+                earned={finished.earned}
+                today={localDay(now())}
+                missed={result.missed}
+                canPractise={
+                    checkerReady &&
+                    signs.some((sign) => sign.includeClass !== null && sign.practice)
+                }
+            />
+        );
+    }
+
+    const exercise = currentExercise(state);
+    if (exercise === null) return null;
+    const { number, total } = lessonStep(state);
+    const locked = state.phase.name === "feedback";
+    const feedback = feedbackText(state, word, before);
+    const colour =
+        units.find((unit) => unit.lessons.some(({ id }) => id === lesson.id))?.colour ?? "yellow";
+    const common = { signs: bySlug, model, locked, onAnswer };
+    const key = `exercise-${state.position}`;
+    const watched =
+        state.phase.name === "feedback" ? signToWatch(exercise, state.phase.missed) : null;
+    const watchSign = watched === null ? undefined : bySlug.get(watched);
+
+    return (
+        <div className="mx-auto grid max-w-2xl gap-5">
+            <div className="flex items-center gap-4">
+                <Link
+                    href="/learn"
+                    aria-label="Leave the lesson"
+                    className="grid size-target shrink-0 place-items-center rounded-full hover:bg-muted"
+                >
+                    <X aria-hidden="true" />
+                </Link>
+                <div
+                    aria-hidden="true"
+                    className="h-3 flex-1 overflow-hidden rounded-full bg-muted"
+                >
+                    <div
+                        className="h-full rounded-full bg-primary motion-safe:transition-[width]"
+                        style={{ width: `${((number - (locked ? 0 : 1)) / total) * 100}%` }}
+                    />
+                </div>
+                <p className="shrink-0 font-bold">
+                    <span className="sr-only">Exercise </span>
+                    {number} of {total}
+                </p>
+            </div>
+            <h1 className="text-3xl leading-tight font-extrabold">
+                {exerciseHeading(exercise, word)}
+            </h1>
+            {exercise.kind === "which-sign" ? (
+                <WhichSignScreen key={key} exercise={exercise} {...common} />
+            ) : exercise.kind === "which-clip" ? (
+                <WhichClipScreen key={key} exercise={exercise} {...common} />
+            ) : exercise.kind === "match" ? (
+                <MatchScreen key={key} exercise={exercise} {...common} />
+            ) : (
+                <SignItScreen
+                    key={key}
+                    exercise={exercise}
+                    {...common}
+                    checkerReady={checkerReady}
+                    onSkip={() => move({ type: "skip" })}
+                />
+            )}
+            {watch > 0 && watchSign && (
+                <section aria-label={`The sign for “${watchSign.word}”`}>
+                    <ExerciseClip
+                        key={watch}
+                        sign={watchSign}
+                        model={model}
+                        label={`The avatar signs “${watchSign.word}”`}
+                    />
+                </section>
+            )}
+            {feedback && (
+                <FeedbackCard
+                    key={`feedback-${state.position}`}
+                    text={feedback}
+                    colour={colour}
+                    onContinue={() => move({ type: "continue" })}
+                    onWatchAgain={
+                        watchSign?.clip && model ? () => setWatch((n) => n + 1) : undefined
+                    }
+                />
+            )}
+        </div>
+    );
+}
