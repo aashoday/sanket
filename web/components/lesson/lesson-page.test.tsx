@@ -44,6 +44,9 @@ afterEach(() => {
 it("runs the lesson when every sign has its clip", async () => {
     const props = runner(await open());
     expect(props?.model).toContain("/avatar/model/noor.glb");
+    expect(Object.keys(props?.models ?? {})).toEqual(["noor", "maya", "dev", "kiran", "ayaan"]);
+    expect(props?.hello?.clip).toContain("/avatar/clips/hello.glb");
+    expect(props?.hello?.reviewed).toBe(false);
     expect(Object.keys(props?.clips ?? {})).toEqual(
         content.lessons.find(({ id }) => id === "greetings-1")!.signs,
     );

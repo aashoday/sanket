@@ -178,6 +178,14 @@ pill. **Touch targets:** at least 44 × 44 px.
   lesson" is the next one that is not done, and "See all lessons" takes its
   place when all are done. "Practise these signs" opens Practice with only the
   signs of the lesson. It is not there when the camera can check none of them.
+- **Who signs:** Noor signs the first lesson. After each of the first four lessons, one more
+  signer joins: Maya, Dev, Kiran, then Ayaan. "Lesson complete" shows the new signer, who signs
+  "Hello". This signer signs the next lesson. When all five have joined, they take turns. One
+  signer signs the whole lesson. A repeated lesson brings nobody: its place in the course decides
+  who signs it, so repeats also take turns. The card of a new signer has the review chip of
+  "Hello". A learner who finished lessons before this feature does not see the earlier signers
+  join, because this is not saved. The rule is in
+  `web/lib/avatar/cast.ts` and needs no saved data: it follows from the finished lessons.
 
 ## The avatar and its view choices
 

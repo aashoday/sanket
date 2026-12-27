@@ -2,7 +2,8 @@
 
 import { cn } from "cn";
 import { Play } from "lucide-react";
-import { SIGNERS } from "@/lib/avatar/address";
+import { createContext, useContext } from "react";
+import { SIGNERS, type SignerId } from "@/lib/avatar/address";
 import type { PlayerState } from "@/lib/avatar/state";
 import { optionForKey } from "@/lib/lesson/screen";
 import type { LessonSign } from "@/lib/lesson/signs";
@@ -25,6 +26,9 @@ export type ClipProps = {
     onStatus?: (status: PlayerState["status"]) => void;
 };
 
+/** Who signs this lesson. It gives the background that belongs to the avatar. */
+export const LessonSigner = createContext<SignerId>("noor");
+
 /** The avatar of a sign, or a short note and the written steps while it has no clip. */
 export function ExerciseClip({
     sign,
@@ -34,6 +38,7 @@ export function ExerciseClip({
     steps = true,
     onStatus,
 }: ClipProps) {
+    const signer = useContext(LessonSigner);
     if (sign.clip === null || model === null) {
         return (
             <div className="flex items-center gap-4 rounded-2xl bg-stage p-4">
@@ -57,7 +62,7 @@ export function ExerciseClip({
             label={label}
             model={model}
             clip={sign.clip}
-            background={SIGNERS.noor.background}
+            background={SIGNERS[signer].background}
             autoPlay={autoPlay}
             onStatus={onStatus}
         />
