@@ -11,7 +11,9 @@ const LABELS: Record<TabKey, string> = {
 const TABS = Object.keys(LABELS) as TabKey[];
 const HEADINGS = ["Sign", "Lesson", "Clip version", "Status", "Reviewer", "Updated"];
 
-function SignTable({ signs }: { signs: Sign[] }) {
+type Select = (slug: string) => void;
+
+function SignTable({ signs, onSelect }: { signs: Sign[]; onSelect?: Select }) {
     if (signs.length === 0) return <p>No signs here.</p>;
     return (
         <div className="overflow-x-auto">
@@ -29,7 +31,13 @@ function SignTable({ signs }: { signs: Sign[] }) {
                     {signs.map((sign) => (
                         <tr key={sign.slug} className="border-t">
                             <th scope="row" className="p-2">
-                                {sign.word}
+                                <button
+                                    type="button"
+                                    className="underline"
+                                    onClick={() => onSelect?.(sign.slug)}
+                                >
+                                    {sign.word}
+                                </button>
                             </th>
                             <td className="p-2">
                                 {sign.lesson_signs.map((row) => row.lessons.title).join(", ") ||
@@ -50,7 +58,13 @@ function SignTable({ signs }: { signs: Sign[] }) {
 }
 
 /** `signs` is undefined while loading and null when the read failed. */
-export function SignsView({ signs }: { signs: Sign[] | null | undefined }) {
+export function SignsView({
+    signs,
+    onSelect,
+}: {
+    signs: Sign[] | null | undefined;
+    onSelect?: Select;
+}) {
     if (signs === undefined) return <p role="status">Loading the signs…</p>;
     if (signs === null) {
         return <p role="alert">Could not load the signs. Check your connection and reload.</p>;
@@ -67,7 +81,10 @@ export function SignsView({ signs }: { signs: Sign[] | null | undefined }) {
             </TabsList>
             {TABS.map((tab) => (
                 <TabsPanel key={tab} value={tab}>
-                    <SignTable signs={signs.filter((s) => tab === "all" || s.status === tab)} />
+                    <SignTable
+                        onSelect={onSelect}
+                        signs={signs.filter((s) => tab === "all" || s.status === tab)}
+                    />
                 </TabsPanel>
             ))}
         </Tabs>
