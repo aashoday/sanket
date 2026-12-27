@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { expect, it, vi } from "vitest";
 
-import { MAX_CLIP_BYTES, uploadClip } from "@/lib/maintainer/edit";
+import { contentChanged, MAX_CLIP_BYTES, uploadClip } from "@/lib/maintainer/edit";
 import type { Sign } from "@/lib/maintainer/signs";
 
 const sign = { slug: "hello", status: "draft", clip_version: 2, updated_at: "t" } as Sign;
@@ -40,4 +40,9 @@ it("does not replace the file of a sign that changed", async () => {
     const { client, upload } = fake([], "newer");
     expect(await uploadClip(client, sign, file)).toMatch(/changed/);
     expect(upload).not.toHaveBeenCalled();
+});
+
+it("sees a change of the content, not of the clip", () => {
+    expect(contentChanged(sign, { ...sign, clip_version: 3 })).toBe(false);
+    expect(contentChanged(sign, { ...sign, word: "Hi" })).toBe(true);
 });

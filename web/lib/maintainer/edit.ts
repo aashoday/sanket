@@ -60,5 +60,15 @@ export async function uploadClip(
         clip_file: name,
         clip_version: (sign.clip_version ?? 0) + 1,
     });
-    return failed && `The file was replaced, but the sign was not updated. Upload again. ${failed}`;
+    return (
+        failed &&
+        `The file was replaced, but the sign was not updated. Use "Back to draft" if needed, then upload again. ${failed}`
+    );
+}
+
+/** True when a field of the editor differs between two reads of a sign. */
+export function contentChanged(before: Sign, after: Sign): boolean {
+    const content = (s: Sign) =>
+        JSON.stringify([s.word, s.steps, s.regional_note, s.include_class, s.practice]);
+    return content(before) !== content(after);
 }

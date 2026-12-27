@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { Changes } from "@/lib/maintainer/edit";
+import { contentChanged, type Changes } from "@/lib/maintainer/edit";
 import type { Sign } from "@/lib/maintainer/signs";
 
 type Props = {
@@ -11,11 +11,14 @@ type Props = {
     busy: boolean;
     onSave: (changes: Changes) => void;
     onUpload: (file: File) => void;
+    onDiscard?: () => void;
 };
 
 const FIELD = "rounded-lg border p-2";
 
-export function SignEditor({ sign, busy, onSave, onUpload }: Props) {
+export function SignEditor({ sign, busy, onSave, onUpload, onDiscard }: Props) {
+    const [base] = useState(sign);
+    const changed = contentChanged(base, sign);
     const [word, setWord] = useState(sign.word);
     const [steps, setSteps] = useState(sign.steps.join("\n"));
     const [note, setNote] = useState(sign.regional_note ?? "");
@@ -86,7 +89,16 @@ export function SignEditor({ sign, busy, onSave, onUpload }: Props) {
                     </p>
                 )}
                 <div>
-                    <Button disabled={busy} onClick={save}>
+                    {changed && (
+                        <p role="alert">
+                            Someone else changed this sign. Copy what you need, then discard your
+                            edits.{" "}
+                            <Button variant="outline" onClick={onDiscard}>
+                                Discard my edits
+                            </Button>
+                        </p>
+                    )}
+                    <Button disabled={busy || changed} onClick={save}>
                         Save
                     </Button>
                 </div>

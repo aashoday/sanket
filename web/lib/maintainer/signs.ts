@@ -20,11 +20,23 @@ export type Sign = {
 const COLUMNS =
     "slug,word,include_class,practice,steps,clip_version,regional_note,status,reviewer,updated_at,lesson_signs(lessons(title))";
 
+/** The API gives at most 1000 rows for each request. */
+const PAGE = 1000;
+
 /** Null when the signs could not be read. */
 export async function readSigns(client: SupabaseClient): Promise<Sign[] | null> {
+    const signs: Sign[] = [];
     try {
-        const { data, error } = await client.from("signs").select(COLUMNS).order("slug");
-        return error ? null : (data as unknown as Sign[]);
+        for (let from = 0; ; from += PAGE) {
+            const { data, error } = await client
+                .from("signs")
+                .select(COLUMNS)
+                .order("slug")
+                .range(from, from + PAGE - 1);
+            if (error) return null;
+            signs.push(...(data as unknown as Sign[]));
+            if (data.length < PAGE) return signs;
+        }
     } catch {
         return null;
     }
