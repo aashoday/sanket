@@ -398,7 +398,9 @@ The text is in `web/app/(site)/`. The numbers follow [curriculum.md](curriculum.
 - **Privacy:** the camera video never leaves the device; MediaPipe tries
   to send usage and speed data to Google, and the site blocks it; no account for learners; progress is only in
   the browser; the server holds the course, the team accounts and the review log.
-  Save, load and delete are added with their screens (#214).
+  On the Progress page the learner can save a copy, load it in another browser or on
+  another device, and delete everything. The copy is a file on the learner's device; we
+  do not get it.
 - **Limits:** Sanket can be wrong; single signs only; 40 signs for now; no check of
   facial expressions; signs differ by place; the avatar can be wrong; what "Reviewed
   by a signer" means; tips for best results.
