@@ -29,3 +29,10 @@ it("warns and locks the upload when the sign is not a draft", () => {
     expect(html("approved")).not.toContain('type="file"');
     expect(html("approved")).toContain("back to draft");
 });
+
+it("locks every field while busy", () => {
+    const busy = renderToStaticMarkup(
+        <SignEditor sign={sign} busy onSave={() => {}} onUpload={() => {}} />,
+    );
+    expect(busy).toContain('<fieldset disabled=""');
+});

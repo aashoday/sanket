@@ -37,65 +37,75 @@ export function SignEditor({ sign, busy, onSave, onUpload }: Props) {
 
     return (
         <section aria-label={`Edit ${sign.word}`} className="grid gap-3 rounded-2xl border p-4">
-            <label className="grid gap-1">
-                Word
-                <input className={FIELD} value={word} onChange={(e) => setWord(e.target.value)} />
-            </label>
-            <label className="grid gap-1">
-                Steps (one on each line)
-                <textarea
-                    className={FIELD}
-                    rows={4}
-                    value={steps}
-                    onChange={(e) => setSteps(e.target.value)}
-                />
-            </label>
-            <label className="grid gap-1">
-                Regional note
-                <input className={FIELD} value={note} onChange={(e) => setNote(e.target.value)} />
-            </label>
-            <label className="grid gap-1">
-                INCLUDE class
-                <input
-                    className={FIELD}
-                    value={include}
-                    onChange={(e) => setInclude(e.target.value)}
-                />
-            </label>
-            <label className="flex gap-2">
-                <input
-                    type="checkbox"
-                    checked={practice}
-                    onChange={(e) => setPractice(e.target.checked)}
-                />
-                Practice
-            </label>
-            {!draft && (
-                <p>
-                    A change of the word, steps, note or clip sends this sign back to draft. To
-                    replace the clip, use &quot;Back to draft&quot; first.
-                </p>
-            )}
-            <div>
-                <Button disabled={busy} onClick={save}>
-                    Save
-                </Button>
-            </div>
-            {draft && (
+            <fieldset disabled={busy} className="grid gap-3">
                 <label className="grid gap-1">
-                    Upload a clip (.glb, at most 5 MB)
+                    Word
                     <input
-                        type="file"
-                        accept=".glb"
-                        disabled={busy}
-                        onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            e.target.value = "";
-                            if (file) onUpload(file);
-                        }}
+                        className={FIELD}
+                        value={word}
+                        onChange={(e) => setWord(e.target.value)}
                     />
                 </label>
-            )}
+                <label className="grid gap-1">
+                    Steps (one on each line)
+                    <textarea
+                        className={FIELD}
+                        rows={4}
+                        value={steps}
+                        onChange={(e) => setSteps(e.target.value)}
+                    />
+                </label>
+                <label className="grid gap-1">
+                    Regional note
+                    <input
+                        className={FIELD}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                    />
+                </label>
+                <label className="grid gap-1">
+                    INCLUDE class
+                    <input
+                        className={FIELD}
+                        value={include}
+                        onChange={(e) => setInclude(e.target.value)}
+                    />
+                </label>
+                <label className="flex gap-2">
+                    <input
+                        type="checkbox"
+                        checked={practice}
+                        onChange={(e) => setPractice(e.target.checked)}
+                    />
+                    Practice
+                </label>
+                {!draft && (
+                    <p>
+                        A change of the word, steps, note or clip sends this sign back to draft. To
+                        replace the clip, use &quot;Back to draft&quot; first.
+                    </p>
+                )}
+                <div>
+                    <Button disabled={busy} onClick={save}>
+                        Save
+                    </Button>
+                </div>
+                {draft && (
+                    <label className="grid gap-1">
+                        Upload a clip (.glb, at most 5 MB)
+                        <input
+                            type="file"
+                            accept=".glb"
+                            disabled={busy}
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = "";
+                                if (file) onUpload(file);
+                            }}
+                        />
+                    </label>
+                )}
+            </fieldset>
         </section>
     );
 }
