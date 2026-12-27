@@ -328,6 +328,8 @@ function SignItCamera({
             onRecord={practice.record}
             hint={state.step === "camera" && state.handsHidden ? HANDS_HIDDEN : null}
             busy={state.step === "loading" ? "Getting ready…" : undefined}
+            // A link to Learn would close the lesson and lose its answers. "Skip" is under it.
+            leave={false}
         >
             {state.step === "checking" ? (
                 <Button size="lg" className="min-h-14 text-lg" disabled>

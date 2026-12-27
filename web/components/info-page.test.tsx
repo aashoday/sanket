@@ -92,11 +92,14 @@ describe("info pages", () => {
         expect(page.metadata.title).toBe(`${current[0]?.textContent} | Sanket`);
     });
 
-    // Remove this test together with the note in info-page.tsx (#208).
-    it.each(INFO_PAGES)("$href says that Practice is not ready", ({ Page }) => {
-        const text = render(<Page />).container.textContent;
-        expect(text).toContain("Practice is not ready yet");
-    });
+    // Remove this test together with the note in info-page.tsx and on Home (#219 and #208).
+    it.each([...INFO_PAGES, { href: "/", Page: Home }])(
+        "$href says that some lessons and Practice are not ready",
+        ({ Page }) => {
+            const text = render(<Page />).container.textContent;
+            expect(text).toContain("Some lessons and Practice are not ready yet.");
+        },
+    );
 
     it("gives the numbers of docs/web/curriculum.md", () => {
         const table = readFileSync(webFile("../docs/web/curriculum.md"), "utf8")

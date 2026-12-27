@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { reviewChip } from "@/lib/content/rules";
 import type { Lesson, Sign } from "@/lib/content/schema";
 import type { OutlineLesson, OutlineUnit } from "@/lib/course-outline";
 import { feedbackText } from "@/lib/lesson/feedback";
@@ -23,6 +24,7 @@ import { localDay } from "@/lib/progress/day";
 import type { ProgressState } from "@/lib/progress/state";
 import { useProgress } from "../progress-provider";
 import { StateScreen } from "../state-screen";
+import { ReviewChip } from "../ui/review-chip";
 import { ExerciseClip, type LessonSign } from "./exercise-parts";
 import { MatchScreen, SignItScreen, WhichClipScreen, WhichSignScreen } from "./exercises";
 import { FeedbackCard } from "./feedback-card";
@@ -192,6 +194,10 @@ function Run({
                     <span className="sr-only">Exercise </span>
                     {number} of {total}
                 </p>
+            </div>
+            {/* As on the course map: the lesson is reviewed when a signer approved every sign. */}
+            <div>
+                <ReviewChip reviewed={signs.every((sign) => reviewChip(sign).reviewed)} />
             </div>
             <h1
                 ref={heading}
