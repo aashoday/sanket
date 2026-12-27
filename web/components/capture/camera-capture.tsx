@@ -108,6 +108,11 @@ type ViewProps<T> = {
     busy?: string;
     /** Comes in the place of the hint line and the button, for example the result. */
     children?: ReactNode;
+    /**
+     * Show a link to Learn on the camera cards. A lesson turns it off: leaving would lose its
+     * answers, and the lesson has its own "Skip".
+     */
+    leave?: boolean;
 };
 
 /** A message in place of the camera picture, with what the learner can do now. */
@@ -144,6 +149,7 @@ export function CaptureView<T>({
     hint,
     busy,
     children,
+    leave = true,
 }: ViewProps<T>) {
     const live = ["ready", "countdown", "recording"].includes(state.status);
     const error = state.status in ERRORS ? ERRORS[state.status as keyof typeof ERRORS] : null;
@@ -159,12 +165,14 @@ export function CaptureView<T>({
                             <Button size="lg" onClick={onStart}>
                                 {error.retry}
                             </Button>
-                            <Link
-                                href="/learn"
-                                className={buttonVariants({ variant: "outline", size: "lg" })}
-                            >
-                                {error.other}
-                            </Link>
+                            {leave && (
+                                <Link
+                                    href="/learn"
+                                    className={buttonVariants({ variant: "outline", size: "lg" })}
+                                >
+                                    {error.other}
+                                </Link>
+                            )}
                         </>
                     }
                 >

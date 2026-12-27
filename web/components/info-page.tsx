@@ -53,13 +53,11 @@ export function InfoPage({ href, title, intro, children }: InfoPageProps) {
                         <p className="mt-3 text-lg md:text-xl">{intro}</p>
                     </div>
                 </div>
-                {/* It goes away when the checker is on the site (#208). */}
-                {NOT_READY && (
-                    <p className="mt-6 rounded-lg border p-3">
-                        <strong>Sanket is not finished.</strong> {NOT_READY} These pages tell you
-                        how everything will work.
-                    </p>
-                )}
+                {/* Remove this note when every lesson has its clips (#219) and the checker is on the site (#208). */}
+                <p className="mt-6 rounded-lg border p-3">
+                    <strong>Sanket is not finished.</strong> {NOT_READY} These pages tell you how
+                    everything will work.
+                </p>
                 <div className="mt-8">{children}</div>
             </div>
         </div>

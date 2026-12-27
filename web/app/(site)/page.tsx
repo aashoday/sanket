@@ -66,12 +66,10 @@ export default function Home() {
                 <p className="mt-5">Free and open source. No account.</p>
             </TailHero>
 
-            {/* It goes away when the checker is on the site (#208). */}
-            {NOT_READY && (
-                <p className="mt-8 rounded-lg border p-3">
-                    <strong>Sanket is not finished.</strong> {NOT_READY}
-                </p>
-            )}
+            {/* Remove this note when every lesson has its clips (#219) and the checker is on the site (#208). */}
+            <p className="mt-8 rounded-lg border p-3">
+                <strong>Sanket is not finished.</strong> {NOT_READY}
+            </p>
 
             <div className="mt-8 grid gap-5 text-night [--focus:#11216b] lg:grid-cols-[7fr_5fr]">
                 <section className="flex flex-col justify-between gap-6 rounded-xl bg-saffron p-6 md:flex-row md:items-end md:p-8 lg:flex-col lg:items-start">

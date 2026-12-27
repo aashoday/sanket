@@ -19,13 +19,14 @@ vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
 // The camera check of "Sign it yourself", without a camera or a checker.
 const practice = vi.hoisted(() => ({
     state: { step: "camera", handsHidden: false } as PracticeState,
+    camera: { status: "ready", tooDark: false } as { status: string; tooDark?: boolean },
     options: [] as unknown[],
 }));
 vi.mock("../practice/use-practice", () => ({
     usePractice: (_sign: unknown, options: unknown) => {
         practice.options.push(options);
         return {
-            camera: { status: "ready", tooDark: false },
+            camera: practice.camera,
             state: practice.state,
             practice: { turnOn: vi.fn(), record: vi.fn(), retryChecker: vi.fn() },
             videoRef: () => {},
@@ -43,6 +44,7 @@ const saved = new Map<string, string>();
 beforeEach(() => {
     saved.clear();
     practice.state = { step: "camera", handsHidden: false };
+    practice.camera = { status: "ready", tooDark: false };
     practice.options = [];
     vi.stubGlobal("localStorage", {
         getItem: (key: string) => saved.get(key) ?? null,
@@ -258,6 +260,26 @@ describe("Sign it yourself", () => {
         expect(onAnswer).toHaveBeenCalledOnce();
     });
 
+    it.each(["asking", "blocked"])(
+        "does not leave the lesson from the camera card (%s), and can skip",
+        (status) => {
+            practice.camera = { status };
+            const onSkip = vi.fn();
+            const { container } = render(
+                <SignItScreen exercise={exercise} {...ready} onSkip={onSkip} checkerReady />,
+            );
+            expect(
+                screen.getByRole("heading", {
+                    name: status === "asking" ? "Sanket needs your camera" : "Camera is blocked",
+                }),
+            ).toBeTruthy();
+            expect(container.querySelector('a[href="/learn"]')).toBeNull();
+            expect(screen.queryByRole("link")).toBeNull();
+            fireEvent.click(screen.getByRole("button", { name: "Skip: I have no camera now" }));
+            expect(onSkip).toHaveBeenCalledOnce();
+        },
+    );
+
     it("says when the checker cannot see both hands", () => {
         practice.state = { step: "camera", handsHidden: true };
         render(<SignItScreen exercise={exercise} {...ready} onSkip={vi.fn()} checkerReady />);
@@ -273,14 +295,14 @@ describe("LessonRunner", () => {
     const word = (slug: string) => signs.find((s) => s.slug === slug)!.word;
     const seed = 3;
 
-    const runLesson = async () => {
+    const runLesson = async (lessonSigns = signs) => {
         render(
             <ProgressProvider>
                 <main>
                     <LessonRunner
                         units={courseOutline(content)}
                         lesson={lesson}
-                        signs={signs}
+                        signs={lessonSigns}
                         clips={clips}
                         model="/noor.glb"
                         checkerReady={false}
@@ -353,6 +375,21 @@ describe("LessonRunner", () => {
         fireEvent.click(screen.getByRole("button", { name: "Continue" }));
         expect(screen.getByText("2 of 9")).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Watch again" })).toBeNull();
+    });
+
+    it("says that a signer has not reviewed the signs of the lesson yet", async () => {
+        await runLesson();
+        expect(screen.getByText("Not yet reviewed by a fluent signer")).toBeTruthy();
+        expect(screen.queryByText("Reviewed by a signer")).toBeNull();
+    });
+
+    it("says when a signer approved every sign of the lesson", async () => {
+        await runLesson(signs.map((sign) => ({ ...sign, status: "approved" as const })));
+        expect(screen.getByText("Reviewed by a signer")).toBeTruthy();
+        cleanup();
+        // One sign that is not approved yet is enough for the grey chip.
+        await runLesson(signs.map((sign, i) => ({ ...sign, status: i ? "approved" : "draft" })));
+        expect(screen.getByText("Not yet reviewed by a fluent signer")).toBeTruthy();
     });
 
     it("waits for the progress before it plans the lesson", () => {
