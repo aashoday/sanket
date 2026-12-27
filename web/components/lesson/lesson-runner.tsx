@@ -31,6 +31,7 @@ import { ExerciseClip, LessonSigner, type LessonSign } from "./exercise-parts";
 import { MatchScreen, SignItScreen, WhichClipScreen, WhichSignScreen } from "./exercises";
 import { FeedbackCard } from "./feedback-card";
 import { LessonComplete } from "./lesson-complete";
+import type { Hello } from "./new-signer";
 
 export type LessonRunnerProps = {
     units: readonly OutlineUnit[];
@@ -43,8 +44,8 @@ export type LessonRunnerProps = {
     model: string | null;
     /** The avatar models of the other signers. Without the one of a signer, Noor signs. */
     models?: Readonly<Partial<Record<SignerId, string>>>;
-    /** The address of the clip of "Hello", for a signer who joins. */
-    hello?: string | null;
+    /** The clip of "Hello", for a signer who joins. Null if it has none. */
+    hello?: Hello | null;
     /** False if the files of the sign checker are not on this site. */
     checkerReady: boolean;
     /** Tests pass their own. The default is `Math.random`. */
@@ -80,7 +81,13 @@ export function LessonRunner(props: LessonRunnerProps) {
 /** The lesson with its signer: the same one to the end, also after the lesson is saved. */
 function SignedRun(props: LessonRunnerProps) {
     const { state } = useProgress();
-    const [next] = useState(() => signerFor(state));
+    const [next] = useState(() =>
+        signerFor(
+            state,
+            props.lesson.id,
+            props.units.flatMap(({ lessons }) => lessons.map(({ id }) => id)),
+        ),
+    );
     const model = props.models?.[next];
     return (
         <LessonSigner value={model ? next : "noor"}>

@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { modelUrl, SIGNERS, type SignerId } from "@/lib/avatar/address";
 import { clipUrl } from "@/lib/content/client";
 import { getCourse } from "@/lib/content/course-server";
+import { reviewChip } from "@/lib/content/rules";
 import type { Content } from "@/lib/content/schema";
 import { courseOutline, COURSE_UNITS } from "@/lib/course-outline";
 import { MAX_SIGNS, MIN_SIGNS } from "@/lib/lesson/plan";
@@ -83,7 +84,8 @@ export default async function LessonPage({ params }: PageProps<"/learn/[lesson]"
             modelUrl(signer) ?? undefined,
         ]),
     );
-    const hello = content.signs.find(({ slug }) => slug === "hello")?.clip;
+    const greeting = content.signs.find(({ slug }) => slug === "hello");
+    const hello = greeting?.clip ? clipUrl(greeting.slug, greeting.clip.version) : null;
     return (
         <CheckerProvider>
             <LessonRunner
@@ -93,7 +95,11 @@ export default async function LessonPage({ params }: PageProps<"/learn/[lesson]"
                 clips={clips}
                 model={model}
                 models={models}
-                hello={hello ? clipUrl("hello", hello.version) : null}
+                hello={
+                    greeting && hello
+                        ? { clip: hello, reviewed: reviewChip(greeting).reviewed }
+                        : null
+                }
                 checkerReady={CHECKER_READY}
             />
         </CheckerProvider>
