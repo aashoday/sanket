@@ -6,7 +6,12 @@ exercise screens (#210) and the feedback and lesson-complete screens (#211) buil
 
 ## The plan: `planLesson(lesson, signs, random)`
 
-A lesson has 4 to 6 signs and always 8 exercises. The mix:
+A lesson has 4 to 6 signs and always 8 exercises. The lesson page runs a lesson only when every
+sign has its avatar clip and the avatar model is set. Until then it says "This lesson is not ready
+yet", and nothing is scored: the learner would only guess. The written steps cannot stand in for a
+clip, because in "Which sign is this?" they give the word away.
+
+The mix:
 
 | Type | How many |
 |---|---|

@@ -301,6 +301,9 @@ describe("LessonRunner", () => {
 
         for (const [i, exercise] of plan.exercises.entries()) {
             expect(screen.getByText(`${i + 1} of 8`)).toBeTruthy();
+            // After Continue or Skip, the focus is on the heading of the new exercise.
+            if (i > 0)
+                expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
             if (exercise.kind === "sign-it") {
                 fireEvent.click(screen.getByRole("button", { name: "Skip: I have no camera now" }));
                 continue;

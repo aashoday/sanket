@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Lesson, Sign } from "@/lib/content/schema";
 import type { OutlineLesson, OutlineUnit } from "@/lib/course-outline";
 import { feedbackText } from "@/lib/lesson/feedback";
@@ -104,6 +104,16 @@ function Run({
     );
     const { update } = progress;
 
+    // After Continue or Skip, the next exercise replaces the focused button. Move the focus to its
+    // heading, so a screen reader reads the new question. The first exercise keeps the page focus.
+    const heading = useRef<HTMLHeadingElement>(null);
+    const shown = useRef(state.position);
+    useEffect(() => {
+        if (shown.current === state.position) return;
+        shown.current = state.position;
+        heading.current?.focus();
+    }, [state.position]);
+
     const send = useCallback(
         (event: LessonEvent) => {
             setWatch(0);
@@ -183,7 +193,11 @@ function Run({
                     {number} of {total}
                 </p>
             </div>
-            <h1 className="text-3xl leading-tight font-extrabold">
+            <h1
+                ref={heading}
+                tabIndex={-1}
+                className="text-3xl leading-tight font-extrabold outline-none!"
+            >
                 {exerciseHeading(exercise, word)}
             </h1>
             {exercise.kind === "which-sign" ? (

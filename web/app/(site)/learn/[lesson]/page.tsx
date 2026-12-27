@@ -18,24 +18,31 @@ export const revalidate = 3600;
 export const generateStaticParams = () =>
     COURSE_UNITS.flatMap(({ lessons }) => lessons.map(({ id }) => ({ lesson: id })));
 
-/** The lesson and its signs, or null if the course has no lesson with this id. */
-function findLesson(content: Content, id: string) {
+/**
+ * The lesson and its signs, or null if the course has no lesson with this id. The lesson is
+ * playable only if the learner can see every sign: each exercise scores what the learner saw.
+ */
+function findLesson(content: Content, id: string, model: string | null) {
     const lesson = content.lessons.find((item) => item.id === id);
     if (!lesson) return null;
     const signs = lesson.signs.flatMap(
         (slug) => content.signs.find((sign) => sign.slug === slug) ?? [],
     );
     // The lesson engine needs 4 to 6 signs that all exist. Content checks catch this before.
+    // A sign without its avatar clip cannot be asked: its written steps would give the word away.
     const playable =
         signs.length === lesson.signs.length &&
         signs.length >= MIN_SIGNS &&
-        signs.length <= MAX_SIGNS;
+        signs.length <= MAX_SIGNS &&
+        model !== null &&
+        signs.every(({ clip }) => clip !== null);
     return { lesson, signs, playable };
 }
 
 async function load(params: PageProps<"/learn/[lesson]">["params"]) {
     const [{ lesson: id }, { content }] = await Promise.all([params, getCourse()]);
-    return { content, found: findLesson(content, id) };
+    const model = modelUrl("noor");
+    return { content, model, found: findLesson(content, id, model) };
 }
 
 export async function generateMetadata({
@@ -46,7 +53,7 @@ export async function generateMetadata({
 }
 
 export default async function LessonPage({ params }: PageProps<"/learn/[lesson]">) {
-    const { content, found } = await load(params);
+    const { content, model, found } = await load(params);
     if (!found) notFound();
     const { lesson, signs, playable } = found;
     if (!playable) {
@@ -77,7 +84,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[lesson]"
                 lesson={lesson}
                 signs={signs}
                 clips={clips}
-                model={modelUrl("noor")}
+                model={model}
                 checkerReady={CHECKER_READY}
             />
         </CheckerProvider>
