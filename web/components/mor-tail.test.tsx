@@ -60,3 +60,20 @@ it("stops the eyes when the learner asks for less motion while the page is open"
     fireEvent.pointerMove(window, { clientX: -300, clientY: 0 });
     expect(eyes()).toBe(before);
 });
+
+it("lights the new feathers one after the other, and has no controls then", () => {
+    const greetings = COURSE_UNITS[0].signs.map(({ slug }) => slug);
+    const fresh = greetings.slice(1, 6);
+    render(<MorTail units={COURSE_UNITS} learned={new Set(greetings.slice(0, 6))} fresh={fresh} />);
+    expect(screen.getByRole("img").getAttribute("aria-label")).toContain("6 of 40");
+    const times = [...screen.getByRole("img").querySelectorAll<SVGElement>('[style*="--at"]')]
+        .map((feather) => Number.parseInt(feather.style.getPropertyValue("--at"), 10))
+        .sort((a, b) => a - b);
+    expect(times).toHaveLength(5);
+    expect(new Set(times).size).toBe(5);
+    expect(times[0]).toBe(950);
+    // Mor celebrates at 2350.
+    expect(times[4]).toBeLessThan(2350);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+});

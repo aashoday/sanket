@@ -120,7 +120,8 @@ pill. **Touch targets:** at least 44 × 44 px.
   that can vibrate. A Deaf learner can use vibration without sound.
 - There are no sound files. `web/lib/sound.ts` makes the notes, all from one five-note scale.
 - Each feather on Home has its own note. A wrong answer is two soft notes, never a buzzer.
-- `/dev/components` plays every sound.
+- `/dev/components` plays every sound. `/dev/lesson` runs a lesson with the
+  feedback and "Lesson complete" screens. It saves nothing.
 
 ## Navigation and layout
 
@@ -166,9 +167,17 @@ pill. **Touch targets:** at least 44 × 44 px.
 - **Feedback:** "Correct!" (teal, tick, +2 XP) or "Not this time" (orange, shows
   the right answer and what was chosen, "Watch again" button). The wrong-answer
   text says: "That's OK. You will see this sign again later in this lesson."
-  Nothing is lost for a wrong answer.
+  Nothing is lost for a wrong answer. If the sign does not come again, the text
+  stops after "That's OK." "Continue" is always there. The feather of a sign
+  lights at its first right answer. "I'm not sure" (grey) is the third feedback,
+  only for "Sign it yourself". The focus moves to the heading, so a screen
+  reader reads the result.
 - **Lesson complete:** XP earned, signs learned, days in a row, daily goal ring,
-  the list of signs, "Next lesson" and "Practise these signs".
+  the list of signs, "Next lesson" and "Practise these signs". The new feathers
+  light one after the other in Mor's tail. A new badge also shows here. "Next
+  lesson" is the next one that is not done, and "See all lessons" takes its
+  place when all are done. "Practise these signs" opens Practice with only the
+  signs of the lesson. It is not there when the camera can check none of them.
 
 ## The avatar and its view choices
 
@@ -223,7 +232,8 @@ These are the exact words on the screens. `{sign}` is the chosen sign word.
 - "Sanket checks your sign on this device. Your video is not sent anywhere or saved."
 - Desktop intro: "Pick a sign. Sign it to your camera for 3 seconds. Sanket tells you if it looks right."
 - Search label: "Search signs"
-- Filter: "From my lessons"
+- Filters: "From my lessons", and the name of the lesson after "Practise these
+  signs"
 - Status lines: "Last time: looks like" · "Last time: does not look like" · "Last time: not sure" · "Not practised yet"
 - Button: "Practise"
 

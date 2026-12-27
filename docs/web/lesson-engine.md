@@ -61,7 +61,8 @@ Any other event changes nothing and returns the same state.
   exercise XP.
 - **Feedback** has a `result`: `right` ("Correct!"), `wrong` ("Not this time") or `unsure` (the
   grey "I'm not sure"). It also gives the missed signs and the answer as it was given, so the
-  screen can show the right answer and the chosen one.
+  screen can show the right answer and the chosen one. `firstRight` has the signs that are right
+  for the first time in this lesson: their feathers light.
 
 ## A missed sign comes back
 
@@ -86,9 +87,38 @@ answer: no feedback, the sign does not come back, and it is not a missed sign. I
 When the lesson is done, the result gives, for each of the 8 planned exercises, its type, its
 signs and its outcome: `right` (at the first try), `wrong`, `unsure` or `skipped`. It also gives
 how many were right at the first try, how many were unsure, how many were skipped, and the
-missed signs in the lesson's order.
-Extra questions are not in it.
+missed signs in the lesson's order. `right` has the signs that were right at least once.
+Extra questions are not in `exercises`, but they count for `right`.
 
-The engine gives no XP and does not import `xp.ts` or the progress store. #211 turns the result
-into XP (2 for each exercise right at the first try, 4 for the lesson) and updates the review
-boxes.
+The engine gives no XP and does not import `xp.ts` or the progress store.
+
+## The words of the feedback: `feedbackText(state, word, known)`
+
+It gives the heading and the text of the feedback, and the sign whose feather lights. `known` has
+the signs that the learner knew before the lesson. `FeedbackCard`
+(`web/components/lesson/feedback-card.tsx`) shows them.
+
+## Saving the lesson: `finishLesson(state, result, day)`
+
+It is pure. It returns the new progress and what the lesson gave (XP, new signs, new badges):
+
+- **XP:** 2 for each exercise right at the first try and 4 for the lesson, on the local day. A
+  learner can repeat a lesson and gets the XP again.
+- **Signs:** a sign that was right at least once is learned and goes up one review box, but not more
+  than once a day (`docs/web/review-rules.md`). A sign that was missed goes back to box 1. A sign can
+  be both: it is learned, and it comes up for review soon.
+- **The lesson is done.** The first day stays when the learner repeats it.
+- **Badges:** it gives the badges that the learner now has earned.
+
+Call it once, inside `update` of `useProgress`, so that it gets the newest progress. Give the
+same state to `LessonComplete` (`web/components/lesson/lesson-complete.tsx`). Then its numbers are
+the saved numbers.
+
+```tsx
+let earned: LessonEarned | undefined;
+update((state) => {
+    const done = finishLesson(state, result, today);
+    earned = done.earned;
+    return done.state;
+});
+```

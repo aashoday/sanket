@@ -13,8 +13,8 @@ type Props = {
     animated?: boolean;
 };
 
-/** The number that the ring shows. It counts to `target` in the time that the ring moves. */
-function useCount(target: number, animated: boolean): number {
+/** A number that counts to `target` in the time that the ring moves. */
+export function useCount(target: number, animated: boolean): number {
     const [shown, setShown] = useState(animated ? 0 : target);
     const current = useRef(shown);
     useEffect(() => {
