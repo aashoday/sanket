@@ -26,12 +26,13 @@ Install the optional ONNX packages (they are installed by default with `uv sync`
 | | |
 |---|---|
 | Checkpoint SHA-256 | `2109ffc69c0c33a18360d094ebd3b03686a907d24f3f0d58040879c6ba2648e7` |
-| ONNX file | `transformer-frame-step6-seed2.onnx`, one file, 2,079,453 bytes |
-| ONNX SHA-256 | `39fbb4ff01a2416372f6a088ebcbd4ee9583aa835ac7132c9c36c460c4d06557` |
+| ONNX file | `transformer-frame-step6-seed2.onnx`, one file, 2,081,721 bytes |
+| ONNX SHA-256 | `628ee102fd015a469dd3a2ec8173a13375f9ee05f441dbbbe19c40c3df46d9e8` |
 | Opset | 18 (made with torch 2.15.0, the dynamo exporter) |
 
 The SHA-256 of the ONNX file can change with another version of torch or onnx.
-The check below is what must hold.
+The check below is what must hold. The site uses the file with the SHA-256 of the table, from the
+GitHub release `web-files-1` (`deploy.md`, section 9).
 
 ## Inputs and output
 

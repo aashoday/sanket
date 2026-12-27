@@ -21,6 +21,12 @@ vi.mock("./use-practice", () => ({ usePractice: vi.fn() }));
 let address = "";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(address) }));
 vi.mock("@/lib/sound", () => ({ playCue: vi.fn() }));
+// A fake avatar, without 3D.
+vi.mock("../avatar/sign-clip", () => ({
+    SignClip: ({ label, model, clip }: Record<"label" | "model" | "clip", string>) => (
+        <div role="img" aria-label={label} data-model={model} data-clip={clip} />
+    ),
+}));
 
 const UNITS = practiceUnits(contentSchema.parse(course));
 const HELLO = UNITS[0].signs[0];
@@ -275,5 +281,20 @@ describe("one sign", () => {
     ])("plays the sound of %s once", (_, state, camera, cue) => {
         show(state, camera).rerender(<SignPractice sign={HELLO} checkerReady />);
         expect(vi.mocked(playCue).mock.calls).toEqual([[cue]]);
+    });
+
+    it("shows the avatar when the sign has a clip, and the result speaks of it", () => {
+        vi.mocked(usePractice).mockReturnValue({
+            camera: DONE,
+            state: result("does_not_look_like", 1),
+            practice: actions,
+            videoRef: () => {},
+        } as unknown as ReturnType<typeof usePractice>);
+        const avatar = { model: "/noor.glb", clip: "/hello.glb" };
+        render(<SignPractice sign={HELLO} checkerReady avatar={avatar} />);
+        const clip = screen.getByRole("img", { name: "The avatar signs “Hello”" });
+        expect(clip.dataset).toMatchObject(avatar);
+        expect(screen.queryByText(/is not ready yet/)).toBeNull();
+        expect(screen.getByText(/Watch the avatar at half speed/)).toBeTruthy();
     });
 });

@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { NextConfig } from "next";
 
+import CHECKER_FILES from "./lib/practice/checker-files.json";
+
 /**
  * MediaPipe, which finds the hands in Practice, sends usage and speed data to Google. This header
  * tells the browser to refuse every connection to another site, so nothing is sent. The camera
@@ -16,17 +18,8 @@ const CONNECT_ONLY_HERE = ["connect-src 'self' blob:", supabase && new URL(supab
     .filter(Boolean)
     .join(" ");
 
-/** The files that Practice loads (lib/practice/download.ts). They are not in git: see README.md. */
-const CHECKER_FILES = [
-    "models/pose_landmarker_lite.task",
-    "models/hand_landmarker.task",
-    "models/transformer-frame-step6-seed2.onnx",
-    "wasm/vision_wasm_internal.js",
-    "wasm/vision_wasm_internal.wasm",
-    "ort/ort-wasm-simd-threaded.mjs",
-    "ort/ort-wasm-simd-threaded.wasm",
-];
-const checkerReady = CHECKER_FILES.every((file) => existsSync(join(__dirname, "public", file)));
+/** The files that Practice loads. They are not in git: scripts/checker-files.mjs gets them. */
+const checkerReady = CHECKER_FILES.every(({ file }) => existsSync(join(__dirname, "public", file)));
 
 const nextConfig: NextConfig = {
     env: { CHECKER_READY: checkerReady ? "yes" : "no" },

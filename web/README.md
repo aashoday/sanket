@@ -37,13 +37,11 @@ and a test checks that the two match.
 ## Practice
 
 Practice needs the sign model above and the MediaPipe files. Without them the site still
-builds, and Practice says that the camera check is not ready yet. Run this in `web/`:
+builds, and Practice says that the camera check is not ready yet. This gets all of them and checks
+their SHA-256 (`docs/web/deploy.md`, section 9):
 
 ```bash
-cp -r node_modules/@mediapipe/tasks-vision/wasm public/wasm
-B=https://storage.googleapis.com/mediapipe-models
-curl -fL -o public/models/pose_landmarker_lite.task $B/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
-curl -fL -o public/models/hand_landmarker.task $B/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+npm run checker-files
 ```
 
 Then start the site again: `next.config.ts` looks for the files only at the start.

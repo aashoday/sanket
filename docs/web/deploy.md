@@ -11,13 +11,7 @@ The maintainer checked these on the public address:
 - `/spike/capture` (the camera starts)
 - `/spike/avatar`
 
-Not part of this release yet:
-
-- The ONNX and MediaPipe model demos. The model files are not in Git, and the build does not
-  fetch them yet.
-- Course content from Supabase. The content client (`web/lib/content/client.ts`) is merged, but
-  no page uses it yet. The seed step (#207) comes first.
-- A custom domain and analytics.
+Not part of this release yet: a custom domain and analytics.
 
 ## 2. Project settings
 
@@ -29,7 +23,7 @@ Confirmed by the maintainer:
 | Root directory        | `web`                                                       |
 | Framework             | Next.js, default build settings                             |
 | Node.js               | 26 (required by `web/package.json`)                         |
-| Environment variables | none                                                        |
+| Environment variables | the two public Supabase values (section 4)                  |
 | Git Fork Protection   | on                                                          |
 | Deployment Protection | Standard Protection (production public, previews protected) |
 
@@ -48,8 +42,7 @@ Expected: `permissions-policy: camera=(self)`.
 
 ## 4. Environment variables
 
-None are set now. When pages read from Supabase, add these two and deploy again (they are built
-into the app at build time):
+These two are set. They are built into the app at build time, so deploy again after a change:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
@@ -100,9 +93,28 @@ Checked on 2026-12-26.
 - COOP and COEP headers are not needed now: the ONNX worker uses one thread
   (`numThreads = 1`). Check again if this changes.
 
-## 9. Model files (planned, not done yet)
+## 9. The files of the sign checker
 
-- ONNX model: a GitHub Release asset, checked against its SHA-256 at build time.
-- ONNX Runtime and MediaPipe WASM: copied from `node_modules` at build time.
-- MediaPipe models: fixed versions, not `latest`.
-- Size, cache headers, CORS and licence of each file are checked in that step.
+Practice needs 7 files that are not in Git. `web/scripts/checker-files.mjs` puts them in
+`web/public/` before each build on Vercel (`prebuild` in `web/package.json`). The list, with the
+size and the SHA-256 of each file, is `web/lib/practice/checker-files.json`.
+
+| Files                                                | From                             | Licence                                 |
+| ---------------------------------------------------- | -------------------------------- | --------------------------------------- |
+| `pose_landmarker_lite.task`, `hand_landmarker.task`  | Google, version 1 (not `latest`) | Apache 2.0                              |
+| `transformer-frame-step6-seed2.onnx`, our sign model | the GitHub release `web-files-1` | AGPL-3.0, credit to INCLUDE (CC BY 4.0) |
+| MediaPipe runtime (`wasm/`)                          | `node_modules`                   | Apache 2.0                              |
+| ONNX Runtime (`ort/`)                                | `node_modules`                   | MIT                                     |
+
+- All files come from our own address, so CORS is not needed.
+- If a file does not arrive, or its SHA-256 is different, the build stops. Vercel then keeps the
+  last good site.
+- The browser asks each time if a file is new, and downloads it only then.
+- On your computer, `npm run checker-files` gets the same files. A build there does not need them:
+  without them, Practice says that the camera check is not ready.
+
+**A new sign model:** make the ONNX file (`onnx.md`), attach it to a new release (`web-files-2`),
+and change `from`, `bytes` and `sha256` in the list. Never replace a file in an old release.
+
+**An update of MediaPipe or ONNX Runtime:** a test fails until the list has the new sizes and
+SHA-256 values.
