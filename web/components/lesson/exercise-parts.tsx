@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { Play } from "lucide-react";
 import { SIGNERS } from "@/lib/avatar/address";
+import type { PlayerState } from "@/lib/avatar/state";
 import { optionForKey } from "@/lib/lesson/screen";
 import type { LessonSign } from "@/lib/lesson/signs";
 import { SignClip } from "../avatar/sign-clip";
@@ -20,10 +21,19 @@ export type ClipProps = {
     autoPlay?: boolean;
     /** Show the written steps when there is no clip. Leave it out where the steps give the answer. */
     steps?: boolean;
+    /** Each new status of the avatar, for example "error" when the clip did not load. */
+    onStatus?: (status: PlayerState["status"]) => void;
 };
 
 /** The avatar of a sign, or a short note and the written steps while it has no clip. */
-export function ExerciseClip({ sign, model, label, autoPlay = true, steps = true }: ClipProps) {
+export function ExerciseClip({
+    sign,
+    model,
+    label,
+    autoPlay = true,
+    steps = true,
+    onStatus,
+}: ClipProps) {
     if (sign.clip === null || model === null) {
         return (
             <div className="flex items-center gap-4 rounded-2xl bg-stage p-4">
@@ -49,6 +59,7 @@ export function ExerciseClip({ sign, model, label, autoPlay = true, steps = true
             clip={sign.clip}
             background={SIGNERS.noor.background}
             autoPlay={autoPlay}
+            onStatus={onStatus}
         />
     );
 }

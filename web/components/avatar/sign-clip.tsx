@@ -24,13 +24,15 @@ type Props = Pick<
     /** The sign, for the counts of the badges. */
     slug: string;
     className?: string;
+    /** Each new status of the player, for example "error" when the clip did not load. */
+    onStatus?: (status: PlayerState["status"]) => void;
 };
 
 /**
  * The avatar with its buttons: Replay, Repeat, 0.5× and the view. It does not show the word,
  * because in an exercise the word is the answer.
  */
-export function SignClip({ slug, className, ...clip }: Props) {
+export function SignClip({ slug, className, onStatus: report, ...clip }: Props) {
     const player = useRef<AvatarPlayerHandle>(null);
     const [status, setStatus] = useState<PlayerState["status"]>("loading");
     const [loop, setLoop] = useState(false);
@@ -66,6 +68,7 @@ export function SignClip({ slug, className, ...clip }: Props) {
 
     const onStatus = (next: PlayerState["status"]) => {
         setStatus(next);
+        report?.(next);
         if (next !== "loading") return;
         play.current = { slow, view };
         resting.current = false;

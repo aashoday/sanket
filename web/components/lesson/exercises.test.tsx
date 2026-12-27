@@ -33,12 +33,24 @@ vi.mock("../practice/use-practice", () => ({
         };
     },
 }));
-// A fake clip: it shows which clip plays, and needs no 3D.
+// A fake clip: it shows which clip plays, and needs no 3D. A test can give it a status.
+const clipStatus = vi.hoisted(() => ({ report: null as null | ((status: string) => void) }));
 vi.mock("../avatar/sign-clip", () => ({
-    SignClip: ({ clip, label }: { clip: string; label: string }) => (
-        <div role="img" aria-label={label} data-clip={clip} />
-    ),
+    SignClip: ({
+        clip,
+        label,
+        onStatus,
+    }: {
+        clip: string;
+        label: string;
+        onStatus?: (status: string) => void;
+    }) => {
+        clipStatus.report = onStatus ?? null;
+        return <div role="img" aria-label={label} data-clip={clip} />;
+    },
 }));
+/** The clip on the screen now says this status, as the real player would. */
+const clipSays = (status: string) => act(() => clipStatus.report?.(status));
 
 const saved = new Map<string, string>();
 beforeEach(() => {
@@ -74,7 +86,14 @@ const SIGNS = new Map(
         s,
     ]),
 );
-const common = { signs: SIGNS, model: "/noor.glb", locked: false, onAnswer: vi.fn() };
+const common = {
+    signs: SIGNS,
+    model: "/noor.glb",
+    locked: false,
+    onAnswer: vi.fn(),
+    onSkip: vi.fn(),
+};
+const skipQuestion = () => screen.getByRole("button", { name: "Skip this question" });
 const check = () => screen.getByRole("button", { name: "Check" }) as HTMLButtonElement;
 
 describe("Which sign is this?", () => {
@@ -121,6 +140,32 @@ describe("Which sign is this?", () => {
         ).toBe(false);
     });
 
+    it("does not score a guess when the clip did not load, and can skip", async () => {
+        const { container } = render(<WhichSignScreen exercise={exercise} {...common} />);
+        fireEvent.click(screen.getByRole("radio", { name: "Hello" }));
+        clipSays("error");
+        expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+        expect(screen.getByText(/A clip did not load, so you cannot answer this one/)).toBeTruthy();
+        // The steps would give the answer away, so they stay hidden.
+        expect(screen.queryByText("Step for thanks")).toBeNull();
+        expect((await axe(container)).violations).toEqual([]);
+        fireEvent.click(skipQuestion());
+        expect(common.onSkip).toHaveBeenCalledOnce();
+        expect(common.onAnswer).not.toHaveBeenCalled();
+    });
+
+    it("can check again when “Try again” loads the clip", () => {
+        render(<WhichSignScreen exercise={exercise} {...common} />);
+        fireEvent.click(screen.getByRole("radio", { name: "Thanks" }));
+        clipSays("error");
+        clipSays("loading");
+        expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+        clipSays("ready");
+        expect(screen.queryByRole("button", { name: "Skip this question" })).toBeNull();
+        fireEvent.click(check());
+        expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "thanks" });
+    });
+
     it("says that the clip is not ready, without the steps that give the answer", () => {
         render(<WhichSignScreen exercise={{ ...exercise, sign: "please" }} {...common} />);
         expect(screen.getByText("The animation of this sign is not ready yet.")).toBeTruthy();
@@ -147,6 +192,23 @@ describe("Which clip shows the word?", () => {
         expect((await axe(container)).violations).toEqual([]);
 
         fireEvent.click(screen.getByRole("radio", { name: "Clip 1" }));
+        fireEvent.click(check());
+        expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "sorry" });
+    });
+
+    it("does not check while one of the clips did not load", () => {
+        render(<WhichClipScreen exercise={exercise} {...common} />);
+        fireEvent.click(screen.getByRole("radio", { name: "Clip 1" }));
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 2" }));
+        clipSays("error");
+        expect(skipQuestion()).toBeTruthy();
+        // Another clip does not mend clip 2: the learner still has not seen it.
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 4" }));
+        clipSays("ready");
+        expect(skipQuestion()).toBeTruthy();
+        // Clip 2 loads when it is played again.
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 2" }));
+        clipSays("ready");
         fireEvent.click(check());
         expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "sorry" });
     });
@@ -186,6 +248,15 @@ describe("Match the pairs", () => {
         expect(screen.getByText("1 of 3 pairs matched")).toBeTruthy();
         expect(check().disabled).toBe(true);
         expect((await axe(container)).violations).toEqual([]);
+    });
+
+    it("offers a skip, not a guess, when a clip did not load", () => {
+        render(<MatchScreen exercise={exercise} {...common} />);
+        fireEvent.click(screen.getByRole("button", { name: "Clip 1" }));
+        clipSays("error");
+        expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+        fireEvent.click(skipQuestion());
+        expect(common.onSkip).toHaveBeenCalledOnce();
     });
 
     it("gives all pairs to the engine, also wrong ones", () => {
@@ -375,6 +446,15 @@ describe("LessonRunner", () => {
         fireEvent.click(screen.getByRole("button", { name: "Continue" }));
         expect(screen.getByText("2 of 9")).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Watch again" })).toBeNull();
+    });
+
+    it("skips a question whose clip did not load, and goes on", async () => {
+        await runLesson();
+        expect(screen.getByText("1 of 8")).toBeTruthy();
+        clipSays("error");
+        fireEvent.click(skipQuestion());
+        expect(screen.getByText("2 of 8")).toBeTruthy();
+        expect(screen.queryByRole("heading", { name: "Not this time" })).toBeNull();
     });
 
     it("says that a signer has not reviewed the signs of the lesson yet", async () => {

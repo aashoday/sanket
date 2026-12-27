@@ -115,8 +115,8 @@ function next(state: LessonState): LessonState {
 
 /**
  * Runs one step of the lesson. It is pure: it returns a new state and never changes `state`.
- * An event that does not fit the state (for example "continue" while asking, or a skip of a
- * choice exercise) changes nothing and returns the same state.
+ * An event that does not fit the state (for example "continue" while asking) changes nothing and
+ * returns the same state.
  *
  * A missed sign comes back as an extra question (docs/web/lesson-engine.md): after
  * `COME_BACK_AFTER` other exercises, or at the end. It is a "Sign it yourself" again if it
@@ -132,8 +132,9 @@ export function stepLesson(state: LessonState, event: LessonEvent): LessonState 
     }
     if (state.phase.name !== "asking") return state;
 
+    // The screens offer a skip for "Sign it yourself", and for the other types when a clip did not
+    // load: the learner cannot answer, and a guess must not count.
     if (event.type === "skip") {
-        if (item.exercise.kind !== "sign-it") return state;
         const outcomes = [...state.outcomes];
         if (item.planned !== null) outcomes[item.planned] = "skipped";
         return next({ ...state, outcomes });

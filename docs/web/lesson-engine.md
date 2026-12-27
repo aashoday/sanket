@@ -6,10 +6,12 @@ exercise screens (#210) and the feedback and lesson-complete screens (#211) buil
 
 ## The plan: `planLesson(lesson, signs, random)`
 
-A lesson has 4 to 6 signs and always 8 exercises. The lesson page runs a lesson only when every
-sign has its avatar clip and the avatar model is set. Until then it says "This lesson is not ready
-yet", and nothing is scored: the learner would only guess. The written steps cannot stand in for a
-clip, because in "Which sign is this?" they give the word away.
+A lesson has 4 to 6 signs and always 8 exercises. The lesson page checks the course data before it
+runs a lesson: every sign must have a clip version (`clip` is set) and the address of the avatar
+model must be set (`NEXT_PUBLIC_SUPABASE_URL`). If not, it says "This lesson is not ready yet" and
+runs nothing, so nothing is scored. The written steps cannot stand in for a clip, because in "Which
+sign is this?" they give the word away. This check does not load the files: a clip that is in the
+data but does not load is handled on the screen (see "Skips").
 
 The mix:
 
@@ -53,7 +55,7 @@ wrong) and **done**. The events:
 |---|---|---|
 | `answer` | asking | feedback: right, wrong or unsure |
 | `continue` | feedback | the next exercise, or done |
-| `skip` | asking, only for Sign it yourself | the next exercise, with no feedback |
+| `skip` | asking | the next exercise, with no feedback |
 
 Any other event changes nothing and returns the same state.
 
@@ -84,8 +86,10 @@ The design says "You will see this sign again later in this lesson". So:
 
 ## Skips
 
-"Skip: I have no camera now" is always there for Sign it yourself. A skip is not a wrong
-answer: no feedback, the sign does not come back, and it is not a missed sign. It gives no XP.
+"Skip: I have no camera now" is always there for Sign it yourself. The other types offer "Skip this
+question" only when a clip did not load: then there is no Check, because the learner could only
+guess. "Try again" on the avatar loads the clip again, and then Check comes back. A skip is not a
+wrong answer: no feedback, the sign does not come back, and it is not a missed sign. It gives no XP.
 
 ## The result: `lessonResult(state)`
 

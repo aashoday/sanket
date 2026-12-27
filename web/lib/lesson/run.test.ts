@@ -218,6 +218,17 @@ describe("running a lesson", () => {
         expect(result.exercises.filter((e) => e.outcome === "wrong")).toHaveLength(0);
     });
 
+    it("can skip any type, for example when its clip did not load", () => {
+        const { seen, result } = play(startLesson(plan()), (e) =>
+            e.kind === "which-sign" ? "skip" : "right",
+        );
+        const skipped = plan().exercises.filter(({ kind }) => kind === "which-sign").length;
+        expect(seen).toHaveLength(8);
+        expect(result.skipped).toBe(skipped);
+        expect(result.firstTimeRight).toBe(8 - skipped);
+        expect(result.missed).toEqual([]);
+    });
+
     it("a sign comes back at most twice, so an all-wrong lesson ends", () => {
         const { seen, result, state } = play(startLesson(plan(4)), () => "wrong");
 
@@ -253,7 +264,6 @@ describe("events that do not fit", () => {
 
     it.each<[string, LessonState, LessonEvent]>([
         ["continue while asking", asking, { type: "continue" }],
-        ["skip of a choice exercise", asking, { type: "skip" }],
         [
             "an answer of the wrong kind",
             asking,

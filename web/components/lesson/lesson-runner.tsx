@@ -165,7 +165,7 @@ function Run({
     const feedback = feedbackText(state, word, before);
     const colour =
         units.find((unit) => unit.lessons.some(({ id }) => id === lesson.id))?.colour ?? "yellow";
-    const common = { signs: bySlug, model, locked, onAnswer };
+    const common = { signs: bySlug, model, locked, onAnswer, onSkip: () => move({ type: "skip" }) };
     const key = `exercise-${state.position}`;
     const watched =
         state.phase.name === "feedback" ? signToWatch(exercise, state.phase.missed) : null;
@@ -218,7 +218,6 @@ function Run({
                     exercise={exercise}
                     {...common}
                     checkerReady={checkerReady}
-                    onSkip={() => move({ type: "skip" })}
                 />
             )}
             {watch > 0 && watchSign && (

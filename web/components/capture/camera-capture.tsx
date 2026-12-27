@@ -90,6 +90,29 @@ const ERRORS: Record<"asking" | "blocked" | "no-camera" | "failed", ErrorCopy> =
     },
 };
 
+/**
+ * "Camera is blocked" in a lesson. A reload would end the lesson and lose its answers, so it asks
+ * for "Try again" and offers the lesson's "Skip" instead.
+ */
+const BLOCKED_IN_LESSON = (
+    <>
+        <p>Sanket can&apos;t use your camera because it is turned off for this website.</p>
+        <ol className="list-decimal pl-5">
+            <li>Click the lock icon next to the web address.</li>
+            <li>
+                Find <strong>Camera</strong> and choose <strong>Allow</strong>.
+            </li>
+            <li>
+                Choose <strong>Try again</strong>.
+            </li>
+        </ol>
+        <p>
+            Do not reload the page: that ends the lesson. If the camera still does not work, skip
+            this exercise.
+        </p>
+    </>
+);
+
 const TOO_DARK = {
     heading: "It is too dark",
     body: "Turn on a light or face a window. Sanket needs to see your hands clearly.",
@@ -110,7 +133,7 @@ type ViewProps<T> = {
     children?: ReactNode;
     /**
      * Show a link to Learn on the camera cards. A lesson turns it off: leaving would lose its
-     * answers, and the lesson has its own "Skip".
+     * answers, and the lesson has its own "Skip". Then "Camera is blocked" does not ask for a reload.
      */
     leave?: boolean;
 };
@@ -176,7 +199,7 @@ export function CaptureView<T>({
                         </>
                     }
                 >
-                    {error.body}
+                    {!leave && state.status === "blocked" ? BLOCKED_IN_LESSON : error.body}
                 </StopCard>
             )}
             {state.status === "starting" && (
