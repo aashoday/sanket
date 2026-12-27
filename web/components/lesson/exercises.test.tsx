@@ -8,6 +8,7 @@ import { courseOutline } from "@/lib/course-outline";
 import type { MatchPairs, SignIt, WhichClip, WhichSign } from "@/lib/lesson/plan";
 import { planLesson } from "@/lib/lesson/plan";
 import { seededRandom } from "@/lib/lesson/random";
+import type { PracticeState } from "@/lib/practice/controller";
 import { STORAGE_KEY } from "@/lib/progress/storage";
 import { ProgressProvider } from "../progress-provider";
 import type { LessonSign } from "./exercise-parts";
@@ -15,6 +16,22 @@ import { MatchScreen, SignItScreen, WhichClipScreen, WhichSignScreen } from "./e
 import { LessonRunner } from "./lesson-runner";
 
 vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
+// The camera check of "Sign it yourself", without a camera or a checker.
+const practice = vi.hoisted(() => ({
+    state: { step: "camera", handsHidden: false } as PracticeState,
+    options: [] as unknown[],
+}));
+vi.mock("../practice/use-practice", () => ({
+    usePractice: (_sign: unknown, options: unknown) => {
+        practice.options.push(options);
+        return {
+            camera: { status: "ready", tooDark: false },
+            state: practice.state,
+            practice: { turnOn: vi.fn(), record: vi.fn(), retryChecker: vi.fn() },
+            videoRef: () => {},
+        };
+    },
+}));
 // A fake clip: it shows which clip plays, and needs no 3D.
 vi.mock("../avatar/sign-clip", () => ({
     SignClip: ({ clip, label }: { clip: string; label: string }) => (
@@ -25,6 +42,8 @@ vi.mock("../avatar/sign-clip", () => ({
 const saved = new Map<string, string>();
 beforeEach(() => {
     saved.clear();
+    practice.state = { step: "camera", handsHidden: false };
+    practice.options = [];
     vi.stubGlobal("localStorage", {
         getItem: (key: string) => saved.get(key) ?? null,
         setItem: (key: string, value: string) => void saved.set(key, value),
@@ -130,10 +149,11 @@ describe("Which clip shows the word?", () => {
         expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "sorry" });
     });
 
-    it("still works for a clip that is not ready", () => {
+    it("shows the written steps of a clip that is not ready", () => {
         render(<WhichClipScreen exercise={exercise} {...common} />);
         fireEvent.click(screen.getByRole("button", { name: "Play clip 3" }));
         expect(screen.getByText("The animation of this sign is not ready yet.")).toBeTruthy();
+        expect(screen.getByText("Step for please")).toBeTruthy();
     });
 });
 
@@ -203,6 +223,45 @@ describe("Sign it yourself", () => {
         expect((await axe(container)).violations).toEqual([]);
         fireEvent.click(screen.getByRole("button", { name: "Skip: I have no camera now" }));
         expect(onSkip).toHaveBeenCalledOnce();
+    });
+
+    const ready = {
+        ...common,
+        signs: new Map([["please", sign("please", { includeClass: "60. Please" })]]),
+    };
+
+    it("checks with the camera, does not save it as Practice, and answers once", () => {
+        const onAnswer = vi.fn();
+        const screenFor = () => (
+            <SignItScreen
+                exercise={exercise}
+                {...ready}
+                onAnswer={onAnswer}
+                onSkip={vi.fn()}
+                checkerReady
+            />
+        );
+        const { rerender } = render(screenFor());
+        expect(screen.getByRole("button", { name: "Skip: I have no camera now" })).toBeTruthy();
+        expect(practice.options).toContainEqual({ save: false });
+        expect(onAnswer).not.toHaveBeenCalled();
+
+        practice.state = { step: "result", result: { outcome: "looks_like", earned: 0 } };
+        rerender(screenFor());
+        expect(onAnswer).toHaveBeenCalledExactlyOnceWith({
+            kind: "sign-it",
+            outcome: "looks_like",
+        });
+
+        // The same result again, for example after a new render, is not a second answer.
+        rerender(screenFor());
+        expect(onAnswer).toHaveBeenCalledOnce();
+    });
+
+    it("says when the checker cannot see both hands", () => {
+        practice.state = { step: "camera", handsHidden: true };
+        render(<SignItScreen exercise={exercise} {...ready} onSkip={vi.fn()} checkerReady />);
+        expect(screen.getByText("We can’t see both hands")).toBeTruthy();
     });
 });
 

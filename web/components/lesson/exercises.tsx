@@ -15,6 +15,7 @@ import {
     type MatchPicks,
 } from "@/lib/lesson/screen";
 import { CaptureView, StopCard } from "../capture/camera-capture";
+import { HANDS_HIDDEN } from "../practice/sign-practice";
 import { usePractice } from "../practice/use-practice";
 import { Button } from "../ui/button";
 import { ChoiceList, ExerciseClip, PlayButton, type LessonSign } from "./exercise-parts";
@@ -120,7 +121,6 @@ export function WhichClipScreen({
                         sign={signOf(signs, playing.slug)}
                         model={model}
                         label={`The avatar signs ${name(playingIndex)}`}
-                        steps={false}
                     />
                 </section>
             )}
@@ -214,7 +214,6 @@ export function MatchScreen({
                         sign={signOf(signs, playing.slug)}
                         model={model}
                         label={`The avatar signs ${clipName(playing.slug)}`}
-                        steps={false}
                     />
                 </section>
             )}
@@ -327,6 +326,7 @@ function SignItCamera({
             videoRef={videoRef}
             onStart={() => practice.turnOn()}
             onRecord={practice.record}
+            hint={state.step === "camera" && state.handsHidden ? HANDS_HIDDEN : null}
             busy={state.step === "loading" ? "Getting ready…" : undefined}
         >
             {state.step === "checking" ? (

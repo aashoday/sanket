@@ -19,7 +19,8 @@ import styles from "./practice.module.css";
 import { ResultCard } from "./result-card";
 import { usePractice } from "./use-practice";
 
-const HANDS_HIDDEN = {
+/** The hint when the checker sees no hands. A lesson ("Sign it yourself") shows it too. */
+export const HANDS_HIDDEN = {
     heading: "We can’t see both hands",
     body: "Step back a little so your face and both hands fit inside the dotted line.",
 };
