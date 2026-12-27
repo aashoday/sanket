@@ -172,7 +172,7 @@ describe("Which sign is this?", () => {
         clipSays("loading");
         fireEvent.click(screen.getByRole("radio", { name: "Hello" }));
         expect(check().disabled).toBe(true);
-        expect(screen.getByText("Wait for the clip to load")).toBeTruthy();
+        expect(screen.getByText("Wait for the clip to load.")).toBeTruthy();
         fireEvent.click(check());
         clipSays("error");
         expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
@@ -187,7 +187,7 @@ describe("Which sign is this?", () => {
         fireEvent.click(screen.getByRole("radio", { name: "Thanks" }));
         clipSays("playing");
         expect(check().disabled).toBe(false);
-        expect(screen.queryByText("Wait for the clip to load")).toBeNull();
+        expect(screen.queryByText("Wait for the clip to load.")).toBeNull();
         fireEvent.click(check());
         expect(common.onAnswer).toHaveBeenCalledWith({ kind: "choice", choice: "thanks" });
     });
@@ -252,6 +252,26 @@ describe("Which clip shows the word?", () => {
         expect(check().disabled).toBe(false);
     });
 
+    it("names a clip that was left while it loaded, and offers a skip", () => {
+        render(<WhichClipScreen exercise={exercise} {...common} />);
+        fireEvent.click(screen.getByRole("radio", { name: "Clip 1" }));
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 2" }));
+        clipSays("loading");
+        // The learner plays clip 4 before clip 2 has loaded: clip 2 stops loading.
+        fireEvent.click(screen.getByRole("button", { name: "Play clip 4" }));
+        clipSays("loading");
+        clipSays("ready");
+        expect(check().disabled).toBe(true);
+        expect(
+            screen.getByText(
+                "Clip 2 did not finish loading. Play it again, or skip this question.",
+            ),
+        ).toBeTruthy();
+        fireEvent.click(skipQuestion());
+        expect(common.onSkip).toHaveBeenCalledOnce();
+        expect(common.onAnswer).not.toHaveBeenCalled();
+    });
+
     it("shows the written steps of a clip that is not ready", () => {
         render(<WhichClipScreen exercise={exercise} {...common} />);
         fireEvent.click(screen.getByRole("button", { name: "Play clip 3" }));
@@ -303,6 +323,21 @@ describe("Match the pairs", () => {
         expect(check().disabled).toBe(true);
         clipSays("ended");
         expect(check().disabled).toBe(false);
+    });
+
+    it("names every clip that was left while it loaded", () => {
+        render(<MatchScreen exercise={exercise} {...common} />);
+        for (const clip of ["Clip 1", "Clip 2"]) {
+            fireEvent.click(screen.getByRole("button", { name: clip }));
+            clipSays("loading");
+        }
+        fireEvent.click(screen.getByRole("button", { name: "Clip 3" }));
+        clipSays("ended");
+        expect(
+            screen.getByText(
+                "Clip 1 and Clip 2 did not finish loading. Play them again, or skip this question.",
+            ),
+        ).toBeTruthy();
     });
 
     it("offers a skip, not a guess, when a clip did not load", () => {
