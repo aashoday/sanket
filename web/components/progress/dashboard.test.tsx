@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { BUNDLED_COURSE } from "@/lib/content/client";
+import { toLessonSign } from "@/lib/lesson/signs";
 import { localDay } from "@/lib/progress/day";
 import { serialize } from "@/lib/progress/file";
 import { createInitialState, type ProgressState } from "@/lib/progress/state";
@@ -10,6 +12,7 @@ import { ProgressProvider } from "../progress-provider";
 import { ProgressDashboard } from "./dashboard";
 
 const TODAY = localDay(new Date());
+const SIGNS = BUNDLED_COURSE.signs.map(toLessonSign);
 let saved: Map<string, string>;
 let canSave: boolean;
 
@@ -47,7 +50,7 @@ const some = (changes: Partial<ProgressState> = {}): ProgressState => ({
 
 function open(state?: ProgressState | string) {
     if (state) saved.set(STORAGE_KEY, typeof state === "string" ? state : JSON.stringify(state));
-    return render(<ProgressDashboard />, { wrapper: ProgressProvider });
+    return render(<ProgressDashboard signs={SIGNS} model={null} />, { wrapper: ProgressProvider });
 }
 
 const button = (name: string) => screen.getByRole("button", { name });
@@ -63,6 +66,8 @@ it("starts a new learner at lesson 1", async () => {
         "/learn/greetings-1",
     );
     expect(screen.getByText("0 of 10 earned. 0 XP in total.")).toBeTruthy();
+    // A new learner has no signs to look at again.
+    expect(screen.queryByRole("heading", { name: "Signs to look at again" })).toBeNull();
     expect((await axe(container)).violations).toEqual([]);
 });
 

@@ -316,6 +316,16 @@ The limit counts every Practice result for the sign ("Looks like", "Does not loo
 "I'm not sure"). After the 3rd practice of a sign on one day, more practice of that sign gives 0 XP
 until the next day.
 
+**"Signs to look at again"** is a card on Progress. It lists the signs that `dueSigns` says are
+due, the most overdue first. "Review 3 signs" asks up to 5 of them, each as a "Which sign is this?"
+with 4 words from the course. Every reviewed sign gives +1 XP, also a wrong one, and goes through
+`applyAnswer`: a right sign moves up a box, and a wrong one goes back to box 1 and comes back
+tomorrow. The learner can stop at any time and keeps the answers so far. A new learner does not
+see the card. A due sign without its avatar clip is not asked, because its written steps would give
+the word away. The card says that it is due but its animation is not ready yet, and it stays on the
+list. If a clip does not load during the review, the learner can skip that sign: it saves
+nothing, gives no XP, and stays on the list.
+
 ## Daily goal and streak rule
 
 - **Daily goal:** 10, 20, **30** (default) or 50 XP a day, chosen on Progress

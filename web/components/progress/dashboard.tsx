@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { COURSE_UNITS, SIGN_COUNT } from "@/lib/course-outline";
+import type { LessonSign } from "@/lib/lesson/signs";
 import { BADGES } from "@/lib/progress/badges";
 import { DAILY_GOALS } from "@/lib/progress/goal";
 import type { DailyGoal } from "@/lib/progress/state";
@@ -15,12 +16,11 @@ import { AlertDialog } from "../ui/alert-dialog";
 import { Button, buttonVariants } from "../ui/button";
 import { ProgressRing } from "../ui/progress-ring";
 import { BadgeList } from "./badge-list";
+import { BOX, TITLE } from "./card";
 import styles from "./progress.module.css";
+import { SignsToLookAtAgain } from "./review";
 import { SignFans } from "./sign-fans";
 import { useProgressFile } from "./use-progress-file";
-
-const BOX = "rounded-xl border bg-card p-5 md:p-7";
-const TITLE = "text-3xl leading-tight font-extrabold md:text-4xl";
 
 function Today() {
     const { state, today, update } = useProgress();
@@ -102,8 +102,15 @@ function Week({ streak }: { streak: number }) {
     );
 }
 
+type Props = {
+    /** The signs of the course, for "Signs to look at again". */
+    signs: readonly LessonSign[];
+    /** The address of the avatar model, or null. */
+    model: string | null;
+};
+
 /** Everything that the learner has done, from the progress on this device. */
-export function ProgressDashboard() {
+export function ProgressDashboard({ signs, model }: Props) {
     const { ready, state, status, persistent, problem, today, reset } = useProgress();
     const [message, setMessage] = useState("");
     const copy = useProgressFile(setMessage);
@@ -209,6 +216,13 @@ export function ProgressDashboard() {
                 <Today />
                 <Week streak={numbers.streak} />
             </div>
+
+            {/* A new learner has no signs to look at again, and unreadable progress cannot be saved. */}
+            {!empty && status !== "unreadable" && (
+                <div className="mt-5">
+                    <SignsToLookAtAgain signs={signs} model={model} />
+                </div>
+            )}
 
             <section className="mt-10 md:mt-14">
                 <h2 className={TITLE}>

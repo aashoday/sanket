@@ -29,7 +29,7 @@ it.each([
     ["/", inLayout(<Home />)],
     ["/learn", inLayout(await Learn())],
     ["/practice", inLayout(await Practice())],
-    ["/progress", inLayout(<Progress />)],
+    ["/progress", inLayout(await Progress())],
     ["/about", inLayout(<About />)],
     ["/privacy", inLayout(<Privacy />)],
     ["/limits", inLayout(<Limits />)],
