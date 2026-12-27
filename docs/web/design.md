@@ -187,8 +187,9 @@ hands (light theme) or lighter hands (dark theme), labelled with the sign word.
 1. **Front:** the default, as if the signer is facing you.
 2. **Side:** turned 90°, to see how far the hands move forward and the hand
    shape from the edge.
-3. **Signer view:** from behind the signer's shoulder, so the learner sees the
-   hands the way they will see their own. This helps with left and right.
+3. **Signer view:** from above and behind the signer, so the learner sees the
+   hands the way they will see their own. This helps with left and right. The head
+   is not shown, because it would hide the hands.
 
 Clips have no audio. They never autoplay with motion for people who
 chose reduced motion; they show the first frame and a play button instead.

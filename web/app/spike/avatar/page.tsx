@@ -5,7 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { Bounds, OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
 import { LoopOnce, LoopRepeat } from "three";
 
-import { addFaceTracks } from "./face";
+import { addFaceTracks } from "@/lib/avatar/face";
 import { Fps, type FpsReading } from "./fps";
 
 // CC0 1.0, model by Tomás Laulhé, changes by Don McCurdy (three.js examples, r188).

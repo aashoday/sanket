@@ -30,6 +30,18 @@ describe("addFaceTracks", () => {
         ]);
     });
 
+    it("drops the track of the group when one file holds the body and the face", () => {
+        const both = new AnimationClip("hello", -1, [
+            new NumberKeyframeTrack("hips.position", [0], [0, 1, 0]),
+            ...face("Head", [0, 1]).tracks,
+        ]);
+        expect(addFaceTracks(both, both, avatar()).tracks.map((track) => track.name)).toEqual([
+            "hips.position",
+            "Head_1.morphTargetInfluences",
+            "Head_2.morphTargetInfluences",
+        ]);
+    });
+
     it("refuses a clip for a node that the avatar does not have", () => {
         expect(() => addFaceTracks(body, face("Face", [0, 1]), avatar())).toThrow(/Face/);
     });

@@ -45,6 +45,7 @@ next-env.d.ts
 /public/wasm/
 /public/models/
 /public/ort/
+/public/avatar/
 
 # SQL made by scripts/seed-sql.mjs
 /seed-course.sql

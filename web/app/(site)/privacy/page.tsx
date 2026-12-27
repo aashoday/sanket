@@ -44,6 +44,11 @@ export default function Privacy() {
                     about learners&apos; progress or videos.
                 </p>
                 <p>
+                    Your browser downloads the avatar files from this server. Supabase runs it for
+                    us. Like every website, it sees the internet address of your device. We do not
+                    send it anything else about you.
+                </p>
+                <p>
                     Only the Sanket team signs in. The server also holds the team&apos;s accounts
                     and a list of their sign reviews.
                 </p>
