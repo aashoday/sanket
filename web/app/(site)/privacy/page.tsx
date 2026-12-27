@@ -36,6 +36,14 @@ export default function Privacy() {
                     You do not need an account to learn. Your progress is saved only in this
                     browser, on this device. We cannot see it.
                 </p>
+                <p>
+                    On the Progress page you can save a copy of your progress, load it in another
+                    browser or on another device, and delete everything.
+                </p>
+                <p>
+                    A copy is a file on your device. We do not get it. Keep it safe, because anyone
+                    with the file can load your progress.
+                </p>
                 <p>If you clear the data of this site in your browser, your progress is deleted.</p>
             </InfoSection>
             <InfoSection title="What our server holds">

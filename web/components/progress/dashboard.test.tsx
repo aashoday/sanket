@@ -15,17 +15,22 @@ const TODAY = localDay(new Date());
 const SIGNS = BUNDLED_COURSE.signs.map(toLessonSign);
 let saved: Map<string, string>;
 let canSave: boolean;
+let canDelete: boolean;
 
 beforeEach(() => {
     saved = new Map();
     canSave = true;
+    canDelete = true;
     vi.stubGlobal("localStorage", {
         getItem: (key: string) => saved.get(key) ?? null,
         setItem: (key: string, value: string) => {
             if (!canSave) throw new Error("full");
             saved.set(key, value);
         },
-        removeItem: (key: string) => void saved.delete(key),
+        removeItem: (key: string) => {
+            if (!canDelete) throw new Error("blocked");
+            saved.delete(key);
+        },
     });
     vi.stubGlobal("scrollTo", vi.fn());
     // jsdom cannot make a download address.
@@ -123,6 +128,32 @@ it("deletes only after yes, and says what goes", async () => {
     fireEvent.click(within(dialog).getByText("Yes, delete everything"));
     expect(saved.size).toBe(0);
     expect(screen.getByText("Your progress is deleted.")).toBeTruthy();
+});
+
+it("opens the delete dialog with the focus on Cancel", async () => {
+    open(some());
+    fireEvent.click(button("Delete progress"));
+    const dialog = await screen.findByRole("alertdialog");
+    await vi.waitFor(() =>
+        expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Cancel" })),
+    );
+    expect(within(dialog).getByRole("button", { name: "Save a copy first" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Yes, delete everything" })).toBeTruthy();
+});
+
+it("says when the browser did not delete the progress", async () => {
+    open(some());
+    canDelete = false;
+    fireEvent.click(button("Delete progress"));
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(within(dialog).getByText("Yes, delete everything"));
+    expect(
+        screen.getByText(
+            "The browser did not delete your progress. Clear the data of this site in your browser settings.",
+        ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Your progress is deleted.")).toBeNull();
+    expect(saved.has(STORAGE_KEY)).toBe(true);
 });
 
 it("keeps progress that it cannot read until the learner decides", async () => {

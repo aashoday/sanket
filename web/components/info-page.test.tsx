@@ -127,5 +127,9 @@ describe("info pages", () => {
         expect(limits).toContain("Only a fluent signer can tell you for sure");
         const privacy = render(<Privacy />).container.textContent;
         expect(privacy).toContain("Google gets no data from Practice");
+        expect(privacy).toContain(
+            "On the Progress page you can save a copy of your progress, load it in another browser or on another device, and delete everything.",
+        );
+        expect(privacy).toContain("A copy is a file on your device. We do not get it.");
     });
 });
