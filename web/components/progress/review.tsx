@@ -26,6 +26,8 @@ type Review = {
     feedback: FeedbackText | null;
     right: number;
     xp: number;
+    /** Questions skipped because their clip did not load. They save nothing. */
+    skipped: number;
 };
 
 type Props = {
@@ -70,6 +72,7 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
             feedback: null,
             right: 0,
             xp: 0,
+            skipped: 0,
         });
 
     const answer = (given: Answer) => {
@@ -105,6 +108,9 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
     };
 
     const next = () => review && setReview({ ...review, at: review.at + 1, feedback: null });
+    /** The clip did not load. The sign is not saved, so it stays due. */
+    const skip = () =>
+        review && setReview({ ...review, at: review.at + 1, skipped: review.skipped + 1 });
 
     if (review && review.at < review.questions.length) {
         const question = review.questions[review.at];
@@ -129,6 +135,7 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
                         model={model}
                         locked={review.feedback !== null}
                         onAnswer={answer}
+                        onSkip={skip}
                     />
                     {review.feedback && (
                         <FeedbackCard
@@ -152,8 +159,12 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
                 <div className="mt-4">
                     <Focused>Review done</Focused>
                     <p className="mt-1">
-                        You looked at {count(review.questions.length, "sign")} again and got{" "}
-                        {review.right} right. +{review.xp} XP.
+                        You looked at {count(review.questions.length - review.skipped, "sign")}{" "}
+                        again and got {review.right} right. +{review.xp} XP.
+                        {review.skipped > 0 &&
+                            ` ${count(review.skipped, "sign")} did not load, so ${
+                                review.skipped === 1 ? "it stays" : "they stay"
+                            } on the list.`}
                     </p>
                     <Button size="lg" className="mt-4" onClick={() => setReview(null)}>
                         Done

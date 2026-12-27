@@ -318,7 +318,8 @@ with 4 words from the course. Every reviewed sign gives +1 XP, also a wrong one,
 tomorrow. The learner can stop at any time and keeps the answers so far. A new learner does not
 see the card. A due sign without its avatar clip is not asked, because its written steps would give
 the word away. The card says that it is due but its animation is not ready yet, and it stays on the
-list.
+list. If a clip does not load during the review, the learner can skip that sign: it saves
+nothing, gives no XP, and stays on the list.
 
 ## Daily goal and streak rule
 

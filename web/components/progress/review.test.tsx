@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { BUNDLED_COURSE } from "@/lib/content/client";
@@ -13,10 +13,21 @@ import { ProgressProvider } from "../progress-provider";
 import { SignsToLookAtAgain } from "./review";
 
 vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
+// A fake clip that needs no 3D. A test can give it a status, as the real player would.
+const clipStatus = vi.hoisted(() => ({ report: null as null | ((status: string) => void) }));
 vi.mock("../avatar/sign-clip", () => ({
-    SignClip: ({ clip, label }: { clip: string; label: string }) => (
-        <div role="img" aria-label={label} data-clip={clip} />
-    ),
+    SignClip: ({
+        clip,
+        label,
+        onStatus,
+    }: {
+        clip: string;
+        label: string;
+        onStatus?: (status: string) => void;
+    }) => {
+        clipStatus.report = onStatus ?? null;
+        return <div role="img" aria-label={label} data-clip={clip} />;
+    },
 }));
 
 const TODAY = localDay(new Date());
@@ -194,6 +205,30 @@ it("can stop, and saves each answer once, with 1 XP", () => {
     fireEvent.click(button("Review 1 sign"));
     fireEvent.click(button("Stop the review"));
     expect(progress().xp).toBe(1);
+});
+
+it("skips a sign whose clip did not load: no XP, and it stays on the list", () => {
+    open({ hello: seen(3), mother: seen(2) }, 7);
+    fireEvent.click(button("Review 2 signs"));
+    act(() => clipStatus.report?.("error"));
+    expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
+    fireEvent.click(button("Skip this question"));
+    expect(screen.getByRole("heading", { name: "Sign 2 of 2: which sign is this?" })).toBeTruthy();
+    fireEvent.click(button("Stop the review"));
+    expect(progress().xp).toBe(0);
+    expect(screen.getByText(/2 signs are ready to look at again/)).toBeTruthy();
+});
+
+it("says at the end how many signs did not load", () => {
+    open({ hello: seen(3) });
+    fireEvent.click(button("Review 1 sign"));
+    act(() => clipStatus.report?.("error"));
+    fireEvent.click(button("Skip this question"));
+    expect(
+        screen.getByText(
+            "You looked at 0 signs again and got 0 right. +0 XP. 1 sign did not load, so it stays on the list.",
+        ),
+    ).toBeTruthy();
 });
 
 it("leaves out the signs it cannot ask before it takes the first 5", () => {
