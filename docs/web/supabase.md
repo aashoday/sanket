@@ -113,7 +113,8 @@ The `avatar` bucket is public: anyone can download a file by its address. The li
 - The clip of a sign that is `in_review` or `approved` is locked. Nobody can upload, replace,
   move or delete it through the API with a sign-in.
 - The database does not check that an uploaded file exists.
-- Do not commit avatar files to the repo before the licence is agreed (#148).
+- Do not commit avatar files to the repo. Their licence and their second copy are in
+  `avatar-licence.md`.
 
 To replace the clip of a sign:
 

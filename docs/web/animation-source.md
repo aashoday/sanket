@@ -75,12 +75,12 @@ Only a fluent signer can approve a sign.
 ## Where the files are
 
 The tools, the avatars and the three draft clips are in `data/avatar/` on Aashoday's computer.
-They are not in Git, because the avatar licence is not agreed (#148). To make a sign again,
+They are not in Git (see `avatar-licence.md`). To make a sign again,
 run `./make.sh <slug>` in `data/avatar/builder/signs/`. Ask Aashoday for a copy.
 
 ## Licence
 
-The movement comes from INCLUDE (AI4Bharat, CC BY 4.0). The Credits page must name it. Add this to #148.
+The movement comes from INCLUDE (AI4Bharat, CC BY 4.0). The credit line is in `avatar-licence.md`.
 
 ## Plan B
 
