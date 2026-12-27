@@ -150,6 +150,25 @@ it("does not count a play with a change of speed in it", async () => {
     expect(counters().halfSpeedWatches).toEqual({});
 });
 
+it("counts the next play after a change in the rest between two repeats", async () => {
+    const { shown } = await show();
+    press("Repeat");
+    // The clip has ended, and the next repeat has not started.
+    run(DURATION + 0.3);
+    expect(shown()).toBeGreaterThan(DURATION);
+    press(/^View/);
+    press("0.5× speed");
+    run(2 * DURATION + 1);
+    expect(counters()).toEqual({
+        halfSpeedWatches: { hello: 1 },
+        viewsSeen: { hello: ["front", "side"] },
+    });
+    // The third play is on its way, so this change is too late for it.
+    press(/^View/);
+    run(2 * DURATION);
+    expect(counters().viewsSeen).toEqual({ hello: ["front", "side"] });
+});
+
 it("counts a view only after a full play in it", async () => {
     await show();
     run(0.5);

@@ -37,10 +37,13 @@ export function SignClip({ slug, className, ...clip }: Props) {
     const [slow, setSlow] = useState(false);
     const [view, setView] = useState<AvatarView>("front");
     const play = useRef<Play>({ slow, view });
+    /** The clip has ended, and the next play has not started. A change now is part of the next one. */
+    const resting = useRef(false);
     const { state, update } = useProgress();
 
-    const restart = () => {
-        play.current = { slow, view };
+    const restart = (now = { slow, view }) => {
+        play.current = now;
+        resting.current = false;
         player.current?.restart();
     };
 
@@ -48,21 +51,24 @@ export function SignClip({ slug, className, ...clip }: Props) {
     const change = (now: { slow: boolean; view: AvatarView }) => {
         setSlow(now.slow);
         setView(now.view);
-        const during = status === "playing" || status === "paused";
+        if (status === "ended") return restart(now);
+        const during = (status === "playing" || status === "paused") && !resting.current;
         play.current = during ? changePlay(play.current, now) : now;
-        if (status === "ended") player.current?.restart();
     };
 
     const onEnd = () => {
         const done = play.current;
         play.current = { slow, view };
+        resting.current = true;
         // A repeat that adds nothing must not save the progress again.
         if (countPlay(state, slug, done) !== state) update((old) => countPlay(old, slug, done));
     };
 
     const onStatus = (next: PlayerState["status"]) => {
         setStatus(next);
-        if (next === "loading") play.current = { slow, view };
+        if (next !== "loading") return;
+        play.current = { slow, view };
+        resting.current = false;
     };
 
     const next = AVATAR_VIEWS[(AVATAR_VIEWS.indexOf(view) + 1) % AVATAR_VIEWS.length];
@@ -76,6 +82,7 @@ export function SignClip({ slug, className, ...clip }: Props) {
                     speed={slow ? 0.5 : 1}
                     view={view}
                     onEnd={onEnd}
+                    onRepeat={() => (resting.current = false)}
                     onStatus={onStatus}
                 />
             </div>
@@ -90,7 +97,7 @@ export function SignClip({ slug, className, ...clip }: Props) {
                         size="icon"
                         className="rounded-full"
                         aria-label="Replay"
-                        onClick={restart}
+                        onClick={() => restart()}
                     >
                         <RotateCcw aria-hidden="true" />
                     </Button>

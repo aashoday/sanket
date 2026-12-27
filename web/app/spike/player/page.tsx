@@ -32,7 +32,9 @@ function useFps() {
 }
 
 function Counts({ slug }: { slug: string }) {
-    const { counters, badges } = useProgress().state;
+    const { ready, state } = useProgress();
+    const { counters, badges } = state;
+    if (!ready) return <p>Loading the counts…</p>;
     return (
         <p>
             Half speed: {counters.halfSpeedWatches[slug] ?? 0}. Views:{" "}

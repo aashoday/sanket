@@ -47,6 +47,8 @@ type Props = {
     autoPlay?: boolean;
     /** The clip came to its end. With `loop`, this is once for each repeat. */
     onEnd?: () => void;
+    /** With `loop`, the next play starts now, after the short rest. */
+    onRepeat?: () => void;
     onStatus?: (status: PlayerState["status"]) => void;
     ref?: React.Ref<AvatarPlayerHandle>;
     className?: string;
@@ -84,6 +86,7 @@ export function AvatarPlayer({
     view = "front",
     autoPlay = true,
     onEnd,
+    onRepeat,
     onStatus,
     ref,
     className,
@@ -105,9 +108,9 @@ export function AvatarPlayer({
     const [onLost] = useState(() => () => send({ type: "fail", reason: "load-failed" }));
 
     // The newest values, for effects that must not start again when only these change.
-    const latest = useRef({ autoPlay, onEnd, onStatus });
+    const latest = useRef({ autoPlay, onEnd, onRepeat, onStatus });
     useEffect(() => {
-        latest.current = { autoPlay, onEnd, onStatus };
+        latest.current = { autoPlay, onEnd, onRepeat, onStatus };
     });
 
     useEffect(() => {
@@ -164,9 +167,11 @@ export function AvatarPlayer({
                 loop,
             });
             last = now;
+            const repeats = moved.time < time.current;
             time.current = moved.time;
             scene.show(moved.time);
             if (moved.plays > 0) latest.current.onEnd?.();
+            if (repeats) latest.current.onRepeat?.();
             // `onEnd` can start the clip again. Then the time is not at the end any more.
             if (!loop && time.current >= scene.duration) send({ type: "end" });
             else frame = requestAnimationFrame(step);
