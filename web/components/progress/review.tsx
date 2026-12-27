@@ -58,10 +58,14 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
     const due = dueSigns(state, today)
         .map(({ slug }) => slug)
         .filter((slug) => bySlug.has(slug));
+    // A review asks "Which sign is this?", so it can only ask a sign that the avatar can show.
+    // Its written steps would give the word away.
+    const ready = due.filter((slug) => model !== null && bySlug.get(slug)?.clip != null);
+    const waiting = due.length - ready.length;
 
     const start = () =>
         setReview({
-            questions: planReview(due, [...bySlug.keys()], random),
+            questions: planReview(ready, [...bySlug.keys()], random),
             at: 0,
             feedback: null,
             right: 0,
@@ -159,9 +163,17 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
         );
     }
 
-    const size = Math.min(due.length, REVIEW_SIZE);
-    const shown = due.slice(0, SHOWN_WORDS).map(word);
-    const more = due.length - shown.length;
+    const size = Math.min(ready.length, REVIEW_SIZE);
+    const shown = ready.slice(0, SHOWN_WORDS).map(word);
+    const more = ready.length - shown.length;
+    const notReady =
+        waiting === 0
+            ? null
+            : `${ready.length > 0 ? `${waiting} more` : count(waiting, "sign")} ${
+                  waiting === 1 ? "is" : "are"
+              } due, but the animation is not ready yet, so you cannot review ${
+                  waiting === 1 ? "it" : "them"
+              } here. ${waiting === 1 ? "It stays" : "They stay"} on this list.`;
     const words =
         more > 0
             ? `${shown.map((text) => `“${text}”`).join(", ")} and ${more} more`
@@ -176,12 +188,15 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
                     Nothing to look at again today. A sign you learn comes back here after a few
                     days, so that you keep it.
                 </p>
+            ) : ready.length === 0 ? (
+                <p className="mt-2">{notReady}</p>
             ) : (
                 <>
                     <p className="mt-2">
-                        {count(due.length, "sign")} {due.length === 1 ? "is" : "are"} ready to look
-                        at again: {words}. Each sign you review gives 1 XP.
+                        {count(ready.length, "sign")} {ready.length === 1 ? "is" : "are"} ready to
+                        look at again: {words}. Each sign you review gives 1 XP.
                     </p>
+                    {notReady && <p className="mt-2">{notReady}</p>}
                     <Button size="lg" className="mt-4" onClick={start}>
                         Review {count(size, "sign")}
                     </Button>

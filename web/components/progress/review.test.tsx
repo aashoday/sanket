@@ -13,9 +13,18 @@ import { ProgressProvider } from "../progress-provider";
 import { SignsToLookAtAgain } from "./review";
 
 vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
+vi.mock("../avatar/sign-clip", () => ({
+    SignClip: ({ clip, label }: { clip: string; label: string }) => (
+        <div role="img" aria-label={label} data-clip={clip} />
+    ),
+}));
 
 const TODAY = localDay(new Date());
-const SIGNS = BUNDLED_COURSE.signs.map(toLessonSign);
+/** The bundled course has no clips yet. Here every sign has one, except "alright". */
+const SIGNS = BUNDLED_COURSE.signs.map(toLessonSign).map((sign) => ({
+    ...sign,
+    clip: sign.slug === "alright" ? null : `/clips/${sign.slug}/1.glb`,
+}));
 const word = (slug: string) => SIGNS.find((sign) => sign.slug === slug)!.word;
 let saved: Map<string, string>;
 
@@ -41,11 +50,11 @@ const seen = (ago: number, box = 1) => ({
     box,
 });
 
-function open(signs: ProgressState["signs"], seed = 1) {
+function open(signs: ProgressState["signs"], seed = 1, model: string | null = "/noor.glb") {
     saved.set(STORAGE_KEY, JSON.stringify({ ...createInitialState(), signs }));
     return render(
         <main>
-            <SignsToLookAtAgain signs={SIGNS} model={null} random={seededRandom(seed)} />
+            <SignsToLookAtAgain signs={SIGNS} model={model} random={seededRandom(seed)} />
         </main>,
         { wrapper: ProgressProvider },
     );
@@ -62,18 +71,51 @@ it("says when nothing is due", async () => {
 });
 
 it("lists the due signs, most overdue first", async () => {
-    const { container } = open({ hello: seen(2), alright: seen(5), pleased: seen(1, 3) });
+    const { container } = open({ hello: seen(2), "thank-you": seen(5), pleased: seen(1, 3) });
     expect(
         screen.getByText(
-            "2 signs are ready to look at again: “Alright” and “Hello”. Each sign you review gives 1 XP.",
+            "2 signs are ready to look at again: “Thank you” and “Hello”. Each sign you review gives 1 XP.",
         ),
     ).toBeTruthy();
     expect(button("Review 2 signs")).toBeTruthy();
     expect((await axe(container)).violations).toEqual([]);
 });
 
+it("does not ask a due sign that has no animation yet", async () => {
+    const { container } = open({ hello: seen(2), alright: seen(5) });
+    expect(screen.getByText(/1 sign is ready to look at again: “Hello”\./)).toBeTruthy();
+    expect(
+        screen.getByText(
+            "1 more is due, but the animation is not ready yet, so you cannot review it here. It stays on this list.",
+        ),
+    ).toBeTruthy();
+    fireEvent.click(button("Review 1 sign"));
+    expect(screen.getByRole("heading", { name: "Sign 1 of 1: which sign is this?" })).toBeTruthy();
+    expect(screen.getByRole("img").dataset.clip).toContain("/hello/");
+    expect((await axe(container)).violations).toEqual([]);
+});
+
+it("says when the due signs cannot be shown, and offers no review", () => {
+    open({ alright: seen(5) });
+    expect(
+        screen.getByText(
+            "1 sign is due, but the animation is not ready yet, so you cannot review it here. It stays on this list.",
+        ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Nothing to look at again/)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+});
+
+it("asks nothing while there is no avatar model", () => {
+    open({ hello: seen(2), "thank-you": seen(5) }, 1, null);
+    expect(screen.getByText(/^2 signs are due, but the animation is not ready yet/)).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+});
+
 it("names only the first 6, and reviews at most 5", () => {
-    const slugs = SIGNS.slice(0, 8).map(({ slug }) => slug);
+    const slugs = SIGNS.filter(({ clip }) => clip)
+        .slice(0, 8)
+        .map(({ slug }) => slug);
     open(Object.fromEntries(slugs.map((slug, i) => [slug, seen(10 - i)])));
     expect(screen.getByText(/8 signs are ready to look at again: .* and 2 more\./)).toBeTruthy();
     fireEvent.click(button("Review 5 signs"));
@@ -81,9 +123,9 @@ it("names only the first 6, and reviews at most 5", () => {
 });
 
 it("runs a short review: +1 XP for each sign, and the review boxes move", async () => {
-    const signs = { hello: seen(3), alright: seen(2) };
+    const signs = { hello: seen(3), mother: seen(2) };
     const [first, second] = planReview(
-        ["hello", "alright"],
+        ["hello", "mother"],
         SIGNS.map(({ slug }) => slug),
         seededRandom(7),
     );
@@ -135,7 +177,7 @@ it("runs a short review: +1 XP for each sign, and the review boxes move", async 
 });
 
 it("can stop, and keeps the answers given so far", () => {
-    open({ hello: seen(3), alright: seen(2) }, 7);
+    open({ hello: seen(3), mother: seen(2) }, 7);
     fireEvent.click(button("Review 2 signs"));
     const radio = screen.getAllByRole("radio")[0];
     fireEvent.click(radio);
