@@ -25,6 +25,7 @@ afterEach(cleanup);
 // Learn reads the course on the server, so it is an async component. So does Practice.
 const learn = await Learn();
 const practice = await Practice();
+const progress = await Progress();
 
 const webFile = (path: string) => resolve(import.meta.dirname, "..", path);
 
@@ -40,7 +41,7 @@ const SITE_PAGES = [
     { href: "/", Page: Home },
     { href: "/learn", Page: () => learn },
     { href: "/practice", Page: () => practice },
-    { href: "/progress", Page: Progress },
+    { href: "/progress", Page: () => progress },
     { href: "/maintainer", Page: Maintainer },
 ];
 

@@ -4,20 +4,12 @@ import { cn } from "cn";
 import { Play } from "lucide-react";
 import { SIGNERS } from "@/lib/avatar/address";
 import { optionForKey } from "@/lib/lesson/screen";
+import type { LessonSign } from "@/lib/lesson/signs";
 import { SignClip } from "../avatar/sign-clip";
 import { MorCircle } from "../mor";
 import { Button } from "../ui/button";
 
-/** What a lesson needs to know about one of its signs. */
-export type LessonSign = {
-    slug: string;
-    word: string;
-    steps: string[];
-    /** The address of its avatar clip (`clipUrl`), or null if it has none yet. */
-    clip: string | null;
-    /** The name that the sign model uses, or null if the camera cannot check this sign. */
-    includeClass: string | null;
-};
+export type { LessonSign };
 
 export type ClipProps = {
     sign: LessonSign;

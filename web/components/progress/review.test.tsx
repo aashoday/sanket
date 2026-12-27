@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { axe } from "vitest-axe";
+import { BUNDLED_COURSE } from "@/lib/content/client";
+import { seededRandom } from "@/lib/lesson/random";
+import { toLessonSign } from "@/lib/lesson/signs";
+import { addDays, localDay } from "@/lib/progress/day";
+import { planReview } from "@/lib/progress/review-session";
+import { createInitialState, type ProgressState } from "@/lib/progress/state";
+import { STORAGE_KEY } from "@/lib/progress/storage";
+import { ProgressProvider } from "../progress-provider";
+import { SignsToLookAtAgain } from "./review";
+
+vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
+
+const TODAY = localDay(new Date());
+const SIGNS = BUNDLED_COURSE.signs.map(toLessonSign);
+const word = (slug: string) => SIGNS.find((sign) => sign.slug === slug)!.word;
+let saved: Map<string, string>;
+
+beforeEach(() => {
+    saved = new Map();
+    vi.stubGlobal("localStorage", {
+        getItem: (key: string) => saved.get(key) ?? null,
+        setItem: (key: string, value: string) => void saved.set(key, value),
+        removeItem: (key: string) => void saved.delete(key),
+    });
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+});
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
+
+/** A sign seen `ago` days ago in box 1 (due after 1 day) or box 3 (due after 4 days). */
+const seen = (ago: number, box = 1) => ({
+    firstSeen: addDays(TODAY, -ago),
+    lastSeen: addDays(TODAY, -ago),
+    correct: 1,
+    box,
+});
+
+function open(signs: ProgressState["signs"], seed = 1) {
+    saved.set(STORAGE_KEY, JSON.stringify({ ...createInitialState(), signs }));
+    return render(
+        <main>
+            <SignsToLookAtAgain signs={SIGNS} model={null} random={seededRandom(seed)} />
+        </main>,
+        { wrapper: ProgressProvider },
+    );
+}
+const progress = (): ProgressState => JSON.parse(saved.get(STORAGE_KEY)!);
+const button = (name: string) => screen.getByRole("button", { name });
+
+it("says when nothing is due", async () => {
+    const { container } = open({ hello: seen(1, 3) });
+    expect(screen.getByRole("heading", { name: "Signs to look at again" })).toBeTruthy();
+    expect(screen.getByText(/Nothing to look at again today/)).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect((await axe(container)).violations).toEqual([]);
+});
+
+it("lists the due signs, most overdue first", async () => {
+    const { container } = open({ hello: seen(2), alright: seen(5), pleased: seen(1, 3) });
+    expect(
+        screen.getByText(
+            "2 signs are ready to look at again: “Alright” and “Hello”. Each sign you review gives 1 XP.",
+        ),
+    ).toBeTruthy();
+    expect(button("Review 2 signs")).toBeTruthy();
+    expect((await axe(container)).violations).toEqual([]);
+});
+
+it("names only the first 6, and reviews at most 5", () => {
+    const slugs = SIGNS.slice(0, 8).map(({ slug }) => slug);
+    open(Object.fromEntries(slugs.map((slug, i) => [slug, seen(10 - i)])));
+    expect(screen.getByText(/8 signs are ready to look at again: .* and 2 more\./)).toBeTruthy();
+    fireEvent.click(button("Review 5 signs"));
+    expect(screen.getByRole("heading", { name: /^Sign 1 of 5/ })).toBeTruthy();
+});
+
+it("runs a short review: +1 XP for each sign, and the review boxes move", async () => {
+    const signs = { hello: seen(3), alright: seen(2) };
+    const [first, second] = planReview(
+        ["hello", "alright"],
+        SIGNS.map(({ slug }) => slug),
+        seededRandom(7),
+    );
+    const { container } = open(signs, 7);
+    fireEvent.click(button("Review 2 signs"));
+
+    // Right.
+    const heading = screen.getByRole("heading", { name: "Sign 1 of 2: which sign is this?" });
+    expect(document.activeElement).toBe(heading);
+    expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("value"))).toEqual(
+        first.options,
+    );
+    expect((await axe(container)).violations).toEqual([]);
+    fireEvent.click(screen.getByRole("radio", { name: word(first.sign) }));
+    fireEvent.click(button("Check"));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Correct!" }));
+    expect(screen.getByText(`This sign is “${word(first.sign)}”. You earned 1 XP.`)).toBeTruthy();
+    expect(progress().xp).toBe(1);
+    expect(progress().signs[first.sign]).toMatchObject({ box: 2, correct: 2, lastSeen: TODAY });
+    fireEvent.click(button("Continue"));
+
+    // Wrong.
+    expect(screen.getByRole("heading", { name: "Sign 2 of 2: which sign is this?" })).toBeTruthy();
+    // Only the new question is on the screen, and it can be answered.
+    expect(screen.getAllByRole("group")).toHaveLength(1);
+    expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("value"))).toEqual(
+        second.options,
+    );
+    expect(screen.getByRole("group")).not.toHaveProperty("disabled", true);
+    const wrong = second.options.find((slug) => slug !== second.sign)!;
+    fireEvent.click(screen.getByRole("radio", { name: word(wrong) }));
+    fireEvent.click(button("Check"));
+    expect(screen.getByRole("heading", { name: "Not this time" })).toBeTruthy();
+    expect(
+        screen.getByText(
+            `This sign is “${word(second.sign)}”. You chose “${word(wrong)}”. You earned 1 XP. It comes back tomorrow.`,
+        ),
+    ).toBeTruthy();
+    expect(progress().xp).toBe(2);
+    expect(progress().xpByDay[TODAY]).toBe(2);
+    expect(progress().signs[second.sign]).toMatchObject({ box: 1, correct: 1, lastSeen: TODAY });
+    fireEvent.click(button("Continue"));
+
+    // Done. Both signs were seen today, so none is due now.
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Review done" }));
+    expect(screen.getByText("You looked at 2 signs again and got 1 right. +2 XP.")).toBeTruthy();
+    fireEvent.click(button("Done"));
+    expect(screen.getByText(/Nothing to look at again today/)).toBeTruthy();
+});
+
+it("can stop, and keeps the answers given so far", () => {
+    open({ hello: seen(3), alright: seen(2) }, 7);
+    fireEvent.click(button("Review 2 signs"));
+    const radio = screen.getAllByRole("radio")[0];
+    fireEvent.click(radio);
+    fireEvent.click(button("Check"));
+    fireEvent.click(button("Stop the review"));
+    expect(progress().xp).toBe(1);
+    expect(screen.getByText(/1 sign is ready to look at again/)).toBeTruthy();
+});
+
+it("leaves out a due sign that is no longer in the course", () => {
+    open({ "old-sign": seen(4), hello: seen(2) });
+    expect(screen.getByText(/1 sign is ready to look at again: “Hello”\./)).toBeTruthy();
+});
