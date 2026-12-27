@@ -107,7 +107,13 @@ moves them.
 `clips/thank-you.glb`. A new version has the same name and a higher `clip_version`
 (`docs/web/supabase.md`, section 7). `clipUrl` makes the address.
 
-Each clip must be checked by a fluent signer before the site shows it as correct (see "Review"
+**Check.** Run this on each clip before the upload. It checks all of the rules above:
+
+```bash
+uv run python scripts/check_avatar_clips.py hello.glb thank-you.glb --avatar noor.glb
+```
+
+The script cannot see if a sign is correct. Each clip must be checked by a fluent signer before the site shows it as correct (see "Review"
 below).
 
 ### What changed from the first version
@@ -156,5 +162,5 @@ For this reason:
 ## 10. Licence
 
 All parts of the avatar, the rig, the textures and the motion data must have a clear
-licence. We list them in issue #148. If you use a third-party tool or asset (for
+licence. They are in `avatar-licence.md`. If you use a third-party tool or asset (for
 example Mixamo), tell us, because its terms can limit how we share the files.

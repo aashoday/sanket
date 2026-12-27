@@ -392,8 +392,8 @@ The text is in `web/app/(site)/`. The numbers follow [curriculum.md](curriculum.
 - **Limits:** Sanket can be wrong; single signs only; 40 signs for now; no check of
   facial expressions; signs differ by place; the avatar can be wrong; what "Reviewed
   by a signer" means; tips for best results.
-- **Credits:** sign data, MediaPipe, fonts, open-source licence. The avatar credit
-  (#148) and the reviewer names (#194) are placeholders in [square brackets].
+- **Credits:** sign data, avatars, MediaPipe, fonts, open-source licence. The reviewer
+  names (#194) are a placeholder in [square brackets].
 
 ## Maintainer area
 
@@ -469,7 +469,7 @@ For aashoday, Harish and Sanskar:
 
 1. Are the XP numbers, the daily limit and the 30 XP default goal right?
 2. Are the 10 badges right? Should "Greetings done" follow the real Unit 1 name?
-3. The Credits placeholders need the avatar credit (#148) and the reviewer names (#194).
+3. The Credits placeholder needs the reviewer names (#194).
 4. Who is on the signer list for the maintainer area?
 
 For the Deaf reviewer or fluent signer (please review **Learn** and
