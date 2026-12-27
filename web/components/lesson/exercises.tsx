@@ -50,8 +50,28 @@ function useClipLoads() {
         setLoads((old) => (old.get(slug) === load ? old : new Map(old).set(slug, load)));
     };
     const all = [...loads.values()];
-    return { broken: all.includes("error"), waiting: all.includes("loading"), watch };
+    const waitingFor = [...loads].filter(([, load]) => load === "loading").map(([slug]) => slug);
+    return { broken: all.includes("error"), waitingFor, watch };
 }
+
+/**
+ * What the screen says while a clip has not loaded yet. A clip that the learner left while it was
+ * loading stops loading, so the screen names it: they play it again, or skip.
+ */
+export function waitNote(
+    waitingFor: readonly string[],
+    playing: string | null,
+    clipName: (slug: string) => string,
+): string | null {
+    const left = waitingFor.filter((slug) => slug !== playing);
+    if (left.length === 0) return waitingFor.length > 0 ? "Wait for the clip to load." : null;
+    const names = left.map(clipName);
+    const list =
+        names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+    return `${list} did not finish loading. Play ${left.length === 1 ? "it" : "them"} again, or skip this question.`;
+}
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function signOf(signs: Common["signs"], slug: string): LessonSign {
     const sign = signs.get(slug);
@@ -66,7 +86,7 @@ function CheckBar({
     waiting,
     onCheck,
     broken = false,
-    loading = false,
+    loading = null,
     onSkip,
 }: {
     ready: boolean;
@@ -75,8 +95,8 @@ function CheckBar({
     onCheck: () => void;
     /** A clip did not load: there is no Check, only a skip. */
     broken?: boolean;
-    /** A clip still loads: Check waits for it. */
-    loading?: boolean;
+    /** A clip has not loaded yet: what to say. Check waits, and a skip is offered. */
+    loading?: string | null;
     onSkip?: () => void;
 }) {
     if (locked) return null;
@@ -98,13 +118,18 @@ function CheckBar({
             <Button
                 size="lg"
                 className="min-h-14 text-lg"
-                disabled={!ready || loading}
+                disabled={!ready || loading !== null}
                 onClick={onCheck}
             >
                 Check
             </Button>
-            {loading ? (
-                <p className="text-sm text-muted-foreground">Wait for the clip to load</p>
+            {loading !== null ? (
+                <>
+                    <p className="text-sm text-muted-foreground">{loading}</p>
+                    <Button variant="outline" onClick={onSkip}>
+                        Skip this question
+                    </Button>
+                </>
             ) : (
                 !ready && <p className="text-sm text-muted-foreground">{waiting}</p>
             )}
@@ -122,7 +147,7 @@ export function WhichSignScreen({
     onSkip,
 }: Common & { exercise: WhichSign }) {
     const [chosen, setChosen] = useState<string | null>(null);
-    const { broken, waiting: loading, watch } = useClipLoads();
+    const { broken, waitingFor, watch } = useClipLoads();
     return (
         <div className="grid gap-4">
             <ExerciseClip
@@ -149,7 +174,7 @@ export function WhichSignScreen({
                 waiting="Choose an answer first"
                 onCheck={() => chosen && onAnswer({ kind: "choice", choice: chosen })}
                 broken={broken}
-                loading={loading}
+                loading={waitNote(waitingFor, exercise.sign, () => "The clip")}
                 onSkip={onSkip}
             />
         </div>
@@ -166,7 +191,7 @@ export function WhichClipScreen({
     onSkip,
 }: Common & { exercise: WhichClip }) {
     const [chosen, setChosen] = useState<string | null>(null);
-    const { broken, waiting: loading, watch } = useClipLoads();
+    const { broken, waitingFor, watch } = useClipLoads();
     /** Only one clip plays at a time. A new key plays it again from the start. */
     const [playing, setPlaying] = useState<{ slug: string; key: number } | null>(null);
     const name = (i: number) => `clip ${i + 1}`;
@@ -209,7 +234,9 @@ export function WhichClipScreen({
                 waiting="Choose a clip first"
                 onCheck={() => chosen && onAnswer({ kind: "choice", choice: chosen })}
                 broken={broken}
-                loading={loading}
+                loading={waitNote(waitingFor, playing?.slug ?? null, (slug) =>
+                    capital(name(exercise.options.indexOf(slug))),
+                )}
                 onSkip={onSkip}
             />
         </div>
@@ -264,7 +291,7 @@ export function MatchScreen({
     onSkip,
 }: Common & { exercise: MatchPairs }) {
     const [picks, setPicks] = useState<MatchPicks>(NO_PICKS);
-    const { broken, waiting: loading, watch } = useClipLoads();
+    const { broken, waitingFor, watch } = useClipLoads();
     const [playing, setPlaying] = useState<{ slug: string; key: number } | null>(null);
     const clipName = (slug: string) => `Clip ${exercise.clips.indexOf(slug) + 1}`;
     const word = (slug: string) => signOf(signs, slug).word;
@@ -351,7 +378,7 @@ export function MatchScreen({
                 waiting="Match every clip first"
                 onCheck={() => onAnswer({ kind: "match", pairs: matchAnswer(picks) })}
                 broken={broken}
-                loading={loading}
+                loading={waitNote(waitingFor, playing?.slug ?? null, clipName)}
                 onSkip={onSkip}
             />
         </div>
