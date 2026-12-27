@@ -5,7 +5,7 @@ import { LessonRunner } from "@/components/lesson/lesson-runner";
 import { CheckerProvider } from "@/components/practice/checker-provider";
 import { StateScreen } from "@/components/state-screen";
 import { buttonVariants } from "@/components/ui/button";
-import { modelUrl } from "@/lib/avatar/address";
+import { modelUrl, SIGNERS, type SignerId } from "@/lib/avatar/address";
 import { clipUrl } from "@/lib/content/client";
 import { getCourse } from "@/lib/content/course-server";
 import type { Content } from "@/lib/content/schema";
@@ -77,6 +77,13 @@ export default async function LessonPage({ params }: PageProps<"/learn/[lesson]"
             return url ? [[slug, url]] : [];
         }),
     );
+    const models = Object.fromEntries(
+        (Object.keys(SIGNERS) as SignerId[]).map((signer) => [
+            signer,
+            modelUrl(signer) ?? undefined,
+        ]),
+    );
+    const hello = content.signs.find(({ slug }) => slug === "hello")?.clip;
     return (
         <CheckerProvider>
             <LessonRunner
@@ -85,6 +92,8 @@ export default async function LessonPage({ params }: PageProps<"/learn/[lesson]"
                 signs={signs}
                 clips={clips}
                 model={model}
+                models={models}
+                hello={hello ? clipUrl("hello", hello.version) : null}
                 checkerReady={CHECKER_READY}
             />
         </CheckerProvider>

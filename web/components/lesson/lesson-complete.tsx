@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { SIGNERS } from "@/lib/avatar/address";
 import type { OutlineLesson, OutlineUnit } from "@/lib/course-outline";
 import { learnSummary } from "@/lib/learn-summary";
 import { lessonAfter, type LessonEarned } from "@/lib/lesson/finish";
@@ -19,6 +20,7 @@ import { TailHero } from "../tail-hero";
 import { buttonVariants } from "../ui/button";
 import { ProgressRing, useCount } from "../ui/progress-ring";
 import styles from "./lesson.module.css";
+import { NewSigner, type NewSignerProps } from "./new-signer";
 
 const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
 
@@ -53,6 +55,8 @@ type Props = {
     missed: readonly string[];
     /** False if the camera can check no sign of this lesson. */
     canPractise: boolean;
+    /** The signer who joins with this lesson, if there is one. */
+    joined?: Omit<NewSignerProps, "hasNext"> | null;
 };
 
 /** The end of a lesson: the new feathers light, and the learner sees what they earned. */
@@ -64,6 +68,7 @@ export function LessonComplete({
     today,
     missed,
     canPractise,
+    joined = null,
 }: Props) {
     const title = useRef<HTMLHeadingElement>(null);
     // The address did not change, so nothing else moves the focus to this screen.
@@ -136,6 +141,12 @@ export function LessonComplete({
                             ))}
                         </ul>
                     )}
+                    {/* On a phone, the card of the new signer is under the button. */}
+                    {joined && (
+                        <p className="mt-6 text-lg font-bold">
+                            New signer: {SIGNERS[joined.signer].name}
+                        </p>
+                    )}
                     <div className="mt-7 flex flex-wrap gap-3">
                         <Link
                             href={next ? `/learn/${next.id}` : "/learn"}
@@ -154,6 +165,8 @@ export function LessonComplete({
                     </div>
                 </div>
             </TailHero>
+
+            {joined && <NewSigner {...joined} hasNext={next !== null} />}
 
             <section aria-labelledby="lesson-signs" className="mt-8 lg:mt-10">
                 <h2 id="lesson-signs" className="text-3xl leading-tight font-extrabold">

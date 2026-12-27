@@ -3,6 +3,8 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { SignerId } from "@/lib/avatar/address";
+import { joinedBy, signerFor } from "@/lib/avatar/cast";
 import { reviewChip } from "@/lib/content/rules";
 import type { Lesson, Sign } from "@/lib/content/schema";
 import type { OutlineLesson, OutlineUnit } from "@/lib/course-outline";
@@ -25,7 +27,7 @@ import type { ProgressState } from "@/lib/progress/state";
 import { useProgress } from "../progress-provider";
 import { StateScreen } from "../state-screen";
 import { ReviewChip } from "../ui/review-chip";
-import { ExerciseClip, type LessonSign } from "./exercise-parts";
+import { ExerciseClip, LessonSigner, type LessonSign } from "./exercise-parts";
 import { MatchScreen, SignItScreen, WhichClipScreen, WhichSignScreen } from "./exercises";
 import { FeedbackCard } from "./feedback-card";
 import { LessonComplete } from "./lesson-complete";
@@ -39,6 +41,10 @@ export type LessonRunnerProps = {
     clips: Readonly<Record<string, string>>;
     /** The address of the avatar model, or null. */
     model: string | null;
+    /** The avatar models of the other signers. Without the one of a signer, Noor signs. */
+    models?: Readonly<Partial<Record<SignerId, string>>>;
+    /** The address of the clip of "Hello", for a signer who joins. */
+    hello?: string | null;
     /** False if the files of the sign checker are not on this site. */
     checkerReady: boolean;
     /** Tests pass their own. The default is `Math.random`. */
@@ -49,6 +55,13 @@ export type LessonRunnerProps = {
 
 const known = (state: ProgressState) =>
     new Set(Object.keys(state.signs).filter((slug) => state.signs[slug].correct > 0));
+
+type Finished = {
+    state: ProgressState;
+    earned: LessonEarned;
+    /** The signer who joins with this lesson. */
+    joined: SignerId | null;
+};
 
 /** A lesson from its first exercise to "Lesson complete". */
 export function LessonRunner(props: LessonRunnerProps) {
@@ -61,7 +74,19 @@ export function LessonRunner(props: LessonRunnerProps) {
             </StateScreen>
         );
     }
-    return <Run {...props} />;
+    return <SignedRun {...props} />;
+}
+
+/** The lesson with its signer: the same one to the end, also after the lesson is saved. */
+function SignedRun(props: LessonRunnerProps) {
+    const { state } = useProgress();
+    const [next] = useState(() => signerFor(state));
+    const model = props.models?.[next];
+    return (
+        <LessonSigner value={model ? next : "noor"}>
+            <Run {...props} model={model ?? props.model} />
+        </LessonSigner>
+    );
 }
 
 function Run({
@@ -70,6 +95,8 @@ function Run({
     signs,
     clips,
     model,
+    models = {},
+    hello = null,
     checkerReady,
     random = Math.random,
     now = () => new Date(),
@@ -80,9 +107,7 @@ function Run({
     );
     /** The signs that the learner knew before this lesson. */
     const [before] = useState(() => known(progress.state));
-    const [finished, setFinished] = useState<{ state: ProgressState; earned: LessonEarned } | null>(
-        null,
-    );
+    const [finished, setFinished] = useState<Finished | null>(null);
     const [watch, setWatch] = useState(0);
 
     const bySlug = useMemo(
@@ -132,16 +157,19 @@ function Run({
         setState(next);
         const result = lessonResult(next);
         if (result === null) return;
-        let done: { state: ProgressState; earned: LessonEarned } | null = null;
+        let done: Finished | null = null;
         update((old) => {
-            done = finishLesson(old, result, localDay(now()));
-            return done.state;
+            const next = finishLesson(old, result, localDay(now()));
+            done = { ...next, joined: joinedBy(old, next.state) };
+            return next.state;
         });
         setFinished(done);
     };
 
     if (finished) {
         const result = lessonResult(state)!;
+        const { joined } = finished;
+        const joinedModel = joined && models[joined];
         return (
             <LessonComplete
                 units={units}
@@ -150,6 +178,7 @@ function Run({
                 earned={finished.earned}
                 today={localDay(now())}
                 missed={result.missed}
+                joined={joinedModel ? { signer: joined, model: joinedModel, hello } : null}
                 canPractise={
                     checkerReady &&
                     signs.some((sign) => sign.includeClass !== null && sign.practice)
