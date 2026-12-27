@@ -120,7 +120,8 @@ pill. **Touch targets:** at least 44 × 44 px.
   that can vibrate. A Deaf learner can use vibration without sound.
 - There are no sound files. `web/lib/sound.ts` makes the notes, all from one five-note scale.
 - Each feather on Home has its own note. A wrong answer is two soft notes, never a buzzer.
-- `/dev/components` plays every sound.
+- `/dev/components` plays every sound. `/dev/lesson` runs a lesson with the
+  feedback and "Lesson complete" screens. It saves nothing.
 
 ## Navigation and layout
 
@@ -166,9 +167,17 @@ pill. **Touch targets:** at least 44 × 44 px.
 - **Feedback:** "Correct!" (teal, tick, +2 XP) or "Not this time" (orange, shows
   the right answer and what was chosen, "Watch again" button). The wrong-answer
   text says: "That's OK. You will see this sign again later in this lesson."
-  Nothing is lost for a wrong answer.
+  Nothing is lost for a wrong answer. If the sign does not come again, the text
+  stops after "That's OK." "Continue" is always there. The feather of a sign
+  lights at its first right answer. "I'm not sure" (grey) is the third feedback,
+  only for "Sign it yourself". The focus moves to the heading, so a screen
+  reader reads the result.
 - **Lesson complete:** XP earned, signs learned, days in a row, daily goal ring,
-  the list of signs, "Next lesson" and "Practise these signs".
+  the list of signs, "Next lesson" and "Practise these signs". The new feathers
+  light one after the other in Mor's tail. A new badge also shows here. "Next
+  lesson" is the next one that is not done, and "See all lessons" takes its
+  place when all are done. "Practise these signs" opens Practice with only the
+  signs of the lesson. It is not there when the camera can check none of them.
 
 ## The avatar and its view choices
 
@@ -182,13 +191,17 @@ hands (light theme) or lighter hands (dark theme), labelled with the sign word.
 | 0.5× | Plays at half speed | Toggle; most useful for hand shape |
 | View | Cycles **Front → Side → Signer view** | Label always shows the current view |
 
+When the clip has ended, a press on Repeat, 0.5× or View also plays it again. The choices stay for the
+next sign on the same screen.
+
 **View choices**
 
 1. **Front:** the default, as if the signer is facing you.
 2. **Side:** turned 90°, to see how far the hands move forward and the hand
    shape from the edge.
-3. **Signer view:** from behind the signer's shoulder, so the learner sees the
-   hands the way they will see their own. This helps with left and right.
+3. **Signer view:** from above and behind the signer, so the learner sees the
+   hands the way they will see their own. This helps with left and right. The head
+   is not shown, because it would hide the hands.
 
 Clips have no audio. They never autoplay with motion for people who
 chose reduced motion; they show the first frame and a play button instead.
@@ -222,7 +235,8 @@ These are the exact words on the screens. `{sign}` is the chosen sign word.
 - "Sanket checks your sign on this device. Your video is not sent anywhere or saved."
 - Desktop intro: "Pick a sign. Sign it to your camera for 3 seconds. Sanket tells you if it looks right."
 - Search label: "Search signs"
-- Filter: "From my lessons"
+- Filters: "From my lessons", and the name of the lesson after "Practise these
+  signs"
 - Status lines: "Last time: looks like" · "Last time: does not look like" · "Last time: not sure" · "Not practised yet"
 - Button: "Practise"
 
@@ -340,8 +354,11 @@ border, a lock icon and a progress bar with words ("7 of 10 times").
 - **A sign is learned** after at least one right answer in an exercise. Each sign counts
   once. A Practice result does not count.
 - **Unit 1** is the first unit of the course.
-- **Half speed** counts the watches of all signs together.
-- **All 3 sides** means Front, Side and Signer view of the same sign.
+- **One watch** is one full play of the clip, from its start to its end. With Repeat, each repeat
+  is a watch.
+- **Half speed** counts the watches of all signs together. All of the play must be at 0.5×.
+- **All 3 sides** means Front, Side and Signer view of the same sign, with one watch in each. A
+  change of view during a play does not count for that play.
 - A badge is never taken away. It keeps the day it was first earned.
 
 ## Your data: save, load, delete
@@ -375,8 +392,8 @@ The text is in `web/app/(site)/`. The numbers follow [curriculum.md](curriculum.
 - **Limits:** Sanket can be wrong; single signs only; 40 signs for now; no check of
   facial expressions; signs differ by place; the avatar can be wrong; what "Reviewed
   by a signer" means; tips for best results.
-- **Credits:** sign data, MediaPipe, fonts, open-source licence. The avatar credit
-  (#148) and the reviewer names (#194) are placeholders in [square brackets].
+- **Credits:** sign data, avatars, MediaPipe, fonts, open-source licence. The reviewer
+  names (#194) are a placeholder in [square brackets].
 
 ## Maintainer area
 
@@ -452,7 +469,7 @@ For aashoday, Harish and Sanskar:
 
 1. Are the XP numbers, the daily limit and the 30 XP default goal right?
 2. Are the 10 badges right? Should "Greetings done" follow the real Unit 1 name?
-3. The Credits placeholders need the avatar credit (#148) and the reviewer names (#194).
+3. The Credits placeholder needs the reviewer names (#194).
 4. Who is on the signer list for the maintainer area?
 
 For the Deaf reviewer or fluent signer (please review **Learn** and

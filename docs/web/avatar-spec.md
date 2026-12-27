@@ -12,8 +12,8 @@ Issue: #147. Licence and credit: #148 (written in `docs/web/avatar-licence.md`).
 - Format: glTF 2.0 binary (`.glb`).
 - One avatar file, with mesh, skeleton, materials and face controls.
 - Size: 5 MB or less. Triangles: 50,000 or less.
-- Textures: 2048 px or less. PNG or JPEG, or KTX2.
-- Mesh compression (Draco or Meshopt) is allowed. Tell us which one you use.
+- Textures: 2048 px or less. PNG or JPEG, not KTX2.
+- No Draco or Meshopt compression. The player has no decoder for these formats or for KTX2.
 - Units: metres. Y axis up. The avatar faces +Z. Origin at the feet.
 
 ## 2. Skeleton
@@ -45,9 +45,11 @@ blend shapes (morph targets). Use these exact names (ARKit names):
 | Eyes: look left and right | `eyeLookInLeft`, `eyeLookInRight`, `eyeLookOutLeft`, `eyeLookOutRight` |
 | Mouth | `jawOpen`, `mouthClose`, `mouthSmileLeft`, `mouthSmileRight`, `mouthFrownLeft`, `mouthFrownRight`, `mouthPucker` |
 | Cheeks | `cheekPuff` |
+| Eyes: squint and wide | `eyeSquintLeft`, `eyeSquintRight`, `eyeWideLeft`, `eyeWideRight` |
 
-The avatar must have all 23 targets. You can add more. The exported avatar file and
-every clip file must use these exact names in `extras.targetNames`. If your source
+Each animated face mesh must have exactly these 27 targets, in the order of this table. The
+player refuses a clip if its number of targets is different. The exported avatar file and every
+clip file must use these exact names in `extras.targetNames`. If your source
 project uses other names, rename them before you export.
 
 No lip-sync is needed. The avatar does not speak. There is no audio in Sanket.
@@ -73,31 +75,57 @@ No lip-sync is needed. The avatar does not speak. There is no audio in Sanket.
 
 ## 6. Animation clips
 
-- One clip for each sign. The skeleton and the bone names are the same as in the avatar.
-- 30 frames per second. Clip length: 0.5 to 4 seconds.
+This is the final format (issue #215). The avatar player reads only this format.
+
+- One `.glb` file for each sign. It fits every signer (Noor, Maya, Dev, Kiran and Ayaan),
+  because they all have the same skeleton.
+- 30 frames per second. Length: 0.5 to 4 seconds. Size: 100 KB or less.
+- One animation in the file. It starts and ends in the rest pose.
 - No root motion. The avatar stays in place.
-- Deliver each clip as a separate `.glb` file, so the site can load clips one by
-  one. The file has no textures and no real avatar geometry. Target: 100 KB or less
-  for each clip.
-- A clip file has these parts:
-  - The skeleton nodes, with the same names and the same hierarchy as the avatar.
-  - The bone animation channels (rotation and position).
-  - The face mesh node, with the same node name as in the avatar. It holds a tiny
-    stub mesh (one triangle) with the same morph targets, in the same order. A
-    glTF weights channel needs a mesh with morph targets on its node. Without it,
-    the face animation cannot be stored.
-  - The face weights animation channel, which drives those morph targets.
-- The names of the morph targets are the ones in section 3. Write them in
-  `extras.targetNames` of the avatar mesh and of the stub mesh. The order is fixed
-  by the avatar file, and every clip must use the same order.
-- The final storage method for the face data is confirmed in the browser test
-  (issue #145). If the stub mesh does not work, we will agree on another method with
-  you, for example a separate JSON file with the weights for each frame.
-- Name each clip with the sign slug from `docs/web/curriculum.md` (for example `hello`,
-  `thank-you`). Use lowercase letters, digits and hyphens. Until that file exists, the
-  team gives you a provisional slug for the test clip in issue #147.
-- Each clip must be checked by a fluent signer before the site shows it as correct
-  (see "Review" below).
+- No textures, no real avatar geometry and no audio.
+
+**Body.** The file has the skeleton nodes, with the same names, order and rest positions as in the
+avatar. Each bone that moves has one rotation channel. There are no position or scale channels.
+The skeleton has 54 bones:
+
+| Part | Bones |
+|---|---|
+| Body | `hips`, `spine`, `chest`, `upperChest`, `neck`, `head` |
+| Each arm (`left...` and `right...`) | `Shoulder`, `UpperArm`, `LowerArm`, `Elbow`, `LowerArmTwist`, `Hand` |
+| Each hand | `Thumb` + `Metacarpal`, `Proximal`, `Distal`; `Index`, `Middle`, `Ring`, `Little` + `Proximal`, `Intermediate`, `Distal` |
+| Each leg | `UpperLeg`, `LowerLeg`, `Foot` |
+
+`Elbow` and `LowerArmTwist` are helper bones. They keep the shape of the arm when it bends and
+turns. The other names are VRM humanoid names.
+
+**Face.** The file has a node with the name `Face`, as in the avatar. It holds a stub mesh of one
+triangle, because a glTF weights channel needs a mesh. The stub has the 27 targets of section 3,
+with the names in `extras.targetNames`, in the same order as in the avatar. One weights channel
+moves them.
+
+**Address.** The name of the file is the slug of the sign in `docs/web/curriculum.md`, for example
+`clips/thank-you.glb`. A new version has the same name and a higher `clip_version`
+(`docs/web/supabase.md`, section 7). `clipUrl` makes the address.
+
+**Check.** Run this on each clip before the upload. It checks all of the rules above:
+
+```bash
+uv run python scripts/check_avatar_clips.py hello.glb thank-you.glb --avatar noor.glb
+```
+
+The script cannot see if a sign is correct. Each clip must be checked by a fluent signer before the site shows it as correct (see "Review"
+below).
+
+### What changed from the first version
+
+- The stub mesh is final. It worked in the browser test (#145), so there is no JSON file.
+  The player copies the face channel to each part of the face mesh (`web/lib/avatar/face.ts`).
+- The body has only rotation channels. The first version also allowed position channels.
+- The bone names and the two helper bones in each arm are fixed.
+- There are exactly 27 face targets. The first version had 23 and allowed more.
+- Draco, Meshopt and KTX2 are not allowed.
+- The file name is `<slug>.glb`, not `<slug>/<version>.glb` as in issue #215. The database accepts
+  only this name.
 
 ## 7. What to deliver
 
@@ -134,5 +162,5 @@ For this reason:
 ## 10. Licence
 
 All parts of the avatar, the rig, the textures and the motion data must have a clear
-licence. We list them in issue #148. If you use a third-party tool or asset (for
+licence. They are in `avatar-licence.md`. If you use a third-party tool or asset (for
 example Mixamo), tell us, because its terms can limit how we share the files.

@@ -18,6 +18,8 @@ import { SignPractice } from "./sign-practice";
 import { usePractice } from "./use-practice";
 
 vi.mock("./use-practice", () => ({ usePractice: vi.fn() }));
+let address = "";
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(address) }));
 vi.mock("@/lib/sound", () => ({ playCue: vi.fn() }));
 
 const UNITS = practiceUnits(contentSchema.parse(course));
@@ -115,6 +117,32 @@ describe("the list of signs", () => {
         fireEvent.click(screen.getByRole("button", { name: "From my lessons" }));
         expect(list()).toHaveLength(1);
         expect(list()[0]).toContain("Hello");
+    });
+
+    it("opens with only the signs of a lesson, and can show all signs again", async () => {
+        address = "lesson=greetings-1";
+        try {
+            render(<ProgressProvider>{await Practice()}</ProgressProvider>);
+        } finally {
+            address = "";
+        }
+        const toggle = screen.getByRole("button", { name: "Greetings 1" });
+        expect(toggle.getAttribute("aria-pressed")).toBe("true");
+        const some = list().length;
+        expect(some).toBeGreaterThan(0);
+        expect(some).toBeLessThanOrEqual(6);
+        fireEvent.click(toggle);
+        expect(list()).toHaveLength(33);
+    });
+
+    it("ignores a lesson that does not exist", async () => {
+        address = "lesson=nothing";
+        try {
+            render(<ProgressProvider>{await Practice()}</ProgressProvider>);
+        } finally {
+            address = "";
+        }
+        expect(list()).toHaveLength(33);
     });
 
     it("says that the camera check is not ready when the site has no checker files", async () => {

@@ -27,7 +27,12 @@ export function addFaceTracks(body: AnimationClip, face: AnimationClip, avatar: 
             return copy;
         });
     });
-    const replaced = new Set(faceTracks.map((track) => track.name));
+    // One file can hold both. Then its own track, for the group, has no mesh to move.
+    const replaced = new Set(
+        [...faceTracks, ...face.tracks.filter(({ name }) => name.endsWith(SUFFIX))].map(
+            (track) => track.name,
+        ),
+    );
     const bodyTracks = body.tracks.filter((track) => !replaced.has(track.name));
     return new AnimationClip(body.name, -1, [...bodyTracks, ...faceTracks]);
 }

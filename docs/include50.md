@@ -159,5 +159,5 @@ was a repeated row.
   video folder. The manifest drops those it could detect, but this does not
   prove that every remaining row is correct.
 - **Real people.** The videos show real signers. Follow the licence and the
-  terms on the Zenodo record and the dataset card, and use them only for sign
-  recognition work.
+  terms on the Zenodo record and the dataset card, and use them only for work on
+  sign language.

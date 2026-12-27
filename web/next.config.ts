@@ -7,8 +7,14 @@ import type { NextConfig } from "next";
  * tells the browser to refuse every connection to another site, so nothing is sent. The camera
  * video never leaves the device in any case. Add a site here only if the browser must talk to it,
  * and then change the Privacy page too.
+ *
+ * The avatar needs two more: our own Supabase project, which holds its files, and `blob:`, which
+ * is a picture inside a file that the browser already has. `blob:` cannot reach another site.
  */
-const CONNECT_ONLY_HERE = "connect-src 'self'";
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const CONNECT_ONLY_HERE = ["connect-src 'self' blob:", supabase && new URL(supabase).origin]
+    .filter(Boolean)
+    .join(" ");
 
 /** The files that Practice loads (lib/practice/download.ts). They are not in git: see README.md. */
 const CHECKER_FILES = [

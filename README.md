@@ -232,3 +232,5 @@ From v0.3.0, Sanket is licensed under the [GNU Affero General Public License v3.
 
 The INCLUDE dataset, the manifests made from it and the shared landmarks are not covered by
 this license. They stay under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The avatars and the sign clips are also under CC BY 4.0. See
+[docs/web/avatar-licence.md](docs/web/avatar-licence.md).

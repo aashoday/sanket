@@ -21,6 +21,11 @@ const ROWS = [
     { radius: 592, size: 1.28 },
 ];
 
+/** When the first new feather lights, when Mor celebrates, and the longest time between two. */
+const FIRST_LIGHT = 950;
+const CELEBRATE = 2350;
+const BETWEEN = 620;
+
 const place = (units: readonly OutlineUnit[]) =>
     units.slice(0, ROWS.length).flatMap(({ title, colour, signs }, row) =>
         signs.map(({ slug, word }, i) => {
@@ -52,11 +57,35 @@ type Props = {
     units: readonly OutlineUnit[];
     /** The slugs of the signs that the learner knows. Only their feathers are lit. Without it, all are lit. */
     learned?: ReadonlySet<string>;
+    /**
+     * The slugs of the signs that are new. Their feathers light one after the other, and then Mor
+     * celebrates. The tail is then only a picture: it has no buttons and names no signs.
+     */
+    fresh?: readonly string[];
     className?: string;
 };
 
+/** A feather that lights at a moment, with a ring of light. `off` and `lit` are the ids to use. */
+export function LightingFeather({ off, lit, at }: { off: string; lit: string; at: number }) {
+    return (
+        <g style={{ "--at": `${at}ms` } as React.CSSProperties}>
+            <use href={off} />
+            <use href={lit} className={styles.lighting} />
+            <ellipse
+                cy="-12"
+                rx="40"
+                ry="46"
+                fill="none"
+                stroke="#ffd23f"
+                strokeWidth="7"
+                className={styles.burst}
+            />
+        </g>
+    );
+}
+
 /** Mor's tail, with one feather for each sign. The page must also have the signs as a list. */
-export function MorTail({ units, learned, className = "" }: Props) {
+export function MorTail({ units, learned, fresh, className = "" }: Props) {
     const feathers = useMemo(() => place(units), [units]);
     const total = feathers.length;
     const lit = learned && feathers.filter(({ slug }) => learned.has(slug)).length;
@@ -90,6 +119,30 @@ export function MorTail({ units, learned, className = "" }: Props) {
         window.addEventListener("pointermove", follow);
         return () => window.removeEventListener("pointermove", follow);
     }, []);
+
+    const lightAt = useMemo(() => {
+        const inOrder = feathers.filter(({ slug }) => fresh?.includes(slug));
+        inOrder.sort((a, b) => a.x - b.x);
+        // With many new feathers, they light faster, so that all are lit before Mor celebrates.
+        const room = CELEBRATE - FIRST_LIGHT - 160;
+        const step = Math.min(BETWEEN, room / Math.max(1, inOrder.length - 1));
+        return new Map(inOrder.map(({ slug }, i) => [slug, Math.round(FIRST_LIGHT + i * step)]));
+    }, [feathers, fresh]);
+
+    useEffect(() => {
+        if (!fresh || reducedMotion()) return;
+        const timers = feathers.flatMap(({ slug, x, y }) => {
+            const at = lightAt.get(slug);
+            return at === undefined ? [] : [setTimeout(() => look(x - X, y - Y), at - 150)];
+        });
+        timers.push(
+            setTimeout(() => {
+                look(0, 1);
+                setWaves(1);
+            }, CELEBRATE),
+        );
+        return () => timers.forEach(clearTimeout);
+    }, [feathers, fresh, lightAt]);
 
     function pick(i: number) {
         if (i !== picked) playFeather(feathers[i].note);
@@ -139,13 +192,14 @@ export function MorTail({ units, learned, className = "" }: Props) {
                         const i = total - 1 - n;
                         const { slug, colour, transform, openAt, waveAt } = feathers[i];
                         const shown = !learned || learned.has(slug) ? colour : "night-off";
+                        const light = waves ? undefined : lightAt.get(slug);
                         return (
                             <g
                                 key={slug}
                                 transform={transform}
                                 className={`${styles.feather} ${i === picked ? styles.picked : ""}`}
-                                onPointerEnter={() => pick(i)}
-                                onPointerDown={() => pick(i)}
+                                onPointerEnter={fresh ? undefined : () => pick(i)}
+                                onPointerDown={fresh ? undefined : () => pick(i)}
                             >
                                 <g className={styles.lift}>
                                     <g
@@ -153,7 +207,15 @@ export function MorTail({ units, learned, className = "" }: Props) {
                                         className={waves ? styles.wave : styles.open}
                                         style={{ animationDelay: `${waves ? waveAt : openAt}ms` }}
                                     >
-                                        <use href={`#feather-${shown}`} />
+                                        {light === undefined ? (
+                                            <use href={`#feather-${shown}`} />
+                                        ) : (
+                                            <LightingFeather
+                                                off="#feather-night-off"
+                                                lit={`#feather-${shown}`}
+                                                at={light}
+                                            />
+                                        )}
                                     </g>
                                 </g>
                             </g>
@@ -161,46 +223,55 @@ export function MorTail({ units, learned, className = "" }: Props) {
                     })}
                     <circle cx={X} cy={Y - 30} r="214" fill="#ffd23f" />
                     <g transform={`translate(${X - 196} ${Y - 252})`}>
-                        <MorFigure mood="wave" animated />
+                        <g className={fresh && waves ? styles.jump : undefined}>
+                            <MorFigure mood="wave" animated />
+                        </g>
                     </g>
                 </svg>
-                <button
-                    type="button"
-                    onClick={surprise}
-                    aria-label="Show me a sign"
-                    className="absolute bottom-0 left-1/2 aspect-square w-[30.5%] -translate-x-1/2 cursor-pointer rounded-full [--focus:#11216b]"
-                />
+                {!fresh && (
+                    <button
+                        type="button"
+                        onClick={surprise}
+                        aria-label="Show me a sign"
+                        className="absolute bottom-0 left-1/2 aspect-square w-[30.5%] -translate-x-1/2 cursor-pointer rounded-full [--focus:#11216b]"
+                    />
+                )}
             </div>
-            {/* The buttons stay in their place, so that you can press one again and again. */}
-            <div className="mx-auto my-3 flex max-w-104 items-center justify-between gap-1 px-1">
-                <Button
-                    variant="clear"
-                    size="icon"
-                    className="rounded-full"
-                    aria-label="Previous sign"
-                    onClick={() => move(-1)}
-                >
-                    <ChevronLeft aria-hidden="true" />
-                </Button>
-                <p
-                    role="status"
-                    className="flex min-h-14 flex-col items-center justify-center rounded-full bg-white px-4 whitespace-nowrap text-night sm:min-h-11 sm:flex-row sm:items-baseline sm:gap-2 sm:px-5 sm:py-1.5"
-                >
-                    <strong className="font-heading text-lg leading-tight font-extrabold sm:text-xl md:text-2xl">
-                        {sign ? sign.word : "Tap a feather, or Mor"}
-                    </strong>
-                    {sign && <span className="leading-tight">{sign.unit}</span>}
-                </p>
-                <Button
-                    variant="clear"
-                    size="icon"
-                    className="rounded-full"
-                    aria-label="Next sign"
-                    onClick={() => move(1)}
-                >
-                    <ChevronRight aria-hidden="true" />
-                </Button>
-            </div>
+            {!fresh && (
+                <>
+                    {" "}
+                    {/* The buttons stay in their place, so that you can press one again and again. */}
+                    <div className="mx-auto my-3 flex max-w-104 items-center justify-between gap-1 px-1">
+                        <Button
+                            variant="clear"
+                            size="icon"
+                            className="rounded-full"
+                            aria-label="Previous sign"
+                            onClick={() => move(-1)}
+                        >
+                            <ChevronLeft aria-hidden="true" />
+                        </Button>
+                        <p
+                            role="status"
+                            className="flex min-h-14 flex-col items-center justify-center rounded-full bg-white px-4 whitespace-nowrap text-night sm:min-h-11 sm:flex-row sm:items-baseline sm:gap-2 sm:px-5 sm:py-1.5"
+                        >
+                            <strong className="font-heading text-lg leading-tight font-extrabold sm:text-xl md:text-2xl">
+                                {sign ? sign.word : "Tap a feather, or Mor"}
+                            </strong>
+                            {sign && <span className="leading-tight">{sign.unit}</span>}
+                        </p>
+                        <Button
+                            variant="clear"
+                            size="icon"
+                            className="rounded-full"
+                            aria-label="Next sign"
+                            onClick={() => move(1)}
+                        >
+                            <ChevronRight aria-hidden="true" />
+                        </Button>
+                    </div>
+                </>
+            )}
         </div>
     );
 }

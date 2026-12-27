@@ -38,9 +38,16 @@ export type Phase =
     | { name: "asking" }
     /**
      * `result` tells the screen which feedback to show. `missed` is empty unless the result is
-     * `wrong`; then the screen shows the right answer and `answer`.
+     * `wrong`; then the screen shows the right answer and `answer`. `firstRight` has the signs that
+     * are right for the first time in this lesson.
      */
-    | { name: "feedback"; result: FeedbackResult; missed: string[]; answer: Answer }
+    | {
+          name: "feedback";
+          result: FeedbackResult;
+          missed: string[];
+          firstRight: string[];
+          answer: Answer;
+      }
     | { name: "done" };
 
 /** One exercise in the queue. `planned` is its place in the plan, or null for a sign that came back. */
@@ -56,6 +63,8 @@ export type LessonState = {
     outcomes: (Outcome | null)[];
     /** The signs the learner missed at least once, in the order they were missed. */
     missed: string[];
+    /** The signs the learner got right at least once, also when the sign came back. */
+    right: string[];
     comeBacks: Record<string, number>;
 };
 
@@ -67,6 +76,7 @@ export function startLesson(plan: LessonPlan): LessonState {
         phase: plan.exercises.length > 0 ? { name: "asking" } : { name: "done" },
         outcomes: plan.exercises.map(() => null),
         missed: [],
+        right: [],
         comeBacks: {},
     };
 }
@@ -137,6 +147,11 @@ export function stepLesson(state: LessonState, event: LessonEvent): LessonState 
     const missed = unsure ? [] : found;
     const result: FeedbackResult = unsure ? "unsure" : missed.length === 0 ? "right" : "wrong";
 
+    // In a match, the signs of the right pairs are right, also when another pair is wrong.
+    const right = unsure ? [] : signsOf(item.exercise).filter((sign) => !missed.includes(sign));
+
+    const firstRight = right.filter((sign) => !state.right.includes(sign));
+
     const outcomes = [...state.outcomes];
     if (item.planned !== null) outcomes[item.planned] = result;
 
@@ -159,7 +174,8 @@ export function stepLesson(state: LessonState, event: LessonEvent): LessonState 
         comeBacks,
         outcomes,
         missed: [...state.missed, ...missed.filter((sign) => !state.missed.includes(sign))],
-        phase: { name: "feedback", result, missed, answer },
+        right: [...state.right, ...firstRight],
+        phase: { name: "feedback", result, missed, firstRight, answer },
     };
 }
 
@@ -176,6 +192,8 @@ export type LessonResult = {
     skipped: number;
     /** The signs missed at least once, in the order of the lesson. */
     missed: string[];
+    /** The signs right at least once, also when they came back, in the order of the lesson. */
+    right: string[];
 };
 
 /** The result of a finished lesson, or null while it is still running. */
@@ -194,5 +212,6 @@ export function lessonResult(state: LessonState): LessonResult | null {
         unsure: exercises.filter((exercise) => exercise.outcome === "unsure").length,
         skipped: exercises.filter((exercise) => exercise.outcome === "skipped").length,
         missed: state.plan.signs.filter((sign) => state.missed.includes(sign)),
+        right: state.plan.signs.filter((sign) => state.right.includes(sign)),
     };
 }

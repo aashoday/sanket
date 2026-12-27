@@ -105,7 +105,8 @@ and a code owner has approved.
 ## License
 
 By contributing, you agree that your contribution is licensed under AGPL-3.0-only, the
-license of the project (see `LICENSE`).
+license of the project (see `LICENSE`). Avatars and sign clips are different: they are under
+CC BY 4.0 (see `docs/web/avatar-licence.md`).
 
 ## Data, models and secrets
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { planLesson, type Exercise, type LessonPlan } from "@/lib/lesson/plan";
+import { planLesson, signsOf, type Exercise, type LessonPlan } from "@/lib/lesson/plan";
 import { seededRandom } from "@/lib/lesson/random";
 import {
     COME_BACK_AFTER,
@@ -142,6 +142,19 @@ describe("running a lesson", () => {
         expect(state.comeBacks).toEqual({ [match.signs[0]]: 1, [match.signs[1]]: 1 });
     });
 
+    it("keeps the signs that were right at least once, also when they came back", () => {
+        const lessonPlan = plan();
+        const first = lessonPlan.exercises[0] as Extract<Exercise, { kind: "which-sign" }>;
+        const all = play(startLesson(lessonPlan), (e, step) => (step === 0 ? "wrong" : "right"));
+        expect(all.result.missed).toEqual([first.sign]);
+        expect(all.result.right).toEqual(lessonPlan.signs);
+
+        // A wrong match here has one right pair. No other answer is right.
+        const match = lessonPlan.exercises.find((exercise) => exercise.kind === "match")!;
+        const none = play(startLesson(lessonPlan), () => "wrong").result;
+        expect(none.right).toEqual([signsOf(match)[2]]);
+    });
+
     it("a missed 'Sign it yourself' comes back as 'Sign it yourself'", () => {
         const lessonPlan = plan();
         const { seen } = play(startLesson(lessonPlan), (e, step) =>
@@ -170,6 +183,7 @@ describe("running a lesson", () => {
             name: "feedback",
             result,
             missed: missed.map(() => signIt.sign),
+            firstRight: result === "right" ? [signIt.sign] : [],
             answer,
         });
     });
@@ -225,6 +239,7 @@ describe("running a lesson", () => {
             name: "feedback",
             result: "wrong",
             missed: [exercise.sign],
+            firstRight: [],
             answer,
         });
     });
@@ -278,6 +293,7 @@ describe("events that do not fit", () => {
             unsure: 0,
             skipped: 0,
             missed: [],
+            right: [],
         });
     });
 });
