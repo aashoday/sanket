@@ -128,6 +128,9 @@ To replace the clip of a sign:
 
 Only someone with the SQL editor of the project can do this. The API cannot change `team`.
 
+First, on the hosted project, check that "Allow new users to sign up" is off (Authentication
+settings). `config.jsonc` sets only the local copy.
+
 1. In the dashboard, create the user (Authentication, add user).
    Copy the user id (a UUID).
 2. In the SQL editor, run **one** of these.
@@ -280,6 +283,3 @@ Only maintainers and signers sign in, with email and password. Public sign-up is
   `web/lib/content/client.ts`, stays without a session.
 - Learner pages must not import the sign-in code. A test checks this
   (`web/lib/maintainer/boundary.test.ts`).
-- The Content-Security-Policy lets only `/maintainer` routes connect to Supabase (`next.config.ts`).
-  Open the area with a full page load. A link from a learner page must be a plain `<a>`, not
-  `<Link>`, or the stricter header stays.
