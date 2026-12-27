@@ -1,5 +1,9 @@
+import { RotateCcw } from "lucide-react";
+import { useRef, useState } from "react";
 import { SIGNERS, type SignerId } from "@/lib/avatar/address";
-import { AvatarPlayer } from "../avatar/avatar-player";
+import type { PlayerState } from "@/lib/avatar/state";
+import { AvatarPlayer, type AvatarPlayerHandle } from "../avatar/avatar-player";
+import { Button } from "../ui/button";
 
 export type NewSignerProps = {
     signer: SignerId;
@@ -14,6 +18,8 @@ export type NewSignerProps = {
 /** After a lesson: the signer who joins, and who signs "Hello" to the learner. */
 export function NewSigner({ signer, model, hello, hasNext }: NewSignerProps) {
     const { name, background } = SIGNERS[signer];
+    const player = useRef<AvatarPlayerHandle>(null);
+    const [status, setStatus] = useState<PlayerState["status"]>("loading");
     return (
         <section
             aria-labelledby="new-signer"
@@ -22,6 +28,8 @@ export function NewSigner({ signer, model, hello, hasNext }: NewSignerProps) {
             {hello && (
                 <div className="h-64">
                     <AvatarPlayer
+                        ref={player}
+                        onStatus={setStatus}
                         label={`${name} signs “Hello”`}
                         model={model}
                         clip={hello}
@@ -36,6 +44,17 @@ export function NewSigner({ signer, model, hello, hasNext }: NewSignerProps) {
                 <p className="mt-2 text-lg">
                     {hasNext ? `${name} signs your next lesson.` : `${name} signs with you now.`}
                 </p>
+                {/* The greeting can end before the learner scrolls to it. */}
+                {hello && status !== "error" && (
+                    <Button
+                        variant="outline"
+                        className="mt-4"
+                        onClick={() => player.current?.restart()}
+                    >
+                        <RotateCcw aria-hidden="true" />
+                        Watch again
+                    </Button>
+                )}
             </div>
         </section>
     );

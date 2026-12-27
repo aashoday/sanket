@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useImperativeHandle } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { SIGNERS, type SignerId } from "@/lib/avatar/address";
@@ -14,9 +15,12 @@ import { LessonRunner } from "./lesson-runner";
 
 vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
 // Fake avatars: they show which model and background they got, and need no 3D.
+const restart = vi.hoisted(() => vi.fn());
 const Fake = vi.hoisted(() => {
-    function FakeAvatar(props: Record<"label" | "model" | "clip" | "background", string>) {
+    type Props = Record<"label" | "model" | "clip" | "background", string>;
+    function FakeAvatar({ ref, ...props }: Props & { ref?: React.RefObject<unknown> }) {
         const { label, model, clip, background } = props;
+        useImperativeHandle(ref, () => ({ restart }));
         const data = { "data-model": model, "data-clip": clip, "data-background": background };
         return <div role="img" aria-label={label} {...data} />;
     }
@@ -114,6 +118,9 @@ it("Noor signs the first lesson, and then Maya joins and signs Hello", async () 
         clip: "/hello.glb",
         background: SIGNERS.maya.background,
     });
+    // The greeting can end before the learner scrolls to it.
+    click("button", "Watch again");
+    expect(restart).toHaveBeenCalledOnce();
     expect((await axe(document.body)).violations).toEqual([]);
 });
 
