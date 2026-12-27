@@ -1,12 +1,16 @@
 "use client";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 
+import { SignAvatar } from "@/components/maintainer/sign-avatar";
+import { SignEditor } from "@/components/maintainer/sign-editor";
 import { SignPanel } from "@/components/maintainer/sign-panel";
 import { SignsView } from "@/components/maintainer/signs-view";
 import { readAccess } from "@/lib/maintainer/access";
 import { runAction } from "@/lib/maintainer/actions";
 import { getLoginClient } from "@/lib/maintainer/client";
+import { saveSign, uploadClip } from "@/lib/maintainer/edit";
 import type { Action } from "@/lib/maintainer/review";
 import type { Role } from "@/lib/maintainer/roles";
 import { readSigns, type Sign } from "@/lib/maintainer/signs";
@@ -38,15 +42,18 @@ export function SignsList() {
 
     const sign = signs?.find((s) => s.slug === slug);
 
-    const act = async (action: Action, note: string) => {
+    const run = async (task: (client: SupabaseClient, sign: Sign) => Promise<string | null>) => {
         const client = getLoginClient();
         if (!client || !sign) return;
         setBusy(true);
-        setError(await runAction(client, action, sign, note));
+        setError(await task(client, sign));
         // Read again, also after an error: the sign may have changed.
         setSigns(await readSigns(client));
         setBusy(false);
     };
+
+    const act = (action: Action, note: string) =>
+        run((client, current) => runAction(client, action, current, note));
 
     return (
         <>
@@ -57,6 +64,7 @@ export function SignsList() {
                     setError(null);
                 }}
             />
+            {sign && <SignAvatar key={`avatar-${sign.slug}-${sign.clip_version}`} sign={sign} />}
             {sign && (
                 <SignPanel
                     key={sign.slug}
@@ -65,6 +73,15 @@ export function SignsList() {
                     busy={busy}
                     error={error}
                     onAction={act}
+                />
+            )}
+            {sign && roles.includes("maintainer") && (
+                <SignEditor
+                    key={`edit-${sign.slug}-${sign.updated_at}`}
+                    sign={sign}
+                    busy={busy}
+                    onSave={(changes) => run((client, s) => saveSign(client, s, changes))}
+                    onUpload={(file) => run((client, s) => uploadClip(client, s, file))}
                 />
             )}
         </>
