@@ -156,5 +156,5 @@ For this reason:
 ## 10. Licence
 
 All parts of the avatar, the rig, the textures and the motion data must have a clear
-licence. We list them in issue #148. If you use a third-party tool or asset (for
+licence. They are in `avatar-licence.md`. If you use a third-party tool or asset (for
 example Mixamo), tell us, because its terms can limit how we share the files.

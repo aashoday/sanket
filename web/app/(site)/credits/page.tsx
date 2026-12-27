@@ -25,7 +25,8 @@ export default function Credits() {
                     Licence:{" "}
                     <Source href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Source>.
                     We changed the videos into points of the body and hands, and trained our sign
-                    checker on these points.
+                    checker on these points. Our avatars copy the movement of the body, the hands
+                    and the face.
                 </p>
                 <p>
                     Paper: Sridhar, Ganesan, Kumar and Khapra,{" "}
@@ -39,9 +40,20 @@ export default function Credits() {
             <InfoSection title="Signers and reviewers">
                 <p>[Names of the reviewers, with their permission. Not ready yet.]</p>
             </InfoSection>
-            {/* Placeholder until the licence and the credit line are agreed (issue #148). */}
-            <InfoSection title="Avatar">
-                <p>[Name of the avatar creator and the licence. Not ready yet.]</p>
+            <InfoSection title="Avatars">
+                <p>
+                    Noor, Maya, Dev, Kiran and Ayaan are made for Sanket by Aashoday, with the help
+                    of an AI assistant. They are not real people. Licence:{" "}
+                    <Source href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Source>.
+                </p>
+                <p>
+                    The movement of each sign comes from a video of INCLUDE (see “Sign videos”). We
+                    changed it to fit the avatars.{" "}
+                    <Source href="https://github.com/aashoday/sanket/blob/main/docs/web/avatar-licence.md">
+                        Read how to give credit
+                    </Source>
+                    .
+                </p>
             </InfoSection>
             <InfoSection title="Hand and body tracking">
                 <p>
