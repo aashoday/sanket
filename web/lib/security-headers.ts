@@ -52,10 +52,8 @@ export function contentPolicy({ supabase, development = false }: Options): strin
 export function securityHeaders(options: Options): Header[] {
     return [
         { key: "Permissions-Policy", value: "camera=(self)" },
-        // This one is enforced: the Privacy page depends on it.
-        { key: "Content-Security-Policy", value: connectRule(options.supabase) },
-        // The browser only reports what this one would refuse. #256 enforces it after the check.
-        { key: "Content-Security-Policy-Report-Only", value: contentPolicy(options) },
+        // The Privacy page depends on the `connect-src` in it.
+        { key: "Content-Security-Policy", value: contentPolicy(options) },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         // Another site cannot show our pages in a frame.
