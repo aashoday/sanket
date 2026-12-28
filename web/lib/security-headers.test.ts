@@ -73,12 +73,36 @@ describe("the full policy", () => {
     });
 });
 
+/** Finds each way to load zod itself. `import type` is fine: it is gone after the build. */
+const LOADS_ZOD =
+    /^\s*(?:import|export)\s+(?!type\b)(?:[^;]*?\bfrom\s*)?["']zod["'/]|\b(?:import|require)\(\s*["']zod["'/]/m;
+
+it.each([
+    'import { z } from "zod";',
+    'import {\n    z,\n} from "zod";',
+    'import * as z from "zod";',
+    'import z from "zod";',
+    'import "zod";',
+    'import { z } from "zod/v4";',
+    'export * from "zod";',
+    'const { z } = await import("zod");',
+])("the check for zod finds %j", (code) => {
+    expect(code).toMatch(LOADS_ZOD);
+});
+
+it.each(['import type { ZodError } from "zod";', 'import { z } from "@/lib/zod";'])(
+    "the check for zod allows %j",
+    (code) => {
+        expect(code).not.toMatch(LOADS_ZOD);
+    },
+);
+
 it("gets zod only from lib/zod.ts, which turns off its eval", () => {
     const direct = ["app", "components", "lib"].flatMap((folder) =>
         readdirSync(folder, { recursive: true, encoding: "utf8" })
             .filter((file) => /(?<!\.test)\.tsx?$/.test(file))
             .map((file) => join(folder, file))
-            .filter((file) => /import \{[^}]*\} from "zod"/.test(readFileSync(file, "utf8"))),
+            .filter((file) => LOADS_ZOD.test(readFileSync(file, "utf8"))),
     );
     expect(direct).toEqual([join("lib", "zod.ts")]);
 });

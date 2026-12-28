@@ -1,8 +1,9 @@
 # Browser security rules
 
 Each page tells the browser what it may load and do. If an attacker gets a script or a form into a
-page, these rules stop most of the damage. This matters most for the maintainer area, because the
-session is in the browser.
+page, the full policy stops much of the damage, but only when it is enforced. Now the browser only
+reports most of it (see "State now"). This matters most for the maintainer area, because the session
+is in the browser.
 
 The rules are in `web/lib/security-headers.ts`. `web/next.config.ts` puts them on every page and
 file. The tests are in `web/lib/security-headers.test.ts`.
@@ -57,8 +58,11 @@ A browser ignores `'unsafe-inline'` when the rule also has a hash or a nonce, so
 
 What is left: a full `<script>` that an attacker gets into the HTML from our server would run.
 React writes the course text as text, not as HTML, so do not use `dangerouslySetInnerHTML` with
-text from the database. The rules still stop a script from another site, a script in an attribute,
-`eval`, and sending data with `fetch` to another site.
+text from the database.
+
+The rule that is enforced now stops sending data with `fetch` to another site. When the full policy
+is enforced (#256), it will also stop a script from another site, a script in an attribute, and
+`eval`. Until then, the browser only reports these three.
 
 ## `eval` and zod
 
