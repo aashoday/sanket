@@ -1,9 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import { z } from "zod";
 
 import course from "@/content/course.json";
 import { validateContent } from "@/lib/content/rules";
 import { contentSchema, SLUG_PATTERN, type Content } from "@/lib/content/schema";
+import { z } from "@/lib/zod";
 
 /**
  * The columns of `signs` that anyone may read. `select=*` is refused on purpose, because

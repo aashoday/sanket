@@ -40,6 +40,9 @@ curl -sI https://sanket-ruby.vercel.app/ | grep -i permissions-policy
 
 Expected: `permissions-policy: camera=(self)`.
 
+The other security headers, and how to check them, are in
+[security-headers.md](security-headers.md).
+
 ## 4. Environment variables
 
 These two are set. They are built into the app at build time, so deploy again after a change:

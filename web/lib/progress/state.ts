@@ -1,6 +1,5 @@
-import { z } from "zod";
-
 import { slugSchema } from "@/lib/content/schema";
+import { z } from "@/lib/zod";
 
 export const PROGRESS_VERSION = 1;
 

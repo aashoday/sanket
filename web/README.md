@@ -53,10 +53,13 @@ Then start the site again: `next.config.ts` looks for the files only at the star
 - The test page `/spike/practice` gives videos to the checker and counts the results
   (`docs/web/practice-rule.md`).
 
-The header `Content-Security-Policy: connect-src` in `next.config.ts` stops the usage data
+The header `Content-Security-Policy: connect-src` in `lib/security-headers.ts` stops the usage data
 that MediaPipe sends to Google. The Privacy page depends on it. It allows this site and our
 Supabase project, which holds the avatar files. If browser code must call another server, add
 only that server to the header.
+
+The other browser rules are in the same file. `docs/web/security-headers.md` says why each one is
+there and how to check them. Import `z` from `@/lib/zod`, not from `zod`.
 
 ## Avatar
 

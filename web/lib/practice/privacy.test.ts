@@ -10,7 +10,6 @@ async function connectRule(supabase: string) {
     vi.resetModules();
     const { default: config } = await import("@/next.config");
     const rules = await config.headers?.();
-    expect(rules).toHaveLength(1);
     expect(rules?.[0].source).toBe("/:path*");
     expect(rules?.[0].headers).toContainEqual({
         key: "Permissions-Policy",

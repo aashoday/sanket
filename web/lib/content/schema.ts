@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * Lowercase letters, digits and single hyphens, for example `thank-you`.
