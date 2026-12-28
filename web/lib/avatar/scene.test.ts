@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 /** A small file with one animation. It is enough for a model and for a clip here. */
-const file = readFileSync("public/spike/face-stub.glb");
+const file = readFileSync("lib/fixtures/face-stub.glb");
 
 const options = (name: string, signal: AbortSignal) => ({
     box: document.createElement("div"),

@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
             ],
         },
     ],
+    pageExtensions: [...(process.env.NODE_ENV === "development" ? ["dev.tsx"] : []), "tsx", "ts"],
     agentRules: false,
     experimental: {
         agentUpgrade: false,

@@ -1,5 +1,5 @@
 // Writes a stub face clip: one triangle with morph targets and a weights animation.
-// Run in the repo root: node web/app/spike/avatar/make-face-clip.mjs
+// Run in the repo root: node web/scripts/make-face-clip.mjs
 import { writeFileSync } from "node:fs";
 
 const names = ["Angry", "Surprised", "Sad"];
@@ -56,4 +56,4 @@ const header = Buffer.alloc(12);
 header.writeUInt32LE(0x46546c67, 0);
 header.writeUInt32LE(2, 4);
 header.writeUInt32LE(12 + body.length, 8);
-writeFileSync("web/public/spike/face-stub.glb", Buffer.concat([header, body]));
+writeFileSync("web/lib/fixtures/face-stub.glb", Buffer.concat([header, body]));

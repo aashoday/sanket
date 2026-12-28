@@ -1,5 +1,7 @@
 # Avatar spike (issue #145)
 
+The page `/spike/avatar` was removed in issue #254.
+
 **Result: go.** three.js with @react-three/fiber and drei runs the sample well enough
 to build on. Measure again with the real test avatar.
 

@@ -8,8 +8,7 @@ This is a staged release (issue #208).
 The maintainer checked these on the public address:
 
 - `/about`, `/privacy`, `/limits`, `/credits`
-- `/spike/capture` (the camera starts)
-- `/spike/avatar`
+- `/practice/hello` (the camera starts)
 
 Not part of this release yet: a custom domain and analytics.
 
@@ -30,9 +29,10 @@ Confirmed by the maintainer:
 ## 3. Deploy
 
 - A merge to `main` deploys to production.
+- The `/dev` and `/spike` pages (`page.dev.tsx`) exist only in `npm run dev`.
 - A pull request gets a preview. A pull request from a fork may need the maintainer's approval.
 
-After a production deploy, check the camera on `/spike/capture` and the header:
+After a production deploy, check the camera on `/practice/hello` and the header:
 
 ```bash
 curl -sI https://sanket-ruby.vercel.app/ | grep -i permissions-policy
