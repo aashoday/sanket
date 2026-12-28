@@ -2,8 +2,12 @@
 import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 
-test.each(["app/dev", "app/spike"])("%s has no public page", (folder) => {
-    const files = readdirSync(folder, { recursive: true, encoding: "utf8" });
-    const open = files.filter((file) => /(^|[\\/])(page|route)\.tsx?$/.test(file));
+test("/dev and /spike have no public page", () => {
+    const files = readdirSync("app", { recursive: true, encoding: "utf8" });
+    const open = files.filter((file) => {
+        // Route groups "(name)" and slots "@name" are not part of the address.
+        const [first] = file.split(/[\\/]/).filter((part) => !/^[(@]/.test(part));
+        return /(^|[\\/])(page|route)\.tsx?$/.test(file) && ["dev", "spike"].includes(first);
+    });
     expect(open).toEqual([]);
 });
