@@ -46,8 +46,19 @@ clip" for Learn. In Practice, "video" means the learner's own camera.
   lights up.
 - **Feel:** bright, warm and confident. The colours are the same as in the README
   banner and the community avatars: deep blue, feather blue, teal and yellow.
-- **Do not use too much blue.** The page is white. Use one deep blue panel on a
-  page, for the most important part. Use yellow and teal for the other panels.
+- **Yellow is the main action and Mor's colour.** The main button is yellow in both themes.
+  Dark blue is for Mor's tail and special moments. Normal pages are white.
+- **Do not use too much blue.** Use one deep blue panel on a page, for the most
+  important part. Use yellow and teal for the other panels.
+- **When Mor appears:** with his tail on Home, on Learn and when a lesson is complete, in the
+  feedback after an answer, and on empty or error screens. He never signs.
+- **When a feather lights:** at the first right answer for its sign in an exercise, with a ring of
+  light. At the end of a lesson the new feathers light one after the other. A Practice result
+  lights nothing.
+- **A feather that is not lit** is a quiet shape with a clear edge (at least 3:1), on white, on
+  dark blue and on the yellow panel.
+- **Signers:** no box around the box of a signer. Skin stands out from the background at least 3:1,
+  also in the shadow. `web/lib/avatar/address.test.ts` checks this.
 - **Feathers:** each unit has one feather. Greetings is yellow, Family is teal,
   Colours is mint and Days is blue.
 - **What we do not copy:** no green-owl palette, no hearts or lives, no
@@ -67,15 +78,19 @@ surfaces it is used on. `web/app/globals.test.ts` checks this.
 | `--surface-raised` | `#ffffff` | `#1a1e2b` | Cards |
 | `--surface-sunken` | `#f3f5f9` | `#0a0c13` | Wells, tracks |
 | `--stage` | `#e8ecf5` | `#232838` | Behind the avatar |
-| `--night` | `#11216b` | `#11216b` | Panel behind Mor on Home, text on yellow or teal |
-| `--teal` | `#00b8a6` | `#00b8a6` | Practice panel |
+| `--night` | `#11216b` | `#11216b` | Panel behind Mor's tail, text on yellow or teal |
+| `--teal` | `#00b8a6` | `#00b8a6` | Bars and days with XP |
+| `--panel-sun` | `#ffd23f` | `#3a300f` | Learn panel on Home |
+| `--panel-teal` | `#00b8a6` | `#0e3a3c` | Practice panel on Home, first visit to Progress |
+| `--panel-ink` / `--panel-on-ink` | `#11216b` / `#ffffff` | `#f3f5fc` / `#11216b` | Text and buttons on these panels |
+| `--feather-off` / `--feather-off-line` | `#e3e8f3` / `#7f8aac` | `#2b3145` / `#6f7a9b` | A feather that is not lit, and its edge |
 | `--ink` | `#101a3c` | `#f3f5fc` | Main text |
 | `--ink-muted` | `#4c5878` | `#b4bace` | Secondary text |
 | `--line` | `#d9deea` | `#2f3547` | Card borders |
 | `--line-strong` | `#6b7797` | `#7a839f` | Control borders |
-| `--brand` | `#1f3fb8` | `#a9b8ff` | Primary buttons, links |
+| `--brand` | `#1f3fb8` | `#a9b8ff` | Links, the current page, the chosen answer |
 | `--brand-soft` | `#e1e8fb` | `#28335f` | Selected items |
-| `--accent` | `#ffd23f` | `#ffd23f` | Streak, daily goal, "current" |
+| `--accent` | `#ffd23f` | `#ffd23f` | Main buttons, streak, daily goal, "current" |
 | `--accent-ink` | `#7a5200` | `#ffd86b` | Accent as text |
 | `--match` / `--match-soft` | `#006b61` / `#ddf5f2` | `#5fdccf` / `#0e3a3c` | "Looks like" result, correct |
 | `--nomatch` / `--nomatch-soft` | `#a23c0b` / `#ffebe1` | `#ffab85` / `#45241a` | "Does not look like" result |
@@ -90,7 +105,7 @@ with a question mark, and each says its result in words.
 
 **Type**
 
-- **Display:** Baloo 2 (headings, numbers, sign words).
+- **Display:** Anek Latin (headings, numbers, sign words).
 - **Body:** Atkinson Hyperlegible Next (made by the Braille Institute for
   readability). Body text is 16 px with 24 px line height; nothing a learner
   must read is smaller than 13 px.

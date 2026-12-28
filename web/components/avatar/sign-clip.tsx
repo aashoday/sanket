@@ -76,7 +76,7 @@ export function SignClip({ slug, className, onStatus: report, ...clip }: Props) 
 
     const next = AVATAR_VIEWS[(AVATAR_VIEWS.indexOf(view) + 1) % AVATAR_VIEWS.length];
     return (
-        <div className={cn("grid gap-3 rounded-2xl bg-stage p-3", className)}>
+        <div className={cn("grid gap-3", className)}>
             <div className="h-[min(24rem,50dvh)] min-h-56">
                 <AvatarPlayer
                     {...clip}

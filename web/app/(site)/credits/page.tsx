@@ -63,7 +63,7 @@ export default function Credits() {
             </InfoSection>
             <InfoSection title="Fonts">
                 <p>
-                    <Source href="https://github.com/EkType/Baloo2">Baloo 2</Source> and{" "}
+                    <Source href="https://github.com/EkType/Anek">Anek Latin</Source> and{" "}
                     <Source href="https://github.com/googlefonts/atkinson-hyperlegible-next">
                         Atkinson Hyperlegible Next
                     </Source>{" "}

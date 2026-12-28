@@ -22,6 +22,10 @@ describe("Button", () => {
         expect(classes).not.toContain("text-sm");
         expect(classes).not.toContain("border-transparent");
     });
+    it("shows a choice in another colour than the main action", () => {
+        expect(buttonVariants({ variant: "chosen" })).toContain("bg-primary");
+        expect(buttonVariants()).toContain("bg-saffron");
+    });
     it("keeps the large size at 48 px, not 44", () => {
         const html = renderToStaticMarkup(createElement(Button, { size: "lg" }));
         expect(html).toContain("min-h-12");

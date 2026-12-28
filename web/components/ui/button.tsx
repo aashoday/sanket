@@ -7,17 +7,20 @@ const variants = cva(
     {
         variants: {
             variant: {
-                default: "bg-primary text-primary-foreground hover:bg-primary/90",
+                // Yellow is for the main action.
+                default: "bg-saffron text-night hover:bg-saffron/85",
+                // The choice that is on, next to "outline" for the others.
+                chosen: "bg-primary text-primary-foreground hover:bg-primary/90",
                 outline: "border-input bg-card text-foreground hover:bg-muted",
                 secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
                 ghost: "text-primary hover:bg-accent",
                 destructive: "border-destructive bg-card text-destructive hover:bg-danger-soft",
                 danger: "bg-[#b3261e] text-white hover:bg-[#b3261e]/90",
-                // These are for the brand panels.
-                sun: "bg-saffron text-night hover:bg-saffron/85",
-                "outline-night": "border-night text-night hover:bg-night/10",
+                // On night.
                 clear: "border-white/70 text-white hover:bg-white/15",
-                night: "bg-night text-white hover:bg-night/85",
+                // On the yellow and teal panels.
+                panel: "bg-panel-ink text-panel-on-ink hover:bg-panel-ink/85",
+                "outline-panel": "border-panel-ink text-panel-ink hover:bg-panel-ink/10",
                 link: "text-primary underline underline-offset-4",
             },
             size: {

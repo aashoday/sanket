@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next, Baloo_2 } from "next/font/google";
+import { Anek_Latin, Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
 import { themeScript } from "@/lib/theme";
 
@@ -10,7 +10,7 @@ const body = Atkinson_Hyperlegible_Next({
     fallback: ["system-ui", "sans-serif"],
 });
 
-const display = Baloo_2({
+const display = Anek_Latin({
     variable: "--font-display",
     subsets: ["latin"],
 });

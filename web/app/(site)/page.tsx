@@ -28,7 +28,13 @@ function LessonFeathers() {
 function CameraGuides() {
     return (
         <svg viewBox="30 18 340 254" aria-hidden="true" className="h-52 max-w-full md:h-64">
-            <g fill="#fff" fillOpacity=".35" stroke="#11216b" strokeWidth="6" strokeLinecap="round">
+            <g
+                fill="#fff"
+                fillOpacity=".35"
+                stroke="currentColor"
+                strokeWidth="6"
+                strokeLinecap="round"
+            >
                 <g strokeDasharray="1 14">
                     <ellipse cx="200" cy="92" rx="50" ry="60" />
                     <circle cx="96" cy="206" r="54" />
@@ -53,7 +59,7 @@ export default function Home() {
                     Short lessons for your first 40 signs. Learn one, and Mor lights a feather.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
-                    <Link href="/learn" className={buttonVariants({ variant: "sun", size: "lg" })}>
+                    <Link href="/learn" className={buttonVariants({ size: "lg" })}>
                         Start learning
                     </Link>
                     <Link
@@ -71,8 +77,8 @@ export default function Home() {
                 <strong>Sanket is not finished.</strong> {NOT_READY}
             </p>
 
-            <div className="mt-8 grid gap-5 text-night [--focus:#11216b] lg:grid-cols-[7fr_5fr]">
-                <section className="flex flex-col justify-between gap-6 rounded-xl bg-saffron p-6 md:flex-row md:items-end md:p-8 lg:flex-col lg:items-start">
+            <div className="mt-8 grid gap-5 text-panel-ink [--focus:var(--panel-ink)] lg:grid-cols-[7fr_5fr]">
+                <section className="flex flex-col justify-between gap-6 rounded-xl bg-panel-sun p-6 md:flex-row md:items-end md:p-8 lg:flex-col lg:items-start">
                     <div className="lg:order-last">
                         <h2 className="text-5xl leading-none font-extrabold">Learn</h2>
                         <p className="mt-3 mb-5 max-w-[32ch] text-lg lg:max-w-[48ch]">
@@ -81,14 +87,14 @@ export default function Home() {
                         </p>
                         <Link
                             href="/learn"
-                            className={buttonVariants({ variant: "night", size: "lg" })}
+                            className={buttonVariants({ variant: "panel", size: "lg" })}
                         >
                             See the lessons
                         </Link>
                     </div>
                     <LessonFeathers />
                 </section>
-                <section className="flex flex-col justify-between gap-6 rounded-xl bg-teal p-6 md:flex-row md:items-end md:p-8 lg:flex-col lg:items-start">
+                <section className="flex flex-col justify-between gap-6 rounded-xl bg-panel-teal p-6 md:flex-row md:items-end md:p-8 lg:flex-col lg:items-start">
                     <div className="lg:order-last">
                         <h2 className="text-5xl leading-none font-extrabold">Practice</h2>
                         <p className="mt-3 mb-5 max-w-[38ch] text-lg">
@@ -97,7 +103,7 @@ export default function Home() {
                         </p>
                         <Link
                             href="/practice"
-                            className={buttonVariants({ variant: "night", size: "lg" })}
+                            className={buttonVariants({ variant: "panel", size: "lg" })}
                         >
                             Pick a sign
                         </Link>

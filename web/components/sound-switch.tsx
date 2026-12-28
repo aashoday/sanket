@@ -42,7 +42,7 @@ export function SoundSwitch() {
     return (
         <div role="group" aria-label="Sound and vibration" className="flex gap-2">
             <Button
-                variant={sound ? "default" : "outline"}
+                variant={sound ? "chosen" : "outline"}
                 aria-pressed={sound}
                 onClick={() => setSound(!sound)}
             >
@@ -51,7 +51,7 @@ export function SoundSwitch() {
             </Button>
             {vibrates && (
                 <Button
-                    variant={vibration ? "default" : "outline"}
+                    variant={vibration ? "chosen" : "outline"}
                     aria-pressed={vibration}
                     onClick={() => setVibration(!vibration)}
                 >

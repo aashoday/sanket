@@ -27,7 +27,7 @@ export function NewSigner({ signer, model, hello, hasNext }: NewSignerProps) {
     return (
         <section
             aria-labelledby="new-signer"
-            className="mt-8 grid items-center gap-5 rounded-2xl bg-stage p-4 sm:grid-cols-[14rem_1fr] sm:gap-8 sm:p-5 lg:mt-10"
+            className="mt-8 grid items-center gap-5 sm:grid-cols-[14rem_1fr] sm:gap-8 lg:mt-10"
         >
             {hello && (
                 <div className="h-64">

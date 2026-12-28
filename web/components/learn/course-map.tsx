@@ -118,7 +118,6 @@ export function CourseMap({ units, reviewed, source }: Props) {
                     <Link
                         href={action.href}
                         className={buttonVariants({
-                            variant: "sun",
                             size: "lg",
                             className: "mt-7",
                         })}

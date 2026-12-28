@@ -28,6 +28,10 @@
     --color-rail: var(--rail);
     --color-night: var(--night);
     --color-teal: var(--teal);
+    --color-panel-sun: var(--panel-sun);
+    --color-panel-teal: var(--panel-teal);
+    --color-panel-ink: var(--panel-ink);
+    --color-panel-on-ink: var(--panel-on-ink);
     --color-saffron: var(--accent);
     --color-saffron-ink: var(--accent-ink);
     --color-match: var(--match);
@@ -54,7 +58,7 @@
     /* The empty part of a ring or a bar, and a feather that is not lit. */
     --rail: #dde2ee;
     --feather-off: #e3e8f3;
-    --feather-off-line: #cdd5e6;
+    --feather-off-line: #7f8aac;
     --ink: #101a3c;
     --ink-muted: #4c5878;
     --line: #d9deea;
@@ -71,9 +75,18 @@
     --danger: #b3261e;
     --danger-soft: #fbe3e1;
     --focus: #101a3c;
-    /* The brand panels. They are the same in both themes. Text is white on night, and night on teal and yellow. */
+    /* These are the same in both themes. Text is white on night, and night on teal and on the accent. */
     --night: #11216b;
     --teal: #00b8a6;
+    --night-feather-off: #263c9c;
+    --night-feather-off-line: #6479d8;
+    /* The large yellow and teal panels. They are dark in the dark theme. */
+    --panel-sun: #ffd23f;
+    --panel-sun-feather-off: #f5c52a;
+    --panel-sun-feather-off-line: #8a6200;
+    --panel-teal: #00b8a6;
+    --panel-ink: #11216b;
+    --panel-on-ink: #ffffff;
     color-scheme: light;
 }
 
@@ -84,7 +97,7 @@
     --stage: #232838;
     --rail: #2f3547;
     --feather-off: #2b3145;
-    --feather-off-line: #3a4159;
+    --feather-off-line: #6f7a9b;
     --ink: #f3f5fc;
     --ink-muted: #b4bace;
     --line: #2f3547;
@@ -100,6 +113,12 @@
     --danger: #ff9a91;
     --danger-soft: #451c24;
     --focus: #ffd23f;
+    --panel-sun: #3a300f;
+    --panel-sun-feather-off: #4a3e17;
+    --panel-sun-feather-off-line: #a08430;
+    --panel-teal: #0e3a3c;
+    --panel-ink: #f3f5fc;
+    --panel-on-ink: #11216b;
     color-scheme: dark;
 }
 

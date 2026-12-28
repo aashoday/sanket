@@ -40,11 +40,16 @@ const TEXT = [
     ["danger", ["danger-soft"]],
     ["night", ["accent", "teal"]],
     ["white", ["night"]],
+    ["panel-ink", ["panel-sun", "panel-teal"]],
+    ["panel-on-ink", ["panel-ink"]],
 ] as [string, string[]][];
-/** Control borders and the focus ring: at least 3:1. */
+/** Control borders, the focus ring, and the edge of a feather that is not lit: at least 3:1. */
 const CONTROLS: [string, string[]][] = [
     ["line-strong", PAGES],
     ["focus", PAGES],
+    ["feather-off-line", PAGES],
+    ["night-feather-off-line", ["night"]],
+    ["panel-sun-feather-off-line", ["panel-sun"]],
 ];
 
 describe.each(Object.entries(themes))("colours in the %s theme", (_name, theme) => {

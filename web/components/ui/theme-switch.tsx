@@ -13,7 +13,7 @@ export function ThemeSwitch() {
             {themes.map((name) => (
                 <Button
                     key={name}
-                    variant={theme === name ? "default" : "outline"}
+                    variant={theme === name ? "chosen" : "outline"}
                     aria-pressed={theme === name}
                     className="min-h-target capitalize"
                     onClick={(event) => revealTheme(name, event.currentTarget)}

@@ -1,7 +1,7 @@
 /** The people who sign. Noor is the main signer. Every clip fits all of them. */
 export const SIGNERS = {
-    noor: { name: "Noor", version: 1, background: "#9a4238" },
-    maya: { name: "Maya", version: 1, background: "#b8336a" },
+    noor: { name: "Noor", version: 1, background: "#853329" },
+    maya: { name: "Maya", version: 1, background: "#ab2d61" },
     dev: { name: "Dev", version: 1, background: "#ffdc82" },
     kiran: { name: "Kiran", version: 1, background: "#ffe3d3" },
     ayaan: { name: "Ayaan", version: 1, background: "#ddefff" },

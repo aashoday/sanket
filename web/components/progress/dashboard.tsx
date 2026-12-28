@@ -50,7 +50,7 @@ function Today() {
                         {DAILY_GOALS.map((amount) => (
                             <Button
                                 key={amount}
-                                variant={amount === goal ? "default" : "outline"}
+                                variant={amount === goal ? "chosen" : "outline"}
                                 aria-pressed={amount === goal}
                                 className="min-h-12 px-1"
                                 onClick={() => pick(amount)}
@@ -190,7 +190,7 @@ export function ProgressDashboard({ signs, model }: Props) {
             )}
 
             {empty && (
-                <section className="mt-6 grid items-center gap-5 rounded-xl bg-teal p-6 text-night [--focus:#11216b] md:grid-cols-[12rem_1fr] md:gap-9 md:px-9 md:py-7">
+                <section className="mt-6 grid items-center gap-5 rounded-xl bg-panel-teal p-6 text-panel-ink [--focus:var(--panel-ink)] md:grid-cols-[12rem_1fr] md:gap-9 md:px-9 md:py-7">
                     <MorCircle mood="hello" animated className="w-32 md:w-full" />
                     <div>
                         <h2 className={TITLE}>Your progress starts here</h2>
@@ -200,11 +200,11 @@ export function ProgressDashboard({ signs, model }: Props) {
                         <div className="flex flex-wrap gap-3">
                             <Link
                                 href={`/learn/${COURSE_UNITS[0].lessons[0].id}`}
-                                className={buttonVariants({ variant: "night", size: "lg" })}
+                                className={buttonVariants({ variant: "panel", size: "lg" })}
                             >
                                 Start lesson 1
                             </Link>
-                            <Button variant="outline-night" size="lg" onClick={copy.load}>
+                            <Button variant="outline-panel" size="lg" onClick={copy.load}>
                                 Load progress from a file
                             </Button>
                         </div>

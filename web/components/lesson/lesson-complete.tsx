@@ -150,7 +150,7 @@ export function LessonComplete({
                     <div className="mt-7 flex flex-wrap gap-3">
                         <Link
                             href={next ? `/learn/${next.id}` : "/learn"}
-                            className={buttonVariants({ variant: "sun", size: "lg" })}
+                            className={buttonVariants({ size: "lg" })}
                         >
                             {next ? "Next lesson" : "See all lessons"}
                         </Link>
