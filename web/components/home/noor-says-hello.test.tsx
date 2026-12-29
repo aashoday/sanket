@@ -46,11 +46,20 @@ it("plays at once with reduced motion, because the learner pressed the button", 
     expect(fake.play).toHaveBeenCalledOnce();
 });
 
-it("has no button when the avatar did not load, because the player has its own", () => {
+it("shows the picture again when the avatar did not load, and keeps the button", () => {
     fake.status = "error";
     render(<NoorSaysHello model="/noor.glb" hello={hello} />);
+    const button = screen.getByRole("button", { name: "Watch Noor" });
+    button.focus();
     watch();
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(picture().tagName).toBe("IMG");
+    expect(screen.getByRole("alert").textContent).toContain("The avatar did not load.");
+    expect(document.activeElement).toBe(button);
+
+    fake.status = "playing";
+    watch();
+    expect(picture().dataset.clip).toBe("/hello.glb");
+    expect(screen.queryByRole("alert")).toBeNull();
 });
 
 it.each([

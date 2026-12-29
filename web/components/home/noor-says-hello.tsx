@@ -25,11 +25,12 @@ type Props = {
  */
 export function NoorSaysHello({ model, hello }: Props) {
     const player = useRef<AvatarPlayerHandle>(null);
-    const [asked, setAsked] = useState(false);
-    const [status, setStatus] = useState<PlayerState["status"]>("loading");
+    const [show, setShow] = useState<"picture" | "avatar" | "failed">("picture");
+    const moving = show === "avatar";
 
     const onStatus = (next: PlayerState["status"]) => {
-        setStatus(next);
+        // The picture comes back, and the button stays, so the keyboard keeps its place.
+        if (next === "error") setShow("failed");
         // With reduced motion the player waits for a Play button, but the learner pressed one.
         if (next === "ready") player.current?.play();
     };
@@ -51,17 +52,27 @@ export function NoorSaysHello({ model, hello }: Props) {
                     >
                         Learn “Hello”
                     </Link>
-                    {model && hello && !(asked && status === "error") && (
+                    {model && hello && (
                         <Button
                             variant="outline-panel"
                             size="lg"
-                            onClick={() => (asked ? player.current?.restart() : setAsked(true))}
+                            onClick={() => (moving ? player.current?.restart() : setShow("avatar"))}
                         >
-                            {asked ? <RotateCcw aria-hidden="true" /> : <Play aria-hidden="true" />}
-                            {asked ? "Watch again" : "Watch Noor"}
+                            {moving ? (
+                                <RotateCcw aria-hidden="true" />
+                            ) : (
+                                <Play aria-hidden="true" />
+                            )}
+                            {moving ? "Watch again" : "Watch Noor"}
                         </Button>
                     )}
                 </div>
+                {show === "failed" && (
+                    <p role="alert" className="mt-4 max-w-[40ch] font-bold">
+                        The avatar did not load. Check your connection and try again, or use another
+                        browser.
+                    </p>
+                )}
                 {hello && (
                     <p className="mt-5 [&_*]:border-current [&_*]:text-panel-ink">
                         <ReviewChip reviewed={hello.reviewed} />
@@ -70,7 +81,7 @@ export function NoorSaysHello({ model, hello }: Props) {
             </div>
             <div className="relative mx-auto w-full max-w-120 pb-10 pl-14 sm:pl-24">
                 <div className="aspect-square">
-                    {asked && model && hello ? (
+                    {moving && model && hello ? (
                         <AvatarPlayer
                             ref={player}
                             label="Noor signs “Hello”"
