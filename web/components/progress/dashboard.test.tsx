@@ -76,6 +76,27 @@ it("shows a new visitor one start, and no zeros", async () => {
     expect((await axe(container)).violations).toEqual([]);
 });
 
+it("shows a badge that the learner earned before the first XP", () => {
+    open({ ...createInitialState(), badges: { "every-angle": TODAY } });
+    expect(screen.queryByText("Your progress starts here")).toBeNull();
+    expect(screen.getByText("1 of 10 earned. 0 XP in total.")).toBeTruthy();
+    expect(button("Save a copy")).toBeTruthy();
+    expect(button("Delete progress")).toBeTruthy();
+});
+
+it("lets a learner who only watched signs delete that", async () => {
+    const counters = { halfSpeedWatches: {}, viewsSeen: { hello: ["front"] } };
+    open({ ...createInitialState(), counters });
+    expect(screen.getByRole("heading", { name: "Your progress starts here" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Badges" })).toBeNull();
+    fireEvent.click(button("Delete progress"));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog.textContent).toContain("Sanket saved which signs you watched.");
+    fireEvent.click(within(dialog).getByText("Yes, delete everything"));
+    expect(saved.size).toBe(0);
+    expect(screen.queryByRole("button", { name: "Delete progress" })).toBeNull();
+});
+
 it("shows the numbers after one lesson", () => {
     const sign = { firstSeen: TODAY, lastSeen: TODAY, correct: 1, box: 1 };
     open(some({ badges: {}, signs: { hello: sign }, lessons: { "greetings-1": TODAY } }));

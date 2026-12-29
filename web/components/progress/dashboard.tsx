@@ -137,8 +137,15 @@ export function ProgressDashboard({ signs, model }: Props) {
     const learned = new Set(
         Object.keys(state.signs).filter((slug) => state.signs[slug].correct > 0),
     );
+    const none = (...records: object[]) =>
+        records.every((record) => Object.keys(record).length === 0);
+    // A learner can have a badge before the first XP ("Every angle").
     const empty =
-        status !== "unreadable" && numbers.xp === 0 && Object.keys(state.signs).length === 0;
+        status !== "unreadable" &&
+        numbers.xp === 0 &&
+        none(state.signs, state.badges, state.practice);
+    // The device also holds which signs the learner watched. They can always delete that.
+    const nothingSaved = empty && none(state.counters.halfSpeedWatches, state.counters.viewsSeen);
     const erase = () => {
         window.scrollTo(0, 0);
         erased.current = true;
@@ -252,45 +259,53 @@ export function ProgressDashboard({ signs, model }: Props) {
                         </p>
                         <BadgeList state={state} today={today} />
                     </section>
-
-                    <section className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t pt-8 md:mt-14">
-                        <div>
-                            <h2 className={TITLE}>Your data</h2>
-                            <p className="mt-1">
-                                There is no account. Your progress is only on this device.
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap gap-3">
-                            <Button variant="outline" size="lg" onClick={copy.save}>
-                                Save a copy
-                            </Button>
-                            <Button variant="outline" size="lg" onClick={copy.load}>
-                                Load a copy
-                            </Button>
-                            <AlertDialog
-                                trigger="Delete progress"
-                                title="Delete all your progress?"
-                                description={
-                                    <>
+                </>
+            )}
+            {!nothingSaved && (
+                <section className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t pt-8 md:mt-14">
+                    <div>
+                        <h2 className={TITLE}>Your data</h2>
+                        <p className="mt-1">
+                            There is no account. Your progress is only on this device.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                        <Button variant="outline" size="lg" onClick={copy.save}>
+                            Save a copy
+                        </Button>
+                        <Button variant="outline" size="lg" onClick={copy.load}>
+                            Load a copy
+                        </Button>
+                        <AlertDialog
+                            trigger="Delete progress"
+                            title="Delete all your progress?"
+                            description={
+                                <>
+                                    {empty ? (
+                                        <p>
+                                            Sanket saved which signs you watched. This deletes that
+                                            list from this device. You cannot get it back.
+                                        </p>
+                                    ) : (
                                         <p>
                                             This deletes your {numbers.xp} XP, your {numbers.streak}
                                             -day streak, {count(numbers.signs, "sign")} and{" "}
                                             {count(numbers.badges, "badge")} from this device. You
                                             cannot get it back.
                                         </p>
-                                        <p>Want to keep a copy? Save it first.</p>
-                                    </>
-                                }
-                                confirm="Yes, delete everything"
-                                onConfirm={erase}
-                            >
-                                <Button variant="outline" size="lg" onClick={copy.save}>
-                                    Save a copy first
-                                </Button>
-                            </AlertDialog>
-                        </div>
-                    </section>
-                </>
+                                    )}
+                                    <p>Want to keep a copy? Save it first.</p>
+                                </>
+                            }
+                            confirm="Yes, delete everything"
+                            onConfirm={erase}
+                        >
+                            <Button variant="outline" size="lg" onClick={copy.save}>
+                                Save a copy first
+                            </Button>
+                        </AlertDialog>
+                    </div>
+                </section>
             )}
             {copy.parts}
             <div

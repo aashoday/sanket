@@ -464,7 +464,7 @@ Rules:
 
 | State | Heading | Main action |
 |---|---|---|
-| No progress yet | "Your progress starts here", without numbers or badges | "Start your first lesson", "Load progress from a file" |
+| No progress yet (no XP, signs, badges or practice) | "Your progress starts here", without numbers or badges | "Start your first lesson", "Load progress from a file" |
 | No search results | "No signs match “thnk”" + "Did you mean" | "Show all 48 signs" |
 | Loading | "Loading your course…" with grey placeholder cards | (none) |
 | Offline | "You are offline" + what still works | "Try again", "Open a saved lesson" |
