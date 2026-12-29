@@ -62,6 +62,8 @@ type Props = {
      * celebrates. The tail is then only a picture: it has no buttons and names no signs.
      */
     fresh?: readonly string[];
+    /** Only a picture of the tail, without buttons. */
+    still?: boolean;
     className?: string;
 };
 
@@ -85,7 +87,8 @@ export function LightingFeather({ off, lit, at }: { off: string; lit: string; at
 }
 
 /** Mor's tail, with one feather for each sign. The page must also have the signs as a list. */
-export function MorTail({ units, learned, fresh, className = "" }: Props) {
+export function MorTail({ units, learned, fresh, still = false, className = "" }: Props) {
+    const plain = still || fresh !== undefined;
     const feathers = useMemo(() => place(units), [units]);
     const total = feathers.length;
     const lit = learned && feathers.filter(({ slug }) => learned.has(slug)).length;
@@ -198,8 +201,8 @@ export function MorTail({ units, learned, fresh, className = "" }: Props) {
                                 key={slug}
                                 transform={transform}
                                 className={`${styles.feather} ${i === picked ? styles.picked : ""}`}
-                                onPointerEnter={fresh ? undefined : () => pick(i)}
-                                onPointerDown={fresh ? undefined : () => pick(i)}
+                                onPointerEnter={plain ? undefined : () => pick(i)}
+                                onPointerDown={plain ? undefined : () => pick(i)}
                             >
                                 <g className={styles.lift}>
                                     <g
@@ -228,7 +231,7 @@ export function MorTail({ units, learned, fresh, className = "" }: Props) {
                         </g>
                     </g>
                 </svg>
-                {!fresh && (
+                {!plain && (
                     <button
                         type="button"
                         onClick={surprise}
@@ -237,7 +240,7 @@ export function MorTail({ units, learned, fresh, className = "" }: Props) {
                     />
                 )}
             </div>
-            {!fresh && (
+            {!plain && (
                 <>
                     {" "}
                     {/* The buttons stay in their place, so that you can press one again and again. */}

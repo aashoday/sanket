@@ -4,8 +4,8 @@ import { useImperativeHandle } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { SIGNERS, type SignerId } from "@/lib/avatar/address";
-import { BUNDLED_COURSE } from "@/lib/content/client";
 import { courseOutline } from "@/lib/course-outline";
+import { courseWithClips } from "@/lib/fixtures/course";
 import { planLesson } from "@/lib/lesson/plan";
 import { seededRandom } from "@/lib/lesson/random";
 import { createInitialState } from "@/lib/progress/state";
@@ -48,7 +48,7 @@ afterEach(() => {
 const ALL = Object.fromEntries(
     Object.keys(SIGNERS).map((signer) => [signer, `/${signer}.glb`]),
 ) as Record<SignerId, string>;
-const content = BUNDLED_COURSE;
+const content = courseWithClips();
 const LESSONS = content.lessons.map(({ id }) => id);
 
 /** Opens a lesson for a learner who finished the first `done` lessons. */

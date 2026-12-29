@@ -1,9 +1,10 @@
 import { expect, it } from "vitest";
-import { COURSE_UNITS } from "@/lib/course-outline";
+import { unitsWithClips } from "@/lib/fixtures/course";
 import { learnSummary } from "@/lib/learn-summary";
 import { createInitialState, type ProgressState } from "@/lib/progress/state";
 
 const DAY = "2026-12-26";
+const COURSE_UNITS = unitsWithClips();
 const LESSONS = COURSE_UNITS.flatMap(({ lessons }) => lessons);
 const [first, second] = LESSONS;
 
@@ -21,54 +22,53 @@ const learner = (known: string[], done: string[] = [], seen: string[] = []): Pro
 };
 const slugs = (lesson: typeof first) => lesson.signs.map(({ slug }) => slug);
 
-it.each<[string, ProgressState, number, string, string, string]>([
-    [
-        "a new learner",
-        learner([]),
-        0,
-        "Every feather is a sign. Learn one, and Mor lights it.",
-        "/learn/greetings-1",
-        "Start lesson 1",
-    ],
+const START = "/learn/greetings-1";
+it.each<[string, ProgressState, number, string, string, string, string]>([
+    ["a new learner", learner([]), 0, "Say hello", "Next lesson: 5 new feathers", START, "Start"],
     [
         "a learner who only saw a sign",
         learner([], [], ["hello"]),
         0,
-        "Every feather is a sign. Learn one, and Mor lights it.",
-        "/learn/greetings-1",
-        "Start lesson 1",
+        "Say hello",
+        "Next lesson: 5 new feathers",
+        START,
+        "Start",
     ],
     [
         "3 of 5 signs",
         learner(slugs(first).slice(0, 3)),
         3,
-        "Learn a sign to light its feather. 2 signs to go in Greetings 1.",
-        "/learn/greetings-1",
-        "Continue Greetings 1",
+        "Say hello",
+        "2 feathers to go in this lesson",
+        START,
+        "Continue",
     ],
     [
         "all signs, but the lesson is not finished",
         learner(slugs(first)),
         5,
-        "You know every sign in Greetings 1. Now finish the lesson.",
-        "/learn/greetings-1",
-        "Continue Greetings 1",
+        "Say hello",
+        "You know every sign in this lesson. Now finish it.",
+        START,
+        "Continue",
     ],
     [
         "the first lesson finished",
         learner(slugs(first), [first.id]),
         5,
-        "You finished 1 lesson. Next: Good morning, Good afternoon and more.",
+        "Say good morning",
+        "Next lesson: 4 new feathers",
         "/learn/greetings-2",
-        "Start Greetings 2",
+        "Start",
     ],
     [
         "the second lesson first",
         learner(slugs(second), [second.id]),
         4,
-        "You finished 1 lesson. Next: Hello, How are you and more.",
-        "/learn/greetings-1",
-        "Start Greetings 1",
+        "Say hello",
+        "Next lesson: 5 new feathers",
+        START,
+        "Start",
     ],
     [
         "every lesson finished",
@@ -77,13 +77,32 @@ it.each<[string, ProgressState, number, string, string, string]>([
             LESSONS.map(({ id }) => id),
         ),
         40,
-        "You finished every lesson. Practise your signs to keep them.",
+        "You finished every lesson",
+        "Practise your signs to keep them.",
         "/practice",
         "Practise a sign",
     ],
-])("%s", (_name, state, lit, line, href, label) => {
+])("%s", (_name, state, lit, heading, line, href, label) => {
     const summary = learnSummary(COURSE_UNITS, state);
-    expect(summary).toMatchObject({ lit, total: 40, line, action: { href, label } });
+    expect(summary).toMatchObject({ lit, total: 40, heading, line, action: { href, label } });
+});
+
+it("skips a lesson that is not ready, and offers Practice after the last ready one", () => {
+    const some = unitsWithClips([LESSONS[0].id, LESSONS[2].id]);
+    expect(learnSummary(some, learner([], [first.id])).next?.id).toBe(LESSONS[2].id);
+    expect(learnSummary(some, learner([], [first.id, LESSONS[2].id]))).toMatchObject({
+        next: null,
+        heading: "You finished every lesson that is ready",
+        action: { href: "/practice" },
+    });
+});
+
+it("says it when no lesson is ready", () => {
+    expect(learnSummary(unitsWithClips([]), learner([]))).toMatchObject({
+        next: null,
+        heading: "The lessons are not ready yet",
+        action: { href: "/practice" },
+    });
 });
 
 it("does not count a sign that is not in the course", () => {

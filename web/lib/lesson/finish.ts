@@ -54,7 +54,7 @@ export function finishLesson(
     };
 }
 
-/** The lesson to do after this one: the next one that is not done, or null when all are done. */
+/** The lesson to do after this one: the next one that is ready and not done, or null if there is none. */
 export function lessonAfter(
     units: readonly OutlineUnit[],
     state: ProgressState,
@@ -63,5 +63,5 @@ export function lessonAfter(
     const lessons = units.flatMap((unit) => unit.lessons);
     const at = lessons.findIndex(({ id }) => id === lessonId) + 1;
     const inOrder = [...lessons.slice(at), ...lessons.slice(0, at)];
-    return inOrder.find((lesson) => !isDone(state, lesson)) ?? null;
+    return inOrder.find((lesson) => lesson.ready && !isDone(state, lesson)) ?? null;
 }

@@ -155,14 +155,17 @@ pill. **Touch targets:** at least 44 × 44 px.
 
 ## Learn
 
-- **Course map:** Mor's tail at the top, with a feather for each sign. A feather is lit when
-  the learner got its sign right at least once. The heading gives the number ("3 of 40 feathers
-  lit"), and one button opens the next lesson. Under it, the units (4 in the demo; the number
-  comes from the content) with lessons in a suggested order. Every lesson is open: "You can open
-  any lesson. We suggest this order." Each lesson shows its signs, a small fan of feathers, and
-  "Done", "2 of 5 signs", "Start here" or the number of signs. A lesson is done when the learner
-  finished it once (`lessons` in the progress), as for the badges.
-  Next to it is a "Today" card (daily goal, days in a row). On a phone it is under the lessons.
+- **Course map:** a small dark blue panel at the top: the goal of the next lesson ("Say hello"), a
+  "Start" button and Mor's tail. A feather is lit when the learner got its sign right at least
+  once. The tail is only a picture here. On a phone the first lessons are on the first screen.
+- **Lessons:** one card for each lesson, with a picture of a signer, a goal, the title, the signs, and
+  "Done", "2 of 5 signs", "Next" or the number of signs. The goals and pictures are in
+  `web/lib/lesson/cards.ts`. A lesson with no picture shows its feathers. A lesson is done when the
+  learner finished it once (`lessons` in the progress), as for the badges.
+- **Lessons that are not ready:** a lock and "Coming soon", and no link. A lesson is ready when every
+  sign has its clip (`lessonReady` in `web/lib/course-outline.ts`), so it opens by itself. The next
+  lesson is always a ready one. After the last ready lesson, Learn offers Practice.
+- Under the lessons is a "Today" card (daily goal, days in a row).
   "Signs to look at again" (spaced review) is on Progress.
   While no lesson is reviewed, the review chip shows once under the lessons. When a signer
   approved every sign of a lesson, each lesson shows its own chip.
