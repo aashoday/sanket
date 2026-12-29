@@ -1,51 +1,78 @@
 import { cn } from "cn";
+import Image from "next/image";
 import Link from "next/link";
 import { Feather } from "@/components/feather";
-import { MorCircle } from "@/components/mor";
+import { NoorSaysHello } from "@/components/home/noor-says-hello";
+import { MorCircle, type Mood } from "@/components/mor";
 import { TailHero, WIDE } from "@/components/tail-hero";
 import { buttonVariants } from "@/components/ui/button";
+import { modelUrl, SIGNERS, type SignerId } from "@/lib/avatar/address";
+import { clipUrl } from "@/lib/content/client";
+import { getCourse } from "@/lib/content/course-server";
+import { reviewChip } from "@/lib/content/rules";
 import { COURSE_UNITS } from "@/lib/course-outline";
 import { NOT_READY } from "@/lib/practice/ready";
 
-/** One lesson: three signs learned, two to go. */
-function LessonFeathers() {
-    return (
-        <svg
-            viewBox="-236 -262 472 272"
-            aria-hidden="true"
-            className="h-52 max-w-full md:h-64 lg:h-72 lg:self-center"
-        >
-            {[0, 1, 2, 3, 4].map((i) => (
-                <g key={i} transform={`rotate(${(i - 2) * 30}) translate(0 -193) scale(.84)`}>
-                    <Feather colour={i < 3 ? "blue" : "yellow-off"} />
-                </g>
-            ))}
-        </svg>
-    );
-}
+const HEADING = "text-4xl leading-none font-extrabold md:text-5xl";
 
-/** The guides of the Practice camera: one for the face and one for each hand. */
-function CameraGuides() {
-    return (
-        <svg viewBox="30 18 340 254" aria-hidden="true" className="h-52 max-w-full md:h-64">
-            <g
-                fill="#fff"
-                fillOpacity=".35"
-                stroke="currentColor"
-                strokeWidth="6"
-                strokeLinecap="round"
-            >
-                <g strokeDasharray="1 14">
-                    <ellipse cx="200" cy="92" rx="50" ry="60" />
-                    <circle cx="96" cy="206" r="54" />
-                    <circle cx="304" cy="206" r="54" />
-                </g>
-            </g>
-        </svg>
-    );
-}
+/** The server reads the course at most once an hour, for the clip of "Hello". */
+export const revalidate = 3600;
 
-export default function Home() {
+/** The three parts of learning a sign. Mor is in each of them. */
+const STEPS: { title: string; text: string; picture: string; alt: string; mood: Mood }[] = [
+    {
+        title: "See it",
+        text: "Watch a signer. Slow the sign down and turn it around until you know it.",
+        picture: "ayaan-thank-you",
+        alt: "Ayaan signs “Thank you”",
+        mood: "hello",
+    },
+    {
+        title: "Choose it",
+        text: "Pick the right word. A wrong answer only means one more look.",
+        picture: "noor-mother",
+        alt: "Noor signs “Mother”",
+        mood: "think",
+    },
+    {
+        title: "Sign it",
+        text: "Sign to your camera for 3 seconds. Sanket tells you if it looks right. Your video stays on your device.",
+        picture: "kiran-good-morning",
+        alt: "Kiran signs “Good morning”",
+        mood: "wave",
+    },
+];
+
+/** In the order in which they join (`lib/avatar/cast.ts`). */
+const PORTRAITS: Record<SignerId, { picture: string; alt: string }> = {
+    noor: {
+        picture: "noor-alright",
+        alt: "Noor has long brown hair and yellow glasses, and signs “Alright”",
+    },
+    maya: {
+        picture: "maya-baby",
+        alt: "Maya has black hair with a pink streak, and signs “Baby”",
+    },
+    dev: {
+        picture: "dev-good-afternoon",
+        alt: "Dev has a beard and a light jacket, and signs “Good afternoon”",
+    },
+    kiran: {
+        picture: "kiran-hello",
+        alt: "Kiran has curly brown hair and a purple jacket, and signs “Hello”",
+    },
+    ayaan: {
+        picture: "ayaan-how-are-you",
+        alt: "Ayaan has short brown hair and a green jacket, and signs “How are you”",
+    },
+};
+
+export default async function Home() {
+    const { content, error } = await getCourse();
+    if (error) console.warn(`Home uses the course that comes with the site. ${error}`);
+    const sign = content.signs.find(({ slug }) => slug === "hello");
+    const clip = sign?.clip ? clipUrl(sign.slug, sign.clip.version) : null;
+    const hello = sign && clip ? { clip, reviewed: reviewChip(sign).reviewed } : null;
     return (
         <>
             <TailHero units={COURSE_UNITS}>
@@ -72,50 +99,78 @@ export default function Home() {
                 <p className="mt-5">Free and open source. No account.</p>
             </TailHero>
 
-            {/* Remove this note when every lesson has its clips (#219) and the checker is on the site (#208). */}
-            <p className="mt-8 rounded-lg border p-3">
-                <strong>Sanket is not finished.</strong> {NOT_READY}
-            </p>
+            <section className={`${WIDE} bg-panel-sun text-panel-ink [--focus:var(--panel-ink)]`}>
+                <NoorSaysHello model={modelUrl("noor")} hello={hello} />
+            </section>
 
-            <div className="mt-8 grid gap-5 text-panel-ink [--focus:var(--panel-ink)] lg:grid-cols-[7fr_5fr]">
-                <section className="flex flex-col justify-between gap-6 rounded-xl bg-panel-sun p-6 md:flex-row md:items-end md:p-8 lg:flex-col lg:items-start">
-                    <div className="lg:order-last">
-                        <h2 className="text-5xl leading-none font-extrabold">Learn</h2>
-                        <p className="mt-3 mb-5 max-w-[32ch] text-lg lg:max-w-[48ch]">
-                            Watch a clip, slow it down and turn it around. Then choose the right
-                            word.
-                        </p>
-                        <Link
-                            href="/learn"
-                            className={buttonVariants({ variant: "panel", size: "lg" })}
-                        >
-                            See the lessons
-                        </Link>
-                    </div>
-                    <LessonFeathers />
-                </section>
-                <section className="flex flex-col justify-between gap-6 rounded-xl bg-panel-teal p-6 md:flex-row md:items-end md:p-8 lg:flex-col lg:items-start">
-                    <div className="lg:order-last">
-                        <h2 className="text-5xl leading-none font-extrabold">Practice</h2>
-                        <p className="mt-3 mb-5 max-w-[38ch] text-lg">
-                            Sign to your camera for 3 seconds. Sanket tells you if it looks right.
-                            Your video stays on your device.
-                        </p>
-                        <Link
-                            href="/practice"
-                            className={buttonVariants({ variant: "panel", size: "lg" })}
-                        >
-                            Pick a sign
-                        </Link>
-                    </div>
-                    <CameraGuides />
-                </section>
-            </div>
+            <section className="mt-16 md:mt-20">
+                <h2 className={HEADING}>Mor stays with you</h2>
+                <ol className="mt-8 grid gap-10 md:grid-cols-3 md:gap-6">
+                    {STEPS.map(({ title, text, picture, alt, mood }) => (
+                        <li key={title}>
+                            <div className="relative pb-12">
+                                <Image
+                                    src={`/signers/${picture}.webp`}
+                                    alt={alt}
+                                    width={640}
+                                    height={480}
+                                    unoptimized
+                                    className="w-full rounded-xl"
+                                />
+                                <MorCircle
+                                    mood={mood}
+                                    className="absolute right-4 bottom-0 w-20 border-4 border-background"
+                                />
+                            </div>
+                            <h3 className="-mt-5 pr-26 text-3xl leading-none font-extrabold">
+                                {title}
+                            </h3>
+                            <p className="mt-3 max-w-[40ch] text-lg">{text}</p>
+                        </li>
+                    ))}
+                </ol>
+                <div className="mt-8 flex flex-wrap gap-3">
+                    <Link
+                        href="/learn"
+                        className={buttonVariants({ variant: "outline", size: "lg" })}
+                    >
+                        See the lessons
+                    </Link>
+                    <Link
+                        href="/practice"
+                        className={buttonVariants({ variant: "outline", size: "lg" })}
+                    >
+                        Pick a sign to practise
+                    </Link>
+                </div>
+            </section>
 
             <section className="mt-20">
-                <h2 className="text-4xl leading-none font-extrabold md:text-5xl">
-                    Your first 40 signs
-                </h2>
+                <h2 className={HEADING}>Five signers teach you</h2>
+                <p className="mt-4 max-w-[56ch] text-lg">
+                    Noor starts. One more signer joins after each of your first four lessons.
+                </p>
+                <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+                    {(Object.keys(SIGNERS) as SignerId[]).map((id) => (
+                        <li key={id}>
+                            <Image
+                                src={`/signers/${PORTRAITS[id].picture}.webp`}
+                                alt={PORTRAITS[id].alt}
+                                width={480}
+                                height={640}
+                                unoptimized
+                                className="w-full rounded-xl"
+                            />
+                            <p className="mt-3 font-heading text-2xl leading-none font-extrabold">
+                                {SIGNERS[id].name}
+                            </p>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            <section className="mt-20">
+                <h2 className={HEADING}>Your first 40 signs</h2>
                 <dl className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
                     {COURSE_UNITS.map(({ id, title, colour, signs }) => (
                         <div
@@ -146,12 +201,14 @@ export default function Home() {
                 <div className="mx-auto grid max-w-280 items-center gap-6 px-4 py-12 md:grid-cols-[15rem_1fr] md:gap-12 md:px-8 md:py-16">
                     <MorCircle mood="think" className="w-44 md:w-60" />
                     <div>
-                        <h2 className="text-4xl leading-none font-extrabold md:text-5xl">
-                            Sanket can be wrong
-                        </h2>
+                        <h2 className={HEADING}>Sanket can be wrong</h2>
                         <p className="mt-4 max-w-[56ch] text-lg">
                             It checks one sign at a time and does not look at your face. Only a
                             fluent signer can tell you for sure, so learn from people too.
+                        </p>
+                        {/* Remove this note when every lesson has its clips (#219) and the checker is on the site (#208). */}
+                        <p className="mt-3 max-w-[56ch] text-lg">
+                            <strong>Sanket is not finished.</strong> {NOT_READY}
                         </p>
                         <Link
                             href="/limits"

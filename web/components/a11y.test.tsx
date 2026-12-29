@@ -26,7 +26,7 @@ afterEach(cleanup);
 const inLayout = (page: React.ReactNode) => <SiteLayout>{page}</SiteLayout>;
 
 it.each([
-    ["/", inLayout(<Home />)],
+    ["/", inLayout(await Home())],
     ["/learn", inLayout(await Learn())],
     ["/practice", inLayout(await Practice())],
     ["/progress", inLayout(await Progress())],
