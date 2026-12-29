@@ -39,3 +39,9 @@ repos:
         entry: Do not commit data, landmarks, checkpoints or videos (see CONTRIBUTING.md).
         language: fail
         files: (?i)^data/|\.(npz|pt|pth|ckpt|safetensors|mov|mp4|zip)$
+
+  # Blocks commits that contain keys or tokens.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

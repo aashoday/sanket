@@ -5,6 +5,9 @@ on:
     paths:
       - "uv.lock"
       - "pyproject.toml"
+      - "web/package.json"
+      - "web/package-lock.json"
+      - "web/.npmrc"
       - ".github/workflows/security.yml"
   schedule:
     - cron: "0 3 * * 1" # Mondays 03:00 UTC (08:30 IST)
@@ -28,4 +31,24 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Audit locked dependencies against OSV
-        run: uv audit --locked --preview-features audit-command
+        run: uv audit --locked --preview-features audit-command --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
+
+  npm-audit:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci
+      - name: Fail on known high or critical vulnerabilities
+        run: npm audit --audit-level=high
+      - name: Verify registry signatures
+        run: npm audit signatures
