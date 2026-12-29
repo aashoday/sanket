@@ -21,6 +21,7 @@
     "@supabase/supabase-js": "2.120.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "lodash": "4.17.15",
     "lucide-react": "^1.93.0",
     "next": "16.5.2",
     "onnxruntime-web": "1.31.1",
