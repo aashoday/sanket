@@ -100,7 +100,7 @@ Checked on 2026-12-26.
 ## 9. The files of the sign checker
 
 Practice needs 7 files that are not in Git. `web/scripts/checker-files.mjs` puts them in
-`web/public/` before each build on Vercel (`prebuild` in `web/package.json`). The list, with the
+`web/public/` before each build on Vercel (`build` in `web/package.json`). The list, with the
 size and the SHA-256 of each file, is `web/lib/practice/checker-files.json`.
 
 | Files                                                | From                             | Licence                                 |
