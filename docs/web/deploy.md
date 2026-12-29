@@ -22,6 +22,7 @@ Confirmed by the maintainer:
 | Root directory        | `web`                                                       |
 | Framework             | Next.js, default build settings                             |
 | Node.js               | 26 (required by `web/package.json`)                         |
+| Install command       | `npm ci` (set in `web/vercel.json`)                         |
 | Environment variables | the two public Supabase values (section 4)                  |
 | Git Fork Protection   | on                                                          |
 | Deployment Protection | Standard Protection (production public, previews protected) |
