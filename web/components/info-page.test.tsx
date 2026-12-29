@@ -47,7 +47,7 @@ const SITE_PAGES = [
 ];
 
 describe("every page of the site", () => {
-    it.each(SITE_PAGES)('$href has one h1 and no "translate"', ({ Page }) => {
+    it.each(SITE_PAGES)('$href has one h1, no "translate" and no note in brackets', ({ Page }) => {
         const { container } = render(
             <SiteLayout>
                 <Page />
@@ -55,6 +55,7 @@ describe("every page of the site", () => {
         );
         expect(container.querySelectorAll("h1")).toHaveLength(1);
         expect(container.textContent).not.toMatch(/translat/i);
+        expect(container.textContent).not.toMatch(/[[\]]/);
     });
 
     it.each(SITE_PAGES)("$href links only to pages that exist or to https", ({ Page }) => {

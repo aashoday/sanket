@@ -36,9 +36,12 @@ export default function Credits() {
                     , ACM Multimedia 2020.
                 </p>
             </InfoSection>
-            {/* Placeholder until the signers agree to be named (issue #194). */}
+            {/* Change this when a signer approves the first sign (issue #194). */}
             <InfoSection title="Signers and reviewers">
-                <p>[Names of the reviewers, with their permission. Not ready yet.]</p>
+                <p>
+                    No signer has reviewed these signs yet. We will name reviewers here, with their
+                    permission.
+                </p>
             </InfoSection>
             <InfoSection title="Avatars">
                 <p>
