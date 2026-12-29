@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
-import { COURSE_UNITS } from "@/lib/course-outline";
+import { unitsWithClips } from "@/lib/fixtures/course";
 import { localDay } from "@/lib/progress/day";
 import { createInitialState, type ProgressState } from "@/lib/progress/state";
 import { STORAGE_KEY } from "@/lib/progress/storage";
@@ -11,6 +11,9 @@ import { ProgressProvider } from "../progress-provider";
 import { CourseMap } from "./course-map";
 
 const TODAY = localDay(new Date());
+const COURSE_UNITS = unitsWithClips();
+/** As on the site now: Colours and Days have no clips. */
+const SOME = unitsWithClips(["greetings-1", "greetings-2", "family-1", "family-2"]);
 const LESSONS = COURSE_UNITS.flatMap(({ lessons }) => lessons);
 let saved: Map<string, string>;
 
@@ -51,46 +54,71 @@ const some = (): ProgressState => {
 };
 
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
-const lesson = (title: string) => screen.getByRole("link", { name: new RegExp(`^${title} `) });
+const card = (goal: string) =>
+    screen.getByRole("heading", { level: 2, name: goal }).closest("li")!.textContent;
+const links = () =>
+    screen
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"))
+        .filter((href) => href?.startsWith("/learn/"));
 const litFeathers = () =>
-    screen.getByRole("img").querySelectorAll('use:not([href="#feather-night-off"])');
+    screen
+        .getByRole("img", { name: /^Mor, a blue peacock/ })
+        .querySelectorAll('use:not([href="#feather-night-off"])');
 
-it("opens every lesson, in the order of the course", () => {
+it("opens every lesson that is ready, in the order of the course", () => {
     render(map());
-    const links = within(document.body)
-        .getAllByRole("listitem")
-        .map((item) => within(item).getByRole("link").getAttribute("href"));
-    expect(links).toEqual(LESSONS.map(({ id }) => `/learn/${id}`));
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-        "Greetings",
-        "Family",
-        "Colours",
-        "Days",
-        "Today",
-    ]);
+    expect(links()).toEqual(["/learn/greetings-1", ...LESSONS.map(({ id }) => `/learn/${id}`)]);
+    expect(screen.queryByText("Coming soon")).toBeNull();
+});
+
+it("says which lessons are not ready, and never links to them", async () => {
+    const { container } = render(map({ units: SOME }));
+    expect(new Set(links())).toEqual(
+        new Set(["greetings-1", "greetings-2", "family-1", "family-2"].map((id) => `/learn/${id}`)),
+    );
+    expect(screen.getAllByText("Coming soon")).toHaveLength(4);
+    expect(card("Name your first colours")).toContain("Coming soon");
+    expect(card("Name your first colours")).toContain("Colours 1: Red, Green");
+    expect((await axe(container)).violations).toEqual([]);
+});
+
+it("offers Practice when every ready lesson is finished", () => {
+    const lessons = Object.fromEntries(LESSONS.slice(0, 4).map(({ id }) => [id, TODAY]));
+    saved.set(STORAGE_KEY, JSON.stringify({ ...createInitialState(), lessons }));
+    render(map({ units: SOME }));
+    expect(heading()).toBe("Learn: You finished every lesson that is ready");
+    const link = screen.getByRole("link", { name: "Practise a sign" });
+    expect(link.getAttribute("href")).toBe("/practice");
+    expect(screen.queryByText("Next")).toBeNull();
 });
 
 it("starts a new learner at lesson 1", async () => {
     const { container } = render(map());
-    expect(heading()).toBe("0 of 40 feathers lit");
+    expect(heading()).toBe("Learn: Say hello");
+    screen.getByText("Next lesson: 5 new feathers");
+    screen.getByText("0 of 40 feathers lit.");
     expect(litFeathers()).toHaveLength(0);
-    expect(screen.getByRole("link", { name: "Start lesson 1" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Start" }).getAttribute("href")).toBe(
         "/learn/greetings-1",
     );
-    expect(lesson("Greetings 1").textContent).toContain("Start here");
-    expect(lesson("Greetings 2").textContent).toContain("4 signs");
+    expect(card("Say hello")).toMatch(/Next$/);
+    expect(card("Say good morning")).toMatch(/4 signs$/);
     expect((await axe(container)).violations).toEqual([]);
 });
 
 it("shows what is done, what is next and what happened today", async () => {
     saved.set(STORAGE_KEY, JSON.stringify(some()));
     const { container } = render(map());
-    expect(heading()).toBe("6 of 40 feathers lit");
+    expect(heading()).toBe("Learn: Say good morning");
+    screen.getByText("6 of 40 feathers lit.");
     expect(litFeathers()).toHaveLength(6);
-    expect(lesson("Greetings 1").textContent).toContain("Done");
-    expect(lesson("Greetings 2").textContent).toContain("1 of 4 signs");
-    expect(lesson("Family 1").textContent).toContain("5 signs");
-    screen.getByRole("link", { name: "Continue Greetings 2" });
+    expect(card("Say hello")).toMatch(/Done$/);
+    expect(card("Say good morning")).toMatch(/1 of 4 signs$/);
+    expect(card("Name your family")).toMatch(/5 signs$/);
+    expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toBe(
+        "/learn/greetings-2",
+    );
     const today = within(screen.getByRole("complementary", { name: "Today" }));
     today.getByText("15 of 30 XP");
     today.getByText("1 day in a row");
@@ -101,8 +129,8 @@ it("shows what is done, what is next and what happened today", async () => {
 it("suggests no lesson before the progress is loaded", () => {
     const html = renderToString(map());
     expect(html).toContain("/learn/days-2");
-    expect(html).not.toContain("Start here");
-    expect(html).toMatch(/class="invisible">0<\/span>/);
+    expect(html).not.toContain(">Next<");
+    expect(html).toMatch(/class="invisible">Say hello<\/span>/);
 });
 
 it("says once that no sign is reviewed", () => {
@@ -112,7 +140,7 @@ it("says once that no sign is reviewed", () => {
 
 it("labels every lesson when a signer approved one", () => {
     render(map({ reviewed: ["greetings-1"] }));
-    expect(lesson("Greetings 1").textContent).toContain("Reviewed by a signer");
+    expect(card("Say hello")).toContain("Reviewed by a signer");
     expect(screen.getAllByText("Not yet reviewed by a fluent signer")).toHaveLength(7);
 });
 

@@ -22,7 +22,8 @@ vi.mock("next/navigation", () => ({
 
 afterEach(cleanup);
 
-// Learn reads the course on the server, so it is an async component. So does Practice.
+// These pages read the course on the server, so they are async components.
+const home = await Home();
 const learn = await Learn();
 const practice = await Practice();
 const progress = await Progress();
@@ -38,7 +39,7 @@ const INFO_PAGES = [
 
 const SITE_PAGES = [
     ...INFO_PAGES,
-    { href: "/", Page: Home },
+    { href: "/", Page: () => home },
     { href: "/learn", Page: () => learn },
     { href: "/practice", Page: () => practice },
     { href: "/progress", Page: () => progress },
@@ -93,7 +94,7 @@ describe("info pages", () => {
     });
 
     // Remove this test together with the note in info-page.tsx and on Home (#219 and #208).
-    it.each([...INFO_PAGES, { href: "/", Page: Home }])(
+    it.each([...INFO_PAGES, { href: "/", Page: () => home }])(
         "$href says that some lessons and Practice are not ready",
         ({ Page }) => {
             const text = render(<Page />).container.textContent;

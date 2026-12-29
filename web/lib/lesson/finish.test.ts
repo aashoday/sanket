@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { COURSE_UNITS, UNITS } from "@/lib/course-outline";
+import { UNITS } from "@/lib/course-outline";
+import { unitsWithClips } from "@/lib/fixtures/course";
 import { createInitialState, progressSchema, type ProgressState } from "@/lib/progress/state";
 
 import { finishLesson, lessonAfter } from "./finish";
 import type { ExerciseResult, LessonResult, Outcome } from "./run";
 
+const COURSE_UNITS = unitsWithClips();
 const LESSON = COURSE_UNITS[0].lessons[0];
 const SIGNS = LESSON.signs.map(({ slug }) => slug);
 const DAY = "2026-12-26";
@@ -108,5 +110,11 @@ describe("lessonAfter", () => {
         expect(lessonAfter(COURSE_UNITS, done(last), last)).toBe(lessons[0]);
         const all = UNITS.flatMap((unit) => unit.lessons);
         expect(lessonAfter(COURSE_UNITS, done(...all), last)).toBeNull();
+    });
+
+    it("never gives a lesson that is not ready", () => {
+        const two = unitsWithClips([lessons[0].id, lessons[3].id]);
+        expect(lessonAfter(two, done(lessons[0].id), lessons[0].id)?.id).toBe(lessons[3].id);
+        expect(lessonAfter(two, done(lessons[0].id, lessons[3].id), lessons[3].id)).toBeNull();
     });
 });

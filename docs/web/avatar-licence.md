@@ -73,6 +73,8 @@ the files, but we may not be able to stop others who give no credit.
 - **For the site:** in the public `avatar` bucket of Supabase (`supabase.md`, section 7).
 - **Not in Git.** They are large files that a program makes, and the hook `block-data-files` refuses
   everything in `data/`.
+- **Pictures of the avatars on Home and Learn:** in Git, in `web/public/signers/`. They are made from the avatars and
+  the clips, so they have the same licence and credit. When an avatar changes, make its pictures again.
 - **Second copy:** a zip on a GitHub release, with the avatars, the clips, the `builder/` code and this
   licence. It has no videos, pictures or face points of the signers. Today, the only complete copy is on
   Aashoday's computer.

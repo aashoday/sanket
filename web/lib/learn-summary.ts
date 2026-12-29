@@ -1,4 +1,5 @@
 import type { OutlineLesson, OutlineUnit } from "@/lib/course-outline";
+import { lessonCard } from "@/lib/lesson/cards";
 import type { ProgressState } from "@/lib/progress/state";
 import { count } from "@/lib/progress/summary";
 
@@ -7,9 +8,11 @@ export type LearnSummary = {
     learned: ReadonlySet<string>;
     lit: number;
     total: number;
-    /** The first lesson that is not done. It is null when all lessons are done. */
+    /** The first lesson that is ready and not done. It is null when there is none. */
     next: OutlineLesson | null;
-    /** What to do now, in one or two short sentences. */
+    /** The goal of the next lesson, or what the learner reached. */
+    heading: string;
+    /** One or two short sentences about it. */
     line: string;
     action: { href: string; label: string };
 };
@@ -21,6 +24,46 @@ export const isDone = (state: ProgressState, lesson: { id: string }): boolean =>
 export const knownIn = (learned: ReadonlySet<string>, lesson: OutlineLesson): number =>
     lesson.signs.filter(({ slug }) => learned.has(slug)).length;
 
+function top(
+    lessons: readonly OutlineLesson[],
+    next: OutlineLesson | null,
+    learned: ReadonlySet<string>,
+): Pick<LearnSummary, "heading" | "line" | "action"> {
+    if (next) {
+        const known = knownIn(learned, next);
+        const left = next.signs.length - known;
+        return {
+            heading: lessonCard(next).goal,
+            line:
+                known === 0
+                    ? `Next lesson: ${count(left, "new feather")}`
+                    : left > 0
+                      ? `${count(left, "feather")} to go in this lesson`
+                      : "You know every sign in this lesson. Now finish it.",
+            action: { href: `/learn/${next.id}`, label: known === 0 ? "Start" : "Continue" },
+        };
+    }
+    const action = { href: "/practice", label: "Practise a sign" };
+    if (!lessons.some(({ ready }) => ready)) {
+        return {
+            heading: "The lessons are not ready yet",
+            line: "We are working on them. You can look at the signs in Practice now.",
+            action,
+        };
+    }
+    return lessons.every(({ ready }) => ready)
+        ? {
+              heading: "You finished every lesson",
+              line: "Practise your signs to keep them.",
+              action,
+          }
+        : {
+              heading: "You finished every lesson that is ready",
+              line: "More lessons are coming. Until then, practise what you know.",
+              action,
+          };
+}
+
 /** What the top of Learn says for this learner. */
 export function learnSummary(units: readonly OutlineUnit[], state: ProgressState): LearnSummary {
     const learned = new Set(
@@ -29,47 +72,12 @@ export function learnSummary(units: readonly OutlineUnit[], state: ProgressState
     // A sign can be in more than one unit.
     const slugs = new Set(units.flatMap(({ signs }) => signs.map(({ slug }) => slug)));
     const lessons = units.flatMap((unit) => unit.lessons);
-    const next = lessons.find((lesson) => !isDone(state, lesson)) ?? null;
-    const numbers = {
+    const next = lessons.find((lesson) => lesson.ready && !isDone(state, lesson)) ?? null;
+    return {
         learned,
         lit: [...slugs].filter((slug) => learned.has(slug)).length,
         total: slugs.size,
         next,
-    };
-    if (next === null) {
-        return {
-            ...numbers,
-            line: "You finished every lesson. Practise your signs to keep them.",
-            action: { href: "/practice", label: "Practise a sign" },
-        };
-    }
-
-    const href = `/learn/${next.id}`;
-    const known = knownIn(learned, next);
-    if (known > 0) {
-        const left = next.signs.length - known;
-        return {
-            ...numbers,
-            line:
-                left > 0
-                    ? `Learn a sign to light its feather. ${count(left, "sign")} to go in ${next.title}.`
-                    : `You know every sign in ${next.title}. Now finish the lesson.`,
-            action: { href, label: `Continue ${next.title}` },
-        };
-    }
-    const done = lessons.filter((lesson) => isDone(state, lesson)).length;
-    // No lesson is done, so `next` is the first one.
-    if (done === 0) {
-        return {
-            ...numbers,
-            line: "Every feather is a sign. Learn one, and Mor lights it.",
-            action: { href, label: "Start lesson 1" },
-        };
-    }
-    const words = next.signs.slice(0, 2).map(({ word }) => word);
-    return {
-        ...numbers,
-        line: `You finished ${count(done, "lesson")}. Next: ${words.join(", ")}${next.signs.length > 2 ? " and more" : ""}.`,
-        action: { href, label: `Start ${next.title}` },
+        ...top(lessons, next, learned),
     };
 }

@@ -50,6 +50,9 @@ clip" for Learn. In Practice, "video" means the learner's own camera.
   Dark blue is for Mor's tail and special moments. Normal pages are white.
 - **Do not use too much blue.** Use one deep blue panel on a page, for the most
   important part. Use yellow and teal for the other panels.
+- **Home, from top to bottom:** Mor's tail, "Mor says hello, Noor shows you how", "Mor stays with
+  you" (see it, choose it, sign it), the five signers, the 40 signs, and "Sanket can be wrong" with
+  the note about what is not finished.
 - **When Mor appears:** with his tail on Home, on Learn and when a lesson is complete, in the
   feedback after an answer, and on empty or error screens. He never signs.
 - **When a feather lights:** at the first right answer for its sign in an exercise, with a ring of
@@ -80,8 +83,8 @@ surfaces it is used on. `web/app/globals.test.ts` checks this.
 | `--stage` | `#e8ecf5` | `#232838` | Behind the avatar |
 | `--night` | `#11216b` | `#11216b` | Panel behind Mor's tail, text on yellow or teal |
 | `--teal` | `#00b8a6` | `#00b8a6` | Bars and days with XP |
-| `--panel-sun` | `#ffd23f` | `#3a300f` | Learn panel on Home |
-| `--panel-teal` | `#00b8a6` | `#0e3a3c` | Practice panel on Home, first visit to Progress |
+| `--panel-sun` | `#ffd23f` | `#3a300f` | "Mor says hello, Noor shows you how" on Home |
+| `--panel-teal` | `#00b8a6` | `#0e3a3c` | First visit to Progress |
 | `--panel-ink` / `--panel-on-ink` | `#11216b` / `#ffffff` | `#f3f5fc` / `#11216b` | Text and buttons on these panels |
 | `--feather-off` / `--feather-off-line` | `#e3e8f3` / `#7f8aac` | `#2b3145` / `#6f7a9b` | A feather that is not lit, and its edge |
 | `--ink` | `#101a3c` | `#f3f5fc` | Main text |
@@ -121,6 +124,7 @@ pill. **Touch targets:** at least 44 × 44 px.
   except the grey cards while a page loads.
 - Home: the tail opens from the middle to the sides, then Mor waves. A tap on Mor sends a wave
   through the tail.
+- Home shows Noor as a picture. The avatar loads and moves only after "Watch Noor".
 - The new theme spreads out from the button that changes it.
 - Progress: the ring, the feathers and the bars fill in once when the page opens. The ring moves
   again when the learner picks a new goal.
@@ -151,14 +155,17 @@ pill. **Touch targets:** at least 44 × 44 px.
 
 ## Learn
 
-- **Course map:** Mor's tail at the top, with a feather for each sign. A feather is lit when
-  the learner got its sign right at least once. The heading gives the number ("3 of 40 feathers
-  lit"), and one button opens the next lesson. Under it, the units (4 in the demo; the number
-  comes from the content) with lessons in a suggested order. Every lesson is open: "You can open
-  any lesson. We suggest this order." Each lesson shows its signs, a small fan of feathers, and
-  "Done", "2 of 5 signs", "Start here" or the number of signs. A lesson is done when the learner
-  finished it once (`lessons` in the progress), as for the badges.
-  Next to it is a "Today" card (daily goal, days in a row). On a phone it is under the lessons.
+- **Course map:** a small dark blue panel at the top: the goal of the next lesson ("Say hello"), a
+  "Start" button and Mor's tail. A feather is lit when the learner got its sign right at least
+  once. The tail is only a picture here. On a phone the first lessons are on the first screen.
+- **Lessons:** one card for each lesson, with a picture of a signer, a goal, the title, the signs, and
+  "Done", "2 of 5 signs", "Next" or the number of signs. The goals and pictures are in
+  `web/lib/lesson/cards.ts`. A lesson with no picture shows its feathers. A lesson is done when the
+  learner finished it once (`lessons` in the progress), as for the badges.
+- **Lessons that are not ready:** a lock and "Coming soon", and no link. A lesson is ready when every
+  sign has its clip (`lessonReady` in `web/lib/course-outline.ts`), so it opens by itself. The next
+  lesson is always a ready one. After the last ready lesson, Learn offers Practice.
+- Under the lessons is a "Today" card (daily goal, days in a row).
   "Signs to look at again" (spaced review) is on Progress.
   While no lesson is reviewed, the review chip shows once under the lessons. When a signer
   approved every sign of a lesson, each lesson shows its own chip.

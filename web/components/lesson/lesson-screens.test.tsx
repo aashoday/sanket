@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
-import { COURSE_UNITS } from "@/lib/course-outline";
+import { unitsWithClips } from "@/lib/fixtures/course";
 import type { FeedbackText } from "@/lib/lesson/feedback";
 import { finishLesson } from "@/lib/lesson/finish";
 import type { LessonResult, Outcome } from "@/lib/lesson/run";
@@ -10,6 +10,8 @@ import { createInitialState, type ProgressState } from "@/lib/progress/state";
 import { playCue } from "@/lib/sound";
 import { FeedbackCard } from "./feedback-card";
 import { LessonComplete } from "./lesson-complete";
+
+const COURSE_UNITS = unitsWithClips();
 
 vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
 

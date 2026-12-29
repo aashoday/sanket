@@ -133,6 +133,7 @@ function Run({
             id: lesson.id,
             title: lesson.title,
             signs: lesson.signs.map((slug) => ({ slug, word: word(slug) })),
+            ready: true,
         }),
         [lesson, word],
     );

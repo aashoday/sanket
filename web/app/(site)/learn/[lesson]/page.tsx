@@ -10,8 +10,7 @@ import { clipUrl } from "@/lib/content/client";
 import { getCourse } from "@/lib/content/course-server";
 import { reviewChip } from "@/lib/content/rules";
 import type { Content } from "@/lib/content/schema";
-import { courseOutline, COURSE_UNITS } from "@/lib/course-outline";
-import { MAX_SIGNS, MIN_SIGNS } from "@/lib/lesson/plan";
+import { courseOutline, COURSE_UNITS, lessonReady } from "@/lib/course-outline";
 import { CHECKER_READY } from "@/lib/practice/ready";
 
 export const revalidate = 3600;
@@ -29,15 +28,7 @@ function findLesson(content: Content, id: string, model: string | null) {
     const signs = lesson.signs.flatMap(
         (slug) => content.signs.find((sign) => sign.slug === slug) ?? [],
     );
-    // The lesson engine needs 4 to 6 signs that all exist. Content checks catch this before.
-    // A sign without its avatar clip cannot be asked: its written steps would give the word away.
-    const playable =
-        signs.length === lesson.signs.length &&
-        signs.length >= MIN_SIGNS &&
-        signs.length <= MAX_SIGNS &&
-        model !== null &&
-        signs.every(({ clip }) => clip !== null);
-    return { lesson, signs, playable };
+    return { lesson, signs, playable: model !== null && lessonReady(lesson, content.signs) };
 }
 
 async function load(params: PageProps<"/learn/[lesson]">["params"]) {
