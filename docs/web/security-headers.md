@@ -74,11 +74,15 @@ change, first send the new policy as `Content-Security-Policy-Report-Only`: then
 writes errors in its console.
 
 After a change to the rules, open the site and look at the console of the browser. There must be no
-line with "Content Security Policy" in Chrome, Firefox and Safari, with one exception:
+line with "Content Security Policy" in Chrome, Firefox and Safari, with two exceptions:
 
-In Practice, about once a minute, the browser refuses
-`https://odml.pa.googleapis.com/v1/log`. That is right. It is the usage data that MediaPipe tries
-to send to Google, and the Privacy page says that we stop it. Never allow this address.
+- **In Practice:** about once a minute, the browser refuses
+  `https://odml.pa.googleapis.com/v1/log`. That is right. It is the usage data that MediaPipe
+  tries to send to Google, and the Privacy page says that we stop it. Never allow this address.
+- **Only on a preview:** the browser refuses the Vercel toolbar, because it comes from
+  `vercel.live`. That is not an error of our site.
+
+Check these:
 
 - [ ] `/`, "Show me a sign", and the other pages of the menu and the footer
 - [ ] A lesson: the avatar plays, and an answer can be checked
@@ -88,6 +92,3 @@ to send to Google, and the Privacy page says that we stop it. Never allow this a
 - [ ] `/maintainer`: sign in, open a sign, sign out
 
 The headers of the real site: `curl -sI https://sanket-ruby.vercel.app/maintainer`
-
-On a preview, the Vercel toolbar comes from `vercel.live`, so the browser blocks it. That is not an
-error of our site.
