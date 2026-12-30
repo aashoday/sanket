@@ -35,8 +35,11 @@ file. The tests are in `web/lib/security-headers.test.ts`.
 | `form-action` | `'self'` | a false form cannot send a password to another site |
 | `frame-ancestors` | `'none'` | the same as `X-Frame-Options`, for new browsers |
 
-`npm run dev` also gets `'unsafe-eval'`, because React needs it there to show its errors. The real
-site never gets it.
+`npm run dev` also gets two more, and the real site never gets them:
+
+- `'unsafe-eval'` in `script-src`, because React needs it to show its errors.
+- `media-src 'self' blob:`, because the test pages in `/spike` play a video file that you choose.
+  Practice does not need it: the camera uses `srcObject`.
 
 ## Why `script-src` has `'unsafe-inline'`
 
@@ -71,7 +74,11 @@ change, first send the new policy as `Content-Security-Policy-Report-Only`: then
 writes errors in its console.
 
 After a change to the rules, open the site and look at the console of the browser. There must be no
-line with "Content Security Policy" in Chrome, Firefox and Safari.
+line with "Content Security Policy" in Chrome, Firefox and Safari, with one exception:
+
+In Practice, about once a minute, the browser refuses
+`https://odml.pa.googleapis.com/v1/log`. That is right. It is the usage data that MediaPipe tries
+to send to Google, and the Privacy page says that we stop it. Never allow this address.
 
 - [ ] `/`, "Show me a sign", and the other pages of the menu and the footer
 - [ ] A lesson: the avatar plays, and an answer can be checked

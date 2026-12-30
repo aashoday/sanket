@@ -69,6 +69,14 @@ describe("the full policy", () => {
         });
     });
 
+    it("allows a video from a blob: address only in development, for the test pages", () => {
+        expect(rules(contentPolicy({ development: true }))["media-src"]).toEqual([
+            "'self'",
+            "blob:",
+        ]);
+        expect(rules(contentPolicy({}))).not.toHaveProperty("media-src");
+    });
+
     it("allows eval only in development", () => {
         expect(contentPolicy({})).not.toContain("'unsafe-eval'");
         expect(contentPolicy({ development: true })).toContain("'unsafe-eval'");

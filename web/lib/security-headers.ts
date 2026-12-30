@@ -8,7 +8,10 @@ type Header = { key: string; value: string };
 type Options = {
     /** NEXT_PUBLIC_SUPABASE_URL, or nothing if Supabase is not set up. */
     supabase?: string;
-    /** `npm run dev`: React needs `eval` there to show its errors. The real site never gets it. */
+    /**
+     * `npm run dev`: React needs `eval` there to show its errors, and the test pages in /spike play
+     * a video file from a `blob:` address. The real site never gets these two.
+     */
     development?: boolean;
 };
 
@@ -39,6 +42,8 @@ export function contentPolicy({ supabase, development = false }: Options): strin
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' blob:",
         "font-src 'self'",
+        // The camera of Practice uses `srcObject`, which needs no rule.
+        ...(development ? ["media-src 'self' blob:"] : []),
         connectRule(supabase),
         "worker-src 'self'",
         "object-src 'none'",
