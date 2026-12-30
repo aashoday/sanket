@@ -7,7 +7,7 @@ import { COURSE_UNITS, SIGN_COUNT } from "@/lib/course-outline";
 import type { LessonSign } from "@/lib/lesson/signs";
 import { BADGES } from "@/lib/progress/badges";
 import { DAILY_GOALS } from "@/lib/progress/goal";
-import type { DailyGoal } from "@/lib/progress/state";
+import { createInitialState, type DailyGoal } from "@/lib/progress/state";
 import { count, progressNumbers } from "@/lib/progress/summary";
 import { xpOn } from "@/lib/progress/xp";
 import { MorCircle } from "../mor";
@@ -144,8 +144,9 @@ export function ProgressDashboard({ signs, model }: Props) {
         status !== "unreadable" &&
         numbers.xp === 0 &&
         none(state.signs, state.badges, state.practice);
-    // The device also holds which signs the learner watched. They can always delete that.
-    const nothingSaved = empty && none(state.counters.halfSpeedWatches, state.counters.viewsSeen);
+    // The device can also hold the signs that the learner watched, or a daily goal. They can
+    // always delete that. So compare everything with a new state.
+    const nothingSaved = empty && JSON.stringify(state) === JSON.stringify(createInitialState());
     const erase = () => {
         window.scrollTo(0, 0);
         erased.current = true;
@@ -283,8 +284,9 @@ export function ProgressDashboard({ signs, model }: Props) {
                                 <>
                                     {empty ? (
                                         <p>
-                                            Sanket saved which signs you watched. This deletes that
-                                            list from this device. You cannot get it back.
+                                            This deletes everything that Sanket saved on this
+                                            device, such as the signs that you watched and your
+                                            daily goal. You cannot get it back.
                                         </p>
                                     ) : (
                                         <p>
