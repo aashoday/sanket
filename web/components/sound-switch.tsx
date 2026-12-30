@@ -1,32 +1,46 @@
 "use client";
 
-import { Vibrate, Volume2, VolumeX } from "lucide-react";
+import { Vibrate, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import {
     canVibrate,
     setSound,
     setVibration,
-    soundOn,
+    soundState,
     subscribeSound,
     vibrationOn,
 } from "@/lib/sound";
 
 const off = () => false;
 
+/** The same symbol and words for the state of sound, everywhere on the site. */
+const SOUND = {
+    off: { Icon: VolumeX, text: "Sound is off." },
+    on: { Icon: Volume2, text: "Sound is on." },
+    waiting: { Icon: Volume1, text: "Sound is on. It starts after your first tap." },
+    failed: { Icon: VolumeX, text: "Sound does not work on this device now." },
+};
+
+function useSound() {
+    const state = useSyncExternalStore(subscribeSound, soundState, () => "off" as const);
+    const on = state === "on" || state === "waiting";
+    // After "failed", a tap tries again.
+    return { ...SOUND[state], on, toggle: () => setSound(!on) };
+}
+
 /** The speaker button in the header. */
 export function SoundButton() {
-    const on = useSyncExternalStore(subscribeSound, soundOn, off);
-    const Icon = on ? Volume2 : VolumeX;
+    const { Icon, text, on, toggle } = useSound();
     return (
         <Button
             variant="ghost"
             size="icon"
             aria-label="Sound"
             aria-pressed={on}
-            title={`Sound: ${on ? "on" : "off"}`}
+            title={text}
             className={on ? "" : "text-muted-foreground"}
-            onClick={() => setSound(!on)}
+            onClick={toggle}
         >
             <Icon aria-hidden="true" />
         </Button>
@@ -35,17 +49,12 @@ export function SoundButton() {
 
 /** Sound and vibration are separate, because a Deaf learner can want only vibration. */
 export function SoundSwitch() {
-    const sound = useSyncExternalStore(subscribeSound, soundOn, off);
+    const { Icon, on, toggle } = useSound();
     const vibration = useSyncExternalStore(subscribeSound, vibrationOn, off);
     const vibrates = useSyncExternalStore(subscribeSound, canVibrate, off);
-    const Icon = sound ? Volume2 : VolumeX;
     return (
         <div role="group" aria-label="Sound and vibration" className="flex gap-2">
-            <Button
-                variant={sound ? "chosen" : "outline"}
-                aria-pressed={sound}
-                onClick={() => setSound(!sound)}
-            >
+            <Button variant={on ? "chosen" : "outline"} aria-pressed={on} onClick={toggle}>
                 <Icon aria-hidden="true" />
                 Sound
             </Button>
@@ -61,4 +70,9 @@ export function SoundSwitch() {
             )}
         </div>
     );
+}
+
+/** Says in words if sound is on, and why it can be silent. */
+export function SoundStatus() {
+    return <p role="status">{useSound().text}</p>;
 }

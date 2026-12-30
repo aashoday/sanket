@@ -1,0 +1,52 @@
+"use client";
+
+import { Popover } from "@base-ui/react/popover";
+import { Settings } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { SoundStatus, SoundSwitch } from "./sound-switch";
+import { ThemeSwitch } from "./ui/theme-switch";
+
+/** The gear in the header. It opens on top of the page, so a lesson keeps its answers. */
+export function SettingsButton() {
+    const [open, setOpen] = useState(false);
+    // The page with all settings would end the lesson.
+    const inLesson = usePathname().startsWith("/learn/");
+    return (
+        <Popover.Root open={open} onOpenChange={setOpen}>
+            <Popover.Trigger
+                render={
+                    <Button variant="ghost" size="icon" aria-label="Settings" title="Settings" />
+                }
+            >
+                <Settings aria-hidden="true" />
+            </Popover.Trigger>
+            <Popover.Portal>
+                <Popover.Positioner
+                    align="end"
+                    sideOffset={8}
+                    collisionPadding={8}
+                    className="z-30"
+                >
+                    <Popover.Popup className="grid max-w-[calc(100vw-1rem)] gap-4 rounded-xl border bg-card p-4 text-foreground shadow-lg">
+                        <Popover.Title className="text-xl font-extrabold">Settings</Popover.Title>
+                        <SoundSwitch />
+                        <SoundStatus />
+                        <ThemeSwitch />
+                        {!inLesson && (
+                            <Link
+                                href="/settings"
+                                className={buttonVariants({ variant: "outline" })}
+                                onClick={() => setOpen(false)}
+                            >
+                                All settings
+                            </Link>
+                        )}
+                    </Popover.Popup>
+                </Popover.Positioner>
+            </Popover.Portal>
+        </Popover.Root>
+    );
+}

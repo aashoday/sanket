@@ -13,6 +13,7 @@ import Home from "@/app/(site)/page";
 import Practice from "@/app/(site)/practice/page";
 import Privacy, { metadata as privacyMetadata } from "@/app/(site)/privacy/page";
 import Progress from "@/app/(site)/progress/page";
+import Settings from "@/app/(site)/settings/page";
 import { COURSE_UNITS } from "@/lib/course-outline";
 
 vi.mock("next/navigation", () => ({
@@ -44,6 +45,7 @@ const SITE_PAGES = [
     { href: "/practice", Page: () => practice },
     { href: "/progress", Page: () => progress },
     { href: "/maintainer", Page: Maintainer },
+    { href: "/settings", Page: Settings },
 ];
 
 describe("every page of the site", () => {

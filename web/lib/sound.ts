@@ -173,6 +173,15 @@ function createRoom(context: BaseAudioContext): GainNode {
     return input;
 }
 
+/** True when the last sound did not start, for example because the device has no sound. */
+let failed = false;
+
+function setFailed(now: boolean): void {
+    if (failed === now) return;
+    failed = now;
+    window.dispatchEvent(new Event(EVENT));
+}
+
 let context: AudioContext | null = null;
 let room: GainNode | null = null;
 
@@ -190,8 +199,10 @@ export async function hearCue(cue: Cue, note?: number): Promise<void> {
         room ??= createRoom(context);
         if (context.state !== "running") await context.resume();
         if (room) CUES[cue].draw(context, room, context.currentTime + 0.01, note);
+        setFailed(false);
     } catch {
         // No sound on this device. The screen shows the same thing.
+        setFailed(true);
     }
 }
 
@@ -248,8 +259,33 @@ function write(key: string, on: boolean): void {
 export const soundOn = () => read(SOUND_KEY);
 export const vibrationOn = () => read(VIBRATION_KEY);
 
+/**
+ * "waiting": the learner turned sound on, but after a reload the browser keeps it back until the
+ * first tap or key. "failed": sound is on, but this device could not play it.
+ */
+export type SoundState = "off" | "on" | "waiting" | "failed";
+
+export function soundState(): SoundState {
+    if (!soundOn()) return "off";
+    if (failed) return "failed";
+    return navigator.userActivation?.hasBeenActive === false ? "waiting" : "on";
+}
+
+/** True when the learner has made a choice about sound or vibration, also "off". */
+export function soundChosen(): boolean {
+    return [SOUND_KEY, VIBRATION_KEY].some((key) => {
+        if (chosen.has(key)) return true;
+        try {
+            return localStorage.getItem(key) !== null;
+        } catch {
+            return false;
+        }
+    });
+}
+
 /** A note answers the tap, so that the learner knows that the sound works. */
 export function setSound(on: boolean): void {
+    failed = false;
     write(SOUND_KEY, on);
     if (on) void hearCue("pair", 3);
     else stopSound();
@@ -277,8 +313,13 @@ export function subscribeSound(onChange: () => void): () => void {
     };
     window.addEventListener(EVENT, onChange);
     window.addEventListener("storage", fromOtherTab);
+    // The first tap or key ends "waiting".
+    window.addEventListener("pointerup", onChange);
+    window.addEventListener("keydown", onChange);
     return () => {
         window.removeEventListener(EVENT, onChange);
         window.removeEventListener("storage", fromOtherTab);
+        window.removeEventListener("pointerup", onChange);
+        window.removeEventListener("keydown", onChange);
     };
 }
