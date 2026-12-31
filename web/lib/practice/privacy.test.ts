@@ -15,7 +15,8 @@ async function connectRule(supabase: string) {
         key: "Permissions-Policy",
         value: "camera=(self)",
     });
-    return rules?.[0].headers.find(({ key }) => key === "Content-Security-Policy")?.value;
+    const policy = rules?.[0].headers.find(({ key }) => key === "Content-Security-Policy")?.value;
+    return policy?.split("; ").find((rule) => rule.startsWith("connect-src "));
 }
 
 // MediaPipe sends usage data to Google once a minute. Privacy says that this site stops it.
