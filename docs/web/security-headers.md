@@ -1,28 +1,24 @@
 # Browser security rules
 
 Each page tells the browser what it may load and do. If an attacker gets a script or a form into a
-page, the full policy stops much of the damage, but only when it is enforced. Now the browser only
-reports most of it (see "State now"). This matters most for the maintainer area, because the session
-is in the browser.
+page, these rules stop much of the damage. This matters most for the maintainer area, because the
+session is in the browser.
 
 The rules are in `web/lib/security-headers.ts`. `web/next.config.ts` puts them on every page and
 file. The tests are in `web/lib/security-headers.test.ts`.
 
-## State now
+## The headers
 
-| Header | What it does | State |
-|---|---|---|
-| `Content-Security-Policy` | only `connect-src`: the browser talks only to this site and our Supabase project | enforced |
-| `Content-Security-Policy-Report-Only` | the full policy below | only reported (#256) |
-| `X-Frame-Options: DENY` | another site cannot show our pages in a frame | enforced |
-| `X-Content-Type-Options: nosniff` | the browser does not guess the type of a file | enforced |
-| `Referrer-Policy: strict-origin-when-cross-origin` | another site sees only our domain, not the page | enforced |
-| `Permissions-Policy: camera=(self)` | only our own pages can ask for the camera | enforced |
-| `X-Robots-Tag: noindex, nofollow` | search engines do not list `/maintainer` | on `/maintainer` only |
+| Header | What it does |
+|---|---|
+| `Content-Security-Policy` | the policy below: what a page may load, run and send |
+| `X-Frame-Options: DENY` | another site cannot show our pages in a frame |
+| `X-Content-Type-Options: nosniff` | the browser does not guess the type of a file |
+| `Referrer-Policy: strict-origin-when-cross-origin` | another site sees only our domain, not the page |
+| `Permissions-Policy: camera=(self)` | only our own pages can ask for the camera |
+| `X-Robots-Tag: noindex, nofollow` | only on `/maintainer`: search engines do not list it |
 
-"Only reported" means that the browser writes an error in its console, and blocks nothing.
-
-## The full policy
+## The policy
 
 | Rule | Value | Why |
 |---|---|---|
@@ -39,8 +35,11 @@ file. The tests are in `web/lib/security-headers.test.ts`.
 | `form-action` | `'self'` | a false form cannot send a password to another site |
 | `frame-ancestors` | `'none'` | the same as `X-Frame-Options`, for new browsers |
 
-`npm run dev` also gets `'unsafe-eval'`, because React needs it there to show its errors. The real
-site never gets it.
+`npm run dev` also gets two more, and the real site never gets them:
+
+- `'unsafe-eval'` in `script-src`, because React needs it to show its errors.
+- `media-src 'self' blob:`, because the test pages in `/spike` play a video file that you choose.
+  Practice does not need it: the camera uses `srcObject`.
 
 ## Why `script-src` has `'unsafe-inline'`
 
@@ -60,9 +59,8 @@ What is left: a full `<script>` that an attacker gets into the HTML from our ser
 React writes the course text as text, not as HTML, so do not use `dangerouslySetInnerHTML` with
 text from the database.
 
-The rule that is enforced now stops sending data with `fetch` to another site. When the full policy
-is enforced (#256), it will also stop a script from another site, a script in an attribute, and
-`eval`. Until then, the browser only reports these three.
+The policy still stops a script from another site, a script in an attribute, `eval`, and sending
+data with `fetch` to another site.
 
 ## `eval` and zod
 
@@ -71,8 +69,20 @@ reports an error. `web/lib/zod.ts` turns that off, so import `z` from there. A t
 
 ## How to check
 
+The browser blocks what the policy does not allow, so a wrong rule can break a page. For a big
+change, first send the new policy as `Content-Security-Policy-Report-Only`: then the browser only
+writes errors in its console.
+
 After a change to the rules, open the site and look at the console of the browser. There must be no
-line with "Content Security Policy" in Chrome, Firefox and Safari.
+line with "Content Security Policy" in Chrome, Firefox and Safari, with two exceptions:
+
+- **In Practice:** about once a minute, the browser refuses
+  `https://odml.pa.googleapis.com/v1/log`. That is right. It is the usage data that MediaPipe
+  tries to send to Google, and the Privacy page says that we stop it. Never allow this address.
+- **Only on a preview:** the browser refuses the Vercel toolbar, because it comes from
+  `vercel.live`. That is not an error of our site.
+
+Check these:
 
 - [ ] `/`, "Show me a sign", and the other pages of the menu and the footer
 - [ ] A lesson: the avatar plays, and an answer can be checked
@@ -82,6 +92,3 @@ line with "Content Security Policy" in Chrome, Firefox and Safari.
 - [ ] `/maintainer`: sign in, open a sign, sign out
 
 The headers of the real site: `curl -sI https://sanket-ruby.vercel.app/maintainer`
-
-On a preview, the Vercel toolbar comes from `vercel.live`. The browser reports it. That is not an
-error of our site.
