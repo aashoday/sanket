@@ -36,9 +36,11 @@ describe("the headers of the site", () => {
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "DENY",
         });
-        expect(headers["Content-Security-Policy-Report-Only"]).toBe(
+        // Enforced, not only reported.
+        expect(headers["Content-Security-Policy"]).toBe(
             contentPolicy({ supabase: "https://abc.supabase.co" }),
         );
+        expect(headers).not.toHaveProperty("Content-Security-Policy-Report-Only");
     });
 
     it("tell search engines not to list the maintainer area, and only that", async () => {
@@ -65,6 +67,14 @@ describe("the full policy", () => {
             "form-action": ["'self'"],
             "frame-ancestors": ["'none'"],
         });
+    });
+
+    it("allows a video from a blob: address only in development, for the test pages", () => {
+        expect(rules(contentPolicy({ development: true }))["media-src"]).toEqual([
+            "'self'",
+            "blob:",
+        ]);
+        expect(rules(contentPolicy({}))).not.toHaveProperty("media-src");
     });
 
     it("allows eval only in development", () => {
