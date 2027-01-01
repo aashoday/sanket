@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Room for four answers under each other in a lesson. */
+@custom-variant tall (@media (min-height: 54rem));
 
 @theme inline {
     --color-background: var(--surface);
@@ -120,6 +122,12 @@
     --panel-ink: #f3f5fc;
     --panel-on-ink: #11216b;
     color-scheme: dark;
+}
+
+/* A lesson fills the screen, without the header, the tabs and the footer. Without a connection,
+   they come back, because the lesson is not on the page then. */
+body:has([data-full-screen]):not(:has([data-offline])) > :is(header, nav, footer) {
+    display: none;
 }
 
 @layer base {

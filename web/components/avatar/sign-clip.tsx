@@ -12,8 +12,8 @@ import { Toggle } from "../ui/toggle";
 import { AvatarPlayer, type AvatarPlayerHandle } from "./avatar-player";
 
 const VIEW_NAMES: Record<AvatarView, string> = {
-    front: "Front",
-    side: "Side",
+    front: "Front view",
+    side: "Side view",
     signer: "Signer view",
 };
 
@@ -24,6 +24,8 @@ type Props = Pick<
     /** The sign, for the counts of the badges. */
     slug: string;
     className?: string;
+    /** The height of the picture. The default is a fixed height for a page that can scroll. */
+    picture?: string;
     /** Each new status of the player, for example "error" when the clip did not load. */
     onStatus?: (status: PlayerState["status"]) => void;
 };
@@ -32,7 +34,13 @@ type Props = Pick<
  * The avatar with its buttons: Replay, Repeat, 0.5× and the view. It does not show the word,
  * because in an exercise the word is the answer.
  */
-export function SignClip({ slug, className, onStatus: report, ...clip }: Props) {
+export function SignClip({
+    slug,
+    className,
+    picture = "h-[min(24rem,50dvh)] min-h-56",
+    onStatus: report,
+    ...clip
+}: Props) {
     const player = useRef<AvatarPlayerHandle>(null);
     const [status, setStatus] = useState<PlayerState["status"]>("loading");
     const [loop, setLoop] = useState(false);
@@ -76,10 +84,11 @@ export function SignClip({ slug, className, onStatus: report, ...clip }: Props) 
 
     const next = AVATAR_VIEWS[(AVATAR_VIEWS.indexOf(view) + 1) % AVATAR_VIEWS.length];
     return (
-        <div className={cn("grid gap-3", className)}>
-            <div className="h-[min(24rem,50dvh)] min-h-56">
+        <div className={cn("flex flex-col gap-2", className)}>
+            <div className={cn("relative", picture)}>
                 <AvatarPlayer
                     {...clip}
+                    className="absolute inset-0"
                     ref={player}
                     loop={loop}
                     speed={slow ? 0.5 : 1}
@@ -128,7 +137,7 @@ export function SignClip({ slug, className, onStatus: report, ...clip }: Props) 
                     <Button
                         variant="outline"
                         className="w-31 gap-1.5 rounded-full px-2 max-[389px]:w-25"
-                        aria-label={`View: ${VIEW_NAMES[view]}`}
+                        aria-label={`${VIEW_NAMES[view]}. Change to ${VIEW_NAMES[next].toLowerCase()}`}
                         onClick={() => change({ slow, view: next })}
                     >
                         <Rotate3d aria-hidden="true" className="size-4.5 max-[389px]:hidden" />

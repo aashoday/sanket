@@ -162,11 +162,12 @@ it("runs a short review: +1 XP for each sign, and the review boxes move", async 
     // Wrong.
     expect(screen.getByRole("heading", { name: "Sign 2 of 2: which sign is this?" })).toBeTruthy();
     // Only the new question is on the screen, and it can be answered.
-    expect(screen.getAllByRole("group")).toHaveLength(1);
+    expect(screen.getAllByRole("radiogroup")).toHaveLength(1);
     expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("value"))).toEqual(
         second.options,
     );
-    expect(screen.getByRole("group")).not.toHaveProperty("disabled", true);
+    for (const radio of screen.getAllByRole("radio"))
+        expect(radio).not.toHaveProperty("disabled", true);
     const wrong = second.options.find((slug) => slug !== second.sign)!;
     fireEvent.click(screen.getByRole("radio", { name: word(wrong) }));
     fireEvent.click(button("Check"));

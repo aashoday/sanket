@@ -15,7 +15,14 @@ import type { LessonSign } from "./exercise-parts";
 import { MatchScreen, SignItScreen, WhichClipScreen, WhichSignScreen } from "./exercises";
 import { LessonRunner } from "./lesson-runner";
 
-vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
+vi.mock("@/lib/sound", () => ({
+    playCue: vi.fn(),
+    playFeather: vi.fn(),
+    soundOn: () => false,
+    subscribeSound: () => () => {},
+}));
+const router = vi.hoisted(() => ({ replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 // The camera check of "Sign it yourself", without a camera or a checker.
 const practice = vi.hoisted(() => ({
     state: { step: "camera", handsHidden: false } as PracticeState,
@@ -131,7 +138,7 @@ describe("Which sign is this?", () => {
         const clip = screen.getByRole("img");
         expect(clip.dataset.clip).toBe("/thanks.glb");
         expect(clip.getAttribute("aria-label")).not.toContain("Thanks");
-        const group = screen.getByRole("group", { name: "Which sign is this?" });
+        const group = screen.getByRole("radiogroup", { name: "Which sign is this?" });
         expect(
             within(group)
                 .getAllByRole("radio")
@@ -142,12 +149,14 @@ describe("Which sign is this?", () => {
         expect((await axe(container)).violations).toEqual([]);
     });
 
-    it("chooses with a number key, says it in words, and checks", () => {
+    it("chooses with a number key, shows a tick, and checks", () => {
         render(<WhichSignScreen exercise={exercise} {...common} />);
         fireEvent.keyDown(screen.getByRole("radio", { name: "Hello" }), { key: "2" });
         const chosen = screen.getByRole("radio", { name: "Thanks" }) as HTMLInputElement;
         expect(chosen.checked).toBe(true);
-        expect(chosen.closest("label")?.textContent).toContain("Chosen");
+        // The tick is in the place of the number, so the choice is not shown by colour alone.
+        expect(chosen.closest("label")?.textContent).toBe("Thanks");
+        expect(chosen.closest("label")?.querySelector("svg")).toBeTruthy();
         fireEvent.keyDown(chosen, { key: "9" });
         expect(chosen.checked).toBe(true);
         fireEvent.click(check());
@@ -232,7 +241,7 @@ describe("Which clip shows the word?", () => {
 
     it("names the word, shows every avatar in its own answer, and chooses one", async () => {
         const { container } = render(<WhichClipScreen exercise={exercise} {...common} />);
-        expect(screen.getByRole("group", { name: "Which clip shows “Sorry”?" })).toBeTruthy();
+        expect(screen.getByRole("radiogroup", { name: "Which clip shows “Sorry”?" })).toBeTruthy();
         // "please" has no clip.
         expect(shownClips()).toEqual(["/sorry.glb", "/hello.glb", "/thanks.glb"]);
         expect(screen.queryByRole("button", { name: /^Play/ })).toBeNull();
@@ -315,7 +324,7 @@ describe("Match the pairs", () => {
 
     it("pairs a clip with a word, and says each pair in words", async () => {
         const { container } = render(<MatchScreen exercise={exercise} {...common} />);
-        expect(screen.getByText("0 of 3 pairs matched")).toBeTruthy();
+        expect(screen.getByText("Tap a clip, then tap its word.")).toBeTruthy();
         // A word needs a clip first.
         expect((screen.getByRole("button", { name: "Hello" }) as HTMLButtonElement).disabled).toBe(
             true,
@@ -329,7 +338,7 @@ describe("Match the pairs", () => {
         fireEvent.click(screen.getByRole("button", { name: "Thanks" }));
         expect(screen.getByRole("button", { name: "Clip 1, matched with Thanks" })).toBeTruthy();
         expect(screen.getByRole("button", { name: "Thanks, matched with Clip 1" })).toBeTruthy();
-        expect(screen.getByText("1 of 3 pairs matched")).toBeTruthy();
+        expect(screen.getByText(/^1 of 3 pairs matched/)).toBeTruthy();
         expect(check().disabled).toBe(true);
         expect((await axe(container)).violations).toEqual([]);
     });
@@ -529,6 +538,9 @@ describe("LessonRunner", () => {
         }
 
         expect(screen.getByRole("heading", { name: "Lesson complete" })).toBeTruthy();
+        // The header is back, and there is nothing to lose.
+        expect(document.querySelector("[data-full-screen]")).toBeNull();
+        expect(closeTab()).toBe(false);
         const progress = JSON.parse(saved.get(STORAGE_KEY)!);
         expect(progress.lessons["greetings-1"]).toBe("2026-12-27");
         expect(progress.xp).toBeGreaterThan(0);
@@ -561,6 +573,55 @@ describe("LessonRunner", () => {
         fireEvent.click(skipQuestion());
         expect(screen.getByText("2 of 8")).toBeTruthy();
         expect(screen.queryByRole("heading", { name: "Not this time" })).toBeNull();
+    });
+
+    const leaveButton = () => screen.getByRole("button", { name: "Leave the lesson" });
+    const answer = () => {
+        fireEvent.click(screen.getAllByRole("radio")[0]);
+        fireEvent.click(check());
+    };
+    const closeTab = () => {
+        const event = new Event("beforeunload", { cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+
+    it("fills the screen until the lesson is complete", async () => {
+        await runLesson();
+        expect(document.querySelector("[data-full-screen]")).toBeTruthy();
+    });
+
+    it("leaves at once when there is no answer to lose", async () => {
+        await runLesson();
+        expect(closeTab()).toBe(false);
+        fireEvent.click(leaveButton());
+        expect(screen.queryByRole("alertdialog")).toBeNull();
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith("/learn");
+    });
+
+    it("asks before it leaves with answers that are not saved", async () => {
+        await runLesson();
+        answer();
+        expect(closeTab()).toBe(true);
+        fireEvent.click(leaveButton());
+        const dialog = screen.getByRole("alertdialog", { name: "Leave the lesson?" });
+        fireEvent.click(within(dialog).getByRole("button", { name: "Stay here" }));
+        expect(router.replace).not.toHaveBeenCalled();
+        fireEvent.click(leaveButton());
+        fireEvent.click(
+            within(screen.getByRole("alertdialog")).getByRole("button", {
+                name: "Leave the lesson",
+            }),
+        );
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith("/learn");
+    });
+
+    it("asks when the learner presses Back", async () => {
+        await runLesson();
+        answer();
+        act(() => void window.dispatchEvent(new PopStateEvent("popstate")));
+        expect(screen.getByRole("alertdialog", { name: "Leave the lesson?" })).toBeTruthy();
+        expect(router.replace).not.toHaveBeenCalled();
     });
 
     it("says that a signer has not reviewed the signs of the lesson yet", async () => {

@@ -127,7 +127,8 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
                         Stop the review
                     </Button>
                 </div>
-                <div className="mt-4 grid gap-4">
+                {/* The avatar takes the height that the answers leave. */}
+                <div className="mt-4 flex min-h-136 flex-col gap-4">
                     <WhichSignScreen
                         key={`question-${review.at}`}
                         exercise={question}

@@ -35,6 +35,9 @@ type Common = {
     onSkip: () => void;
 };
 
+/** An exercise fills the screen: the pictures take the height that is left. */
+const SCREEN = "flex flex-1 flex-col gap-2 tall:gap-4";
+
 type ClipLoad = "loading" | "error" | "loaded";
 
 /**
@@ -82,7 +85,10 @@ function signOf(signs: Common["signs"], slug: string): LessonSign {
     return sign;
 }
 
-/** The bar at the bottom: one big button, and a line under it that says why it waits. */
+/**
+ * The end of the screen: one big button, and a line above it that says why it waits. It is under the
+ * answers and never over them. The line keeps its height, so that nothing moves when it is empty.
+ */
 function CheckBar({
     ready,
     locked,
@@ -105,7 +111,7 @@ function CheckBar({
     if (locked) return null;
     if (broken) {
         return (
-            <div className="mt-6 grid gap-2 border-t pt-4 text-center">
+            <div className="mt-auto grid gap-2 text-center">
                 <p>
                     A clip did not load, so you cannot answer this one. Choose “Try again” on the
                     avatar, or skip it. A skip is not a wrong answer.
@@ -117,7 +123,19 @@ function CheckBar({
         );
     }
     return (
-        <div className="mt-6 grid gap-2 border-t pt-4 text-center">
+        <div className="mt-auto grid gap-2 text-center">
+            <div className="flex h-5 items-center justify-center gap-1 text-sm text-muted-foreground">
+                {loading !== null ? (
+                    <>
+                        <p>{loading}</p>
+                        <Button variant="link" className="px-2" onClick={onSkip}>
+                            Skip this question
+                        </Button>
+                    </>
+                ) : (
+                    !ready && <p>{waiting}</p>
+                )}
+            </div>
             <Button
                 size="lg"
                 className="min-h-14 text-lg"
@@ -126,16 +144,6 @@ function CheckBar({
             >
                 Check
             </Button>
-            {loading !== null ? (
-                <>
-                    <p className="text-sm text-muted-foreground">{loading}</p>
-                    <Button variant="outline" onClick={onSkip}>
-                        Skip this question
-                    </Button>
-                </>
-            ) : (
-                !ready && <p className="text-sm text-muted-foreground">{waiting}</p>
-            )}
         </div>
     );
 }
@@ -152,7 +160,7 @@ export function WhichSignScreen({
     const [chosen, setChosen] = useState<string | null>(null);
     const { broken, loading, watch } = useClipLoads();
     return (
-        <div className="grid gap-4">
+        <div className={SCREEN}>
             <ExerciseClip
                 sign={signOf(signs, exercise.sign)}
                 model={model}
@@ -197,9 +205,9 @@ export function WhichClipScreen({
     const { speed, controls } = usePictureSpeed();
     const { broken, loading, watch } = useClipLoads();
     return (
-        <div className="grid gap-4">
-            <div className="flex items-center justify-between gap-4">
-                <p>Pick the one that shows the word.</p>
+        <div className={SCREEN}>
+            <div className="flex items-center justify-between gap-3">
+                <p className="leading-tight">Pick the one that shows the word.</p>
                 {controls}
             </div>
             <ChoiceList
@@ -262,8 +270,9 @@ function Tile({
             disabled={disabled}
             onClick={onClick}
             className={cn(
-                "flex min-h-14 w-full items-center justify-between gap-2 py-2 text-left text-lg font-bold focus-visible:outline-none disabled:cursor-default",
-                picture ? "px-2.5 sm:px-4" : "flex-1 px-4",
+                "flex min-h-12 w-full items-center justify-between gap-2 py-1.5 text-left text-lg leading-tight font-bold focus-visible:outline-none disabled:cursor-default",
+                // Room for the word of a pair, so that the picture keeps its height.
+                picture ? "min-h-15 px-2.5 sm:px-4" : "flex-1 px-4",
             )}
         >
             {children}
@@ -304,14 +313,24 @@ export function MatchScreen({
     const done = allPaired(picks, exercise);
     const count = Object.keys(picks.pairs).length;
     return (
-        <div className="grid gap-4">
-            <div className="flex items-center justify-between gap-4">
-                <p>Tap a clip, then tap its word. Tap a clip again to change its word.</p>
+        <div className={SCREEN}>
+            <div className="flex min-h-15 items-center justify-between gap-3">
+                <p aria-live="polite" className="leading-tight">
+                    {picks.clip !== null
+                        ? `Now tap the word for ${clipName(picks.clip)}.`
+                        : count === 0
+                          ? "Tap a clip, then tap its word."
+                          : `${count} of ${exercise.clips.length} pairs matched.${locked ? "" : " Tap a clip again to change its word."}`}
+                </p>
                 {controls}
             </div>
             {/* The clips in a row and the words under them: on a phone, all are on one screen. */}
-            <div className="grid gap-4">
-                <div role="group" aria-label="Clips" className="grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="flex flex-1 flex-col gap-3">
+                <div
+                    role="group"
+                    aria-label="Clips"
+                    className="grid flex-1 auto-rows-fr grid-cols-3 gap-2 sm:gap-3"
+                >
                     {exercise.clips.map((slug) => {
                         const given = picks.pairs[slug];
                         return (
@@ -331,7 +350,6 @@ export function MatchScreen({
                                         sign={signOf(signs, slug)}
                                         model={model}
                                         label={`The avatar signs ${clipName(slug)}`}
-                                        className="h-36"
                                         speed={speed}
                                         onStatus={watch(slug)}
                                         onPress={
@@ -378,11 +396,6 @@ export function MatchScreen({
                     })}
                 </div>
             </div>
-            <p aria-live="polite" className="text-center text-sm text-muted-foreground">
-                {picks.clip !== null
-                    ? `Now tap the word for ${clipName(picks.clip)}.`
-                    : `${count} of ${exercise.clips.length} pairs matched`}
-            </p>
             <CheckBar
                 ready={done}
                 locked={locked}
@@ -460,11 +473,16 @@ export function SignItScreen({
 }: Common & { exercise: SignIt; checkerReady: boolean }) {
     const sign = signOf(signs, exercise.sign);
     return (
-        <div className="grid gap-4">
-            <p>
+        <div className={SCREEN}>
+            <p className="leading-tight">
                 Copy the avatar: <strong className="font-heading text-2xl">{sign.word}</strong>
             </p>
-            <ExerciseClip sign={sign} model={model} label={`The avatar signs “${sign.word}”`} />
+            <ExerciseClip
+                sign={sign}
+                model={model}
+                label={`The avatar signs “${sign.word}”`}
+                picture="min-h-48 flex-1"
+            />
             {/* After the answer, the camera stops. */}
             {!locked &&
                 (checkerReady && sign.includeClass !== null ? (
@@ -483,7 +501,7 @@ export function SignItScreen({
                     </div>
                 ))}
             {!locked && (
-                <div className="grid border-t pt-4">
+                <div className="mt-auto grid">
                     <Button variant="ghost" size="lg" onClick={onSkip}>
                         Skip: I have no camera now
                     </Button>
