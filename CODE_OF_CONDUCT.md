@@ -40,8 +40,10 @@ Instances of abusive, harassing, or otherwise unacceptable behavior may be repor
 project maintainers, who are the community leaders responsible for enforcement:
 [maintainers@learnsanket.in](mailto:maintainers@learnsanket.in).
 
-All maintainers can read this mailbox. If your report is about one of the maintainers, do not use
-it. Send your report to one or both of the other two:
+All maintainers can read this mailbox: Aashoday Surwade, Harish Wargad, Sanskar Shinde and Parth
+Suryawanshi. If your report is about one of them, do not use it. Write to one or more of these
+people instead, but not to the person that your report is about:
+
 - **Aashoday Surwade** — [aashoday@gmail.com](mailto:aashoday@gmail.com)
 - **Harish Wargad** — [harishwargad0112@gmail.com](mailto:harishwargad0112@gmail.com)
 - **Sanskar Shinde** — [sanskarshinde050@gmail.com](mailto:sanskarshinde050@gmail.com)
