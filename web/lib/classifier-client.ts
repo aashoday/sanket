@@ -1,8 +1,9 @@
 // Only types from lib/classifier: ONNX Runtime is loaded in the worker, not in the page.
 import type { Classification } from "@/lib/classifier";
+import { versioned } from "./practice/address.mjs";
 
 /** Where the page loads the model from. The file is not in git: see web/README.md. */
-export const MODEL_URL = "/models/transformer-frame-step6-seed2.onnx";
+export const MODEL_URL = `/${versioned("models/transformer-frame-step6-seed2.onnx")}`;
 
 export type LoadTiming = {
     /** Size of the model file. */

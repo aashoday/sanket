@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { versioned } from "../lib/practice/address.mjs";
 
 const TIMEOUT_MS = 120_000;
 
@@ -34,7 +35,7 @@ async function load(from, root) {
 export async function getFiles(files, root, log = console.log) {
     await Promise.all(
         files.map(async ({ file, sha256: expected, from }) => {
-            const path = join(root, "public", file);
+            const path = join(root, "public", versioned(file, files));
             const old = read(path);
             if (old && sha256(old) === expected) return log(`ok   ${file}`);
             const data = await load(from, root);

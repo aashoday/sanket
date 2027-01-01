@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import FILES from "@/lib/practice/checker-files.json";
 import { getFiles } from "./checker-files.mjs";
+import { versioned } from "@/lib/practice/address.mjs";
 
 const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 const URL_ = "https://example.org/model.task";
@@ -13,7 +14,7 @@ const model = { file: "models/model.task", sha256: sha256("model"), from: URL_ }
 
 let root: string;
 const quiet = () => {};
-const path = () => join(root, "public/models/model.task");
+const path = () => join(root, "public", versioned(model.file, [model]));
 const answers = (...bodies: (string | null)[]) => {
     const fetch = vi.fn(async () => {
         const body = bodies.shift() ?? null;
@@ -37,7 +38,7 @@ it("downloads a file, and copies one from node_modules", async () => {
     const copy = { file: "wasm/runtime.wasm", sha256: sha256("wasm"), from: "runtime.wasm" };
     await getFiles([model, copy], root, quiet);
     expect(readFileSync(path(), "utf8")).toBe("model");
-    expect(readFileSync(join(root, "public/wasm/runtime.wasm"), "utf8")).toBe("wasm");
+    expect(readFileSync(join(root, "public", versioned(copy.file, [copy])), "utf8")).toBe("wasm");
 });
 
 it("keeps a file that is right, and replaces one that is not", async () => {
@@ -73,4 +74,10 @@ it("knows the runtimes that package-lock.json installs", () => {
 
 it("takes fixed versions, never the latest", () => {
     for (const { from } of FILES) expect(from).not.toContain("latest");
+});
+
+it("gives a changed file a new address", () => {
+    const changed = { ...model, sha256: sha256("new model") };
+    expect(versioned(model.file, [model])).not.toBe(versioned(changed.file, [changed]));
+    expect(versioned("models/other.task", [model])).toBe("models/other.task");
 });

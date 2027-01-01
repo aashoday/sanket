@@ -1,6 +1,6 @@
 import { FilesetResolver, HolisticLandmarker } from "@mediapipe/tasks-vision";
-
 import { frameArrays, type FrameArrays } from "@/lib/landmarks";
+import { folder } from "../../../lib/practice/address.mjs";
 
 export type Delegate = "CPU" | "GPU";
 
@@ -18,7 +18,7 @@ export function waitFor(video: HTMLVideoElement, name: "loadeddata" | "seeked") 
 }
 
 export async function createLandmarker(delegate: Delegate) {
-    const wasm = await FilesetResolver.forVisionTasks("/wasm");
+    const wasm = await FilesetResolver.forVisionTasks(`/${folder("wasm")}`);
     return HolisticLandmarker.createFromOptions(wasm, {
         baseOptions: { modelAssetPath: "/models/holistic_landmarker.task", delegate },
         runningMode: "VIDEO",
