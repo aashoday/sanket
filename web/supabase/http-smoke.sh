@@ -474,7 +474,7 @@ fi
 
 call POST "/storage/v1/object/list/avatar" "$MAINTAINER_TOKEN" \
     -H "Content-Type: application/json" \
-    -d '{"prefix":"clips"}'
+    -d "{\"prefix\":\"clips\",\"search\":\"${AVATAR_PATH#*/}\"}"
 if [[ "$CODE" == "200" ]] &&
    jq -e --arg name "${AVATAR_PATH#*/}" '.[] | select(.name == $name)' \
        <<<"$BODY" >/dev/null 2>&1; then
@@ -518,12 +518,15 @@ else
 fi
 
 call POST "/storage/v1/object/list/avatar" "$NONTEAM_TOKEN" \
-    -H "Content-Type: application/json" -d "{\"prefix\":\"$AVATAR_PATH\"}"
-if [[ "$CODE" == "200" ]] && jq -e 'type == "array" and length == 0' \
+    -H "Content-Type: application/json" \
+    -d "{\"prefix\":\"clips\",\"search\":\"${AVATAR_PATH#*/}\"}"
+if [[ "$CODE" == "200" ]] &&
+   jq -e --arg name "${AVATAR_PATH#*/}" \
+       'type == "array" and all(.[]; .name != $name)' \
     <<<"$BODY" >/dev/null 2>&1; then
     pass "non-team account cannot list the existing avatar"
 else
-    fail "non-team avatar list (expected HTTP 200 with []; got HTTP $CODE $(response_code): $(response_message))"
+    fail "non-team avatar list (expected HTTP 200 without the test filename; got HTTP $CODE $(response_code): $(response_message))"
 fi
 
 call POST "/storage/v1/object/avatar/${AVATAR_PATH}" "$NONTEAM_TOKEN" \
