@@ -116,7 +116,8 @@ size and the SHA-256 of each file, is `web/lib/practice/checker-files.json`.
 - All files come from our own address, so CORS is not needed.
 - If a file does not arrive, or its SHA-256 is different, the build stops. Vercel then keeps the
   last good site.
-- The browser asks each time if a file is new, and downloads it only then.
+- Files are in versioned folders (`lib/practice/address.mjs`) and cached for one year. A changed
+  file gets a new address.
 - On your computer, `npm run checker-files` gets the same files. A build there does not need them:
   without them, Practice says that the camera check is not ready.
 
@@ -125,3 +126,20 @@ and change `from`, `bytes` and `sha256` in the list. Never replace a file in an 
 
 **An update of MediaPipe or ONNX Runtime:** a test fails until the list has the new sizes and
 SHA-256 values.
+
+## 10. Usage limits
+
+The project owner does these. Each week, check the usage pages of Vercel and Supabase, and turn
+on usage emails if they exist.
+
+| Usage of any limit | What to do                                                            |
+| ------------------ | --------------------------------------------------------------------- |
+| 50%                | Find the cause in the dashboard. Do not promote the site further.     |
+| 80%                | Tighten the rate limit. If the traffic is an attack, use Attack Mode. |
+
+**Rate limit (not set up yet):** one Firewall rule per IP address for `/models`, `/wasm` and
+`/ort`. Start at 1,000 requests in 10 minutes, so that a class on one connection can work. It
+limits requests, not bytes.
+
+**Attack Mode:** in the Vercel project, open Firewall, then the ⋯ menu, then Enable Attack Mode.
+Choose 1, 6 or 24 hours. It turns off by itself. Visitors must pass a check while it is on.
