@@ -8,7 +8,10 @@ type Header = { key: string; value: string };
 type Options = {
     /** NEXT_PUBLIC_SUPABASE_URL, or nothing if Supabase is not set up. */
     supabase?: string;
-    /** `npm run dev`: React needs `eval` there to show its errors. The real site never gets it. */
+    /**
+     * `npm run dev`: React needs `eval` there to show its errors, and the test pages in /spike play
+     * a video file from a `blob:` address. The real site never gets these two.
+     */
     development?: boolean;
 };
 
@@ -39,6 +42,8 @@ export function contentPolicy({ supabase, development = false }: Options): strin
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' blob:",
         "font-src 'self'",
+        // The camera of Practice uses `srcObject`, which needs no rule.
+        ...(development ? ["media-src 'self' blob:"] : []),
         connectRule(supabase),
         "worker-src 'self'",
         "object-src 'none'",
@@ -52,10 +57,8 @@ export function contentPolicy({ supabase, development = false }: Options): strin
 export function securityHeaders(options: Options): Header[] {
     return [
         { key: "Permissions-Policy", value: "camera=(self)" },
-        // This one is enforced: the Privacy page depends on it.
-        { key: "Content-Security-Policy", value: connectRule(options.supabase) },
-        // The browser only reports what this one would refuse. #256 enforces it after the check.
-        { key: "Content-Security-Policy-Report-Only", value: contentPolicy(options) },
+        // The Privacy page depends on the `connect-src` in it.
+        { key: "Content-Security-Policy", value: contentPolicy(options) },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         // Another site cannot show our pages in a frame.
