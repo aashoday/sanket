@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InfoSection, InfoPage } from "@/components/info-page";
+import { HELP_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = { title: "Privacy | Sanket" };
 
@@ -59,6 +60,19 @@ export default function Privacy() {
                 <p>
                     Only the Sanket team signs in. The server also holds the team&apos;s accounts
                     and a list of their sign reviews.
+                </p>
+            </InfoSection>
+            <InfoSection title="If you write to us">
+                <p>
+                    Do you have a question about privacy? Write to{" "}
+                    <a href={`mailto:${HELP_EMAIL}`} className="underline">
+                        {HELP_EMAIL}
+                    </a>
+                    .
+                </p>
+                <p>
+                    The Sanket team can then see your email address and your message. Zoho runs our
+                    mailbox. Do not send videos of yourself or passwords.
                 </p>
             </InfoSection>
         </InfoPage>

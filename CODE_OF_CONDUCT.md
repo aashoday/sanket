@@ -36,14 +36,17 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to any of
-the project maintainers, who are the community leaders responsible for enforcement:
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the
+project maintainers, who are the community leaders responsible for enforcement:
+[maintainers@learnsanket.in](mailto:maintainers@learnsanket.in).
+
+All maintainers can read this mailbox. If your report is about one of the maintainers, do not use
+it. Send your report to one or both of the other two:
 - **Aashoday Surwade** — [aashoday@gmail.com](mailto:aashoday@gmail.com)
 - **Harish Wargad** — [harishwargad0112@gmail.com](mailto:harishwargad0112@gmail.com)
 - **Sanskar Shinde** — [sanskarshinde050@gmail.com](mailto:sanskarshinde050@gmail.com)
 
-Send your report to any one of them. If your report is about one of the maintainers, send it
-to the other two. All complaints will be reviewed and investigated promptly and fairly.
+All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

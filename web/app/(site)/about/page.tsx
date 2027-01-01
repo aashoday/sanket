@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InfoSection, InfoPage } from "@/components/info-page";
+import { HELP_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = { title: "About | Sanket" };
 
@@ -36,6 +37,15 @@ export default function About() {
                 <p>
                     Sanket does not replace Deaf signers and ISL teachers. If you can, join a class
                     or a Deaf community event.
+                </p>
+            </InfoSection>
+            <InfoSection title="Contact">
+                <p>
+                    Do you have a question, or is something wrong? Write to{" "}
+                    <a href={`mailto:${HELP_EMAIL}`} className="underline">
+                        {HELP_EMAIL}
+                    </a>
+                    .
                 </p>
             </InfoSection>
         </InfoPage>
