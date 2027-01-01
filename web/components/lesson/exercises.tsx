@@ -124,26 +124,24 @@ function CheckBar({
     }
     return (
         <div className="mt-auto grid gap-2 text-center">
-            <div className="flex h-5 items-center justify-center gap-1 text-sm text-muted-foreground">
-                {loading !== null ? (
-                    <>
-                        <p>{loading}</p>
-                        <Button variant="link" className="px-2" onClick={onSkip}>
-                            Skip this question
-                        </Button>
-                    </>
-                ) : (
-                    !ready && <p>{waiting}</p>
+            <p className="h-5 text-sm text-muted-foreground">
+                {loading ?? (ready ? null : waiting)}
+            </p>
+            <div className="flex gap-2">
+                {loading !== null && (
+                    <Button variant="outline" size="lg" className="min-h-14" onClick={onSkip}>
+                        Skip this question
+                    </Button>
                 )}
+                <Button
+                    size="lg"
+                    className="min-h-14 flex-1 text-lg"
+                    disabled={!ready || loading !== null}
+                    onClick={onCheck}
+                >
+                    Check
+                </Button>
             </div>
-            <Button
-                size="lg"
-                className="min-h-14 text-lg"
-                disabled={!ready || loading !== null}
-                onClick={onCheck}
-            >
-                Check
-            </Button>
         </div>
     );
 }
@@ -156,7 +154,12 @@ export function WhichSignScreen({
     locked,
     onAnswer,
     onSkip,
-}: Common & { exercise: WhichSign }) {
+    picture,
+}: Common & {
+    exercise: WhichSign;
+    /** The height of the picture, on a page that can scroll. The default fills the screen. */
+    picture?: string;
+}) {
     const [chosen, setChosen] = useState<string | null>(null);
     const { broken, loading, watch } = useClipLoads();
     return (
@@ -168,6 +171,7 @@ export function WhichSignScreen({
                 // The steps would give the answer away.
                 steps={false}
                 onStatus={watch(exercise.sign)}
+                picture={picture}
             />
             <ChoiceList
                 legend="Which sign is this?"
@@ -270,9 +274,9 @@ function Tile({
             disabled={disabled}
             onClick={onClick}
             className={cn(
-                "flex min-h-12 w-full items-center justify-between gap-2 py-1.5 text-left text-lg leading-tight font-bold focus-visible:outline-none disabled:cursor-default",
+                "flex min-h-12 w-full items-center justify-between gap-2 py-1.5 text-left text-lg leading-tight font-bold wrap-anywhere focus-visible:outline-none disabled:cursor-default",
                 // Room for the word of a pair, so that the picture keeps its height.
-                picture ? "min-h-15 px-2.5 sm:px-4" : "flex-1 px-4",
+                picture ? "min-h-15 px-2 sm:px-4" : "flex-1 px-4",
             )}
         >
             {children}
@@ -361,10 +365,14 @@ export function MatchScreen({
                                 }
                             >
                                 <span className="grid gap-0.5">
-                                    {clipName(slug)}
-                                    {given !== undefined && (
-                                        <span className="flex items-center gap-1 text-sm font-normal">
+                                    <span className="flex items-center gap-1">
+                                        {clipName(slug)}
+                                        {given !== undefined && (
                                             <Check aria-hidden="true" className="size-4" />
+                                        )}
+                                    </span>
+                                    {given !== undefined && (
+                                        <span className="text-sm leading-tight font-normal max-[22.4rem]:text-xs">
                                             {word(given)}
                                         </span>
                                     )}

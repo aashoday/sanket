@@ -169,7 +169,10 @@ export function ChoiceList({ legend, options, chosen, onChoose, disabled, pictur
                 className={cn(
                     "grid gap-2 tall:gap-3",
                     // Four words in one column need a tall screen.
-                    picture ? "auto-rows-fr grid-cols-2" : "grid-cols-2 tall:grid-cols-1",
+                    picture
+                        ? "auto-rows-fr grid-cols-2"
+                        : // And on a very narrow phone, a long word needs the whole width.
+                          "grid-cols-2 max-[22.4rem]:grid-cols-1 tall:grid-cols-1",
                 )}
             >
                 {options.map((option, i) => {
@@ -185,7 +188,9 @@ export function ChoiceList({ legend, options, chosen, onChoose, disabled, pictur
                             {picture?.(option, i)}
                             <label
                                 className={cn(
-                                    "flex cursor-pointer items-center gap-2.5 px-3 py-2 text-lg leading-tight font-bold",
+                                    "flex cursor-pointer items-center gap-2 px-2.5 py-2 text-lg leading-tight font-bold wrap-anywhere",
+                                    // "Grandmother" stays in one piece next to another answer.
+                                    "max-[24.3rem]:px-2 max-[24.3rem]:text-base",
                                     picture
                                         ? "min-h-11"
                                         : "min-h-12 flex-1 tall:min-h-14 tall:px-4",

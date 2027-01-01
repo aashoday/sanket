@@ -98,6 +98,7 @@ beforeEach(() => {
 });
 afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
     vi.clearAllMocks();
     vi.unstubAllGlobals();
 });
@@ -505,6 +506,7 @@ describe("LessonRunner", () => {
         const plan = planLesson(lesson, signs, seededRandom(seed));
         const kinds = new Set(plan.exercises.map(({ kind }) => kind));
         expect(kinds).toEqual(new Set(["which-sign", "which-clip", "match", "sign-it"]));
+        const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
         await runLesson();
 
         for (const [i, exercise] of plan.exercises.entries()) {
@@ -541,6 +543,8 @@ describe("LessonRunner", () => {
         // The header is back, and there is nothing to lose.
         expect(document.querySelector("[data-full-screen]")).toBeNull();
         expect(closeTab()).toBe(false);
+        // The extra entry of the Back question is gone, so one Back leaves the lesson.
+        expect(back).toHaveBeenCalledOnce();
         const progress = JSON.parse(saved.get(STORAGE_KEY)!);
         expect(progress.lessons["greetings-1"]).toBe("2026-12-27");
         expect(progress.xp).toBeGreaterThan(0);
@@ -622,6 +626,18 @@ describe("LessonRunner", () => {
         act(() => void window.dispatchEvent(new PopStateEvent("popstate")));
         expect(screen.getByRole("alertdialog", { name: "Leave the lesson?" })).toBeTruthy();
         expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    it("adds nothing to the history when the learner jumps to another page", async () => {
+        await runLesson();
+        const lessonPage = window.location.href;
+        answer();
+        window.history.replaceState(null, "", "/learn");
+        const push = vi.spyOn(window.history, "pushState");
+        act(() => void window.dispatchEvent(new PopStateEvent("popstate")));
+        expect(push).not.toHaveBeenCalled();
+        push.mockRestore();
+        window.history.replaceState(null, "", lessonPage);
     });
 
     it("says that a signer has not reviewed the signs of the lesson yet", async () => {
