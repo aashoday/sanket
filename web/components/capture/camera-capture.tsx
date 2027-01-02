@@ -24,6 +24,8 @@ export const TEXTS = {
 type ErrorCopy = {
     heading: string;
     body: ReactNode;
+    /** Comes under the buttons, so that they are on the screen of a phone. */
+    more?: ReactNode;
     retry: string;
     other: string;
 };
@@ -32,10 +34,10 @@ const ERRORS: Record<"asking" | "blocked" | "no-camera" | "failed", ErrorCopy> =
     asking: {
         heading: "Sanket needs your camera",
         body: (
+            <p>To check your sign, Sanket looks at your hands through the camera for 3 seconds.</p>
+        ),
+        more: (
             <>
-                <p>
-                    To check your sign, Sanket looks at your hands through the camera for 3 seconds.
-                </p>
                 <p>
                     Next, your browser will ask if Sanket can use the camera. Choose{" "}
                     <strong>Allow</strong>.
@@ -143,21 +145,25 @@ export function StopCard({
     heading,
     children,
     actions,
+    more,
     alert = true,
 }: {
     heading: string;
     children: ReactNode;
     actions: ReactNode;
+    /** Under the buttons. */
+    more?: ReactNode;
     alert?: boolean;
 }) {
     return (
         <Card
             role={alert ? "alert" : undefined}
-            className="flex flex-col gap-4 rounded-xl border-0 bg-muted p-6 md:p-8"
+            className="flex flex-col gap-3 rounded-xl border-0 bg-muted p-4 md:gap-4 md:p-8"
         >
-            <h3 className="text-3xl leading-tight font-extrabold">{heading}</h3>
+            <h3 className="text-2xl leading-tight font-extrabold md:text-3xl">{heading}</h3>
             <div className="flex max-w-[52ch] flex-col gap-2.5">{children}</div>
             <div className="flex flex-wrap gap-3">{actions}</div>
+            {more && <div className="flex max-w-[52ch] flex-col gap-2.5">{more}</div>}
         </Card>
     );
 }
@@ -183,6 +189,7 @@ export function CaptureView<T>({
                 <StopCard
                     heading={error.heading}
                     alert={state.status !== "asking"}
+                    more={error.more}
                     actions={
                         <>
                             <Button size="lg" onClick={onStart}>

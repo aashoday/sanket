@@ -136,6 +136,7 @@ export function SignsToLookAtAgain({ signs, model, random = Math.random }: Props
                         locked={review.feedback !== null}
                         onAnswer={answer}
                         onSkip={skip}
+                        picture="h-[min(24rem,50dvh)] min-h-56"
                     />
                     {review.feedback && (
                         <FeedbackCard
