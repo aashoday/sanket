@@ -39,7 +39,7 @@ GitHub, Vercel or Supabase, and the code owners stop merging.
    commits, releases and deployments.
 4. Check the avatar files again after 2 hours. A signed upload URL made before you removed the
    access works until it expires (`docs/web/supabase.md`, section 13).
-   
+
 **Undo:** when the person controls the account again, set the old roles with `update`. Do not
 insert a new row, because the account is still in `public.team`. Fix changed content as in 3.3.
 **Tell:** the account holder and the team. Tell signers if their approvals were affected.
