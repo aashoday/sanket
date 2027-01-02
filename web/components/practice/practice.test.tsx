@@ -297,4 +297,21 @@ describe("one sign", () => {
         expect(screen.queryByText(/is not ready yet/)).toBeNull();
         expect(screen.getByText(/Watch the avatar at half speed/)).toBeTruthy();
     });
+
+    it("shows the avatar, then the camera button, then the steps", () => {
+        vi.mocked(usePractice).mockReturnValue({
+            camera: { status: "asking" },
+            state: CAMERA,
+            practice: actions,
+            videoRef: () => {},
+        } as unknown as ReturnType<typeof usePractice>);
+        const sign = { ...HELLO, steps: ["Wave"] };
+        const avatar = { model: "/noor.glb", clip: "/hello.glb" };
+        render(<SignPractice sign={sign} checkerReady avatar={avatar} />);
+        expect(screen.getAllByRole("region").map((part) => part.textContent)).toEqual([
+            expect.stringContaining("Copy the avatar"),
+            expect.stringMatching(/for 3 seconds\.Turn on camera.*about 24 MB/),
+            expect.stringContaining("Wave"),
+        ]);
+    });
 });

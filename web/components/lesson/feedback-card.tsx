@@ -49,7 +49,7 @@ function NewFeather({ colour }: { colour: FeatherColour }) {
             viewBox="-60 -82 120 316"
             aria-hidden="true"
             data-testid="new-feather"
-            className="w-8 self-center overflow-visible @max-[19rem]:hidden @md:w-11"
+            className="w-7 self-center overflow-visible @max-[19rem]:hidden @md:w-11"
         >
             <defs>
                 <Feather id={`${id}off`} colour="off" />
@@ -84,15 +84,15 @@ export function FeedbackCard({ text, colour, onContinue, onWatchAgain }: Props) 
     const watch = result === "right" ? undefined : onWatchAgain;
     return (
         <div className={cn("@container rounded-xl", card, styles.card)}>
-            <div className="flex items-start gap-3.5 p-4 @md:items-center @md:gap-5 @md:p-5">
-                <MorCircle mood={mood} animated className="w-18 shrink-0 @md:w-30" />
+            <div className="flex items-start gap-3 p-3 @md:items-center @md:gap-5 @md:p-5">
+                <MorCircle mood={mood} animated className="w-14 shrink-0 @md:w-30" />
                 <div className="min-w-0 flex-1">
                     <h2
                         ref={focus}
                         tabIndex={-1}
                         aria-describedby={bodyId}
                         className={cn(
-                            "flex items-center gap-2 text-3xl leading-tight font-extrabold outline-none!",
+                            "flex items-center gap-2 text-2xl leading-tight @md:text-3xl font-extrabold outline-none!",
                             title,
                         )}
                     >
@@ -103,10 +103,10 @@ export function FeedbackCard({ text, colour, onContinue, onWatchAgain }: Props) 
                         />
                         {heading}
                     </h2>
-                    <p id={bodyId} className="mt-1">
+                    <p id={bodyId} className="mt-0.5 leading-snug">
                         {body}
                     </p>
-                    <div className="mt-3.5 flex flex-wrap gap-2.5 *:flex-1">
+                    <div className="mt-3 flex flex-wrap gap-2.5 *:flex-1">
                         {watch && (
                             <Button size="lg" onClick={watch}>
                                 Watch again

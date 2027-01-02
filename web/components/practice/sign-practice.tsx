@@ -109,7 +109,7 @@ function cueOf(camera: CaptureState<unknown>, state: PracticeState): Cue | null 
 export type PracticeAvatar = { model: string; clip: string };
 
 function CopyTheSign({
-    sign: { slug, word, steps },
+    sign: { slug, word },
     avatar,
 }: {
     sign: PracticeSign;
@@ -117,35 +117,43 @@ function CopyTheSign({
 }) {
     return (
         <section aria-labelledby="copy">
-            <h2 id="copy" className="text-2xl font-extrabold">
-                {avatar || steps.length === 0 ? "Copy the avatar" : "How to sign it"}
+            {/* On a phone, the pictures say it, and the space is for them. */}
+            <h2 id="copy" className="mb-3 text-2xl font-extrabold max-lg:sr-only">
+                Copy the avatar
             </h2>
-            {avatar && (
+            {avatar ? (
                 <SignClip
                     slug={slug}
                     label={`The avatar signs “${word}”`}
                     model={avatar.model}
                     clip={avatar.clip}
-                    className="mt-3"
+                    // On a phone: what is left after the header, the tabs and the camera button.
+                    picture="h-[clamp(9rem,100dvh-32.5rem,24rem)] lg:h-[min(24rem,50dvh)] lg:min-h-56"
                 />
-            )}
-            {steps.length > 0 ? (
-                <ol className="mt-3 list-decimal space-y-2 rounded-xl bg-muted p-6 pl-11 text-lg">
-                    {steps.map((step) => (
-                        <li key={step}>{step}</li>
-                    ))}
-                </ol>
             ) : (
-                !avatar && (
-                    <div className="mt-3 flex items-center gap-5 rounded-xl bg-muted p-5 lg:aspect-[4/3] lg:flex-col lg:justify-center lg:text-center">
-                        <MorCircle mood="think" className="w-20 shrink-0 lg:w-44" />
-                        <p className="max-w-[34ch]">
-                            The avatar clip of “{word}” is not ready yet. If you know this sign, you
-                            can practise it now.
-                        </p>
-                    </div>
-                )
+                <div className="flex items-center gap-5 rounded-xl bg-muted p-4 lg:aspect-[4/3] lg:flex-col lg:justify-center lg:text-center">
+                    <MorCircle mood="think" className="w-16 shrink-0 lg:w-44" />
+                    <p className="max-w-[34ch]">
+                        The avatar clip of “{word}” is not ready yet. If you know this sign, you can
+                        practise it now.
+                    </p>
+                </div>
             )}
+        </section>
+    );
+}
+
+function Steps({ steps }: { steps: readonly string[] }) {
+    return (
+        <section aria-labelledby="steps">
+            <h2 id="steps" className="text-2xl font-extrabold">
+                How to sign it
+            </h2>
+            <ol className="mt-3 list-decimal space-y-2 rounded-xl bg-muted p-6 pl-11 text-lg">
+                {steps.map((step) => (
+                    <li key={step}>{step}</li>
+                ))}
+            </ol>
         </section>
     );
 }
@@ -162,6 +170,13 @@ function You({ sign, hasClip }: { sign: PracticeSign; hasClip: boolean }) {
     // The button that the learner pressed goes away, so keep the focus here.
     const area = useRef<HTMLDivElement>(null);
     const keepFocus = () => area.current?.focus({ preventScroll: true });
+
+    // The camera picture is higher than the card it replaces. On a phone, bring the record button
+    // onto the screen.
+    const live = camera.status === "ready";
+    useEffect(() => {
+        if (live) area.current?.scrollIntoView?.({ block: "nearest" });
+    }, [live]);
 
     const { step } = state;
     const screen =
@@ -242,7 +257,7 @@ function You({ sign, hasClip }: { sign: PracticeSign; hasClip: boolean }) {
             </CaptureView>
         );
     return (
-        <div ref={area} tabIndex={-1} className="outline-none">
+        <div ref={area} tabIndex={-1} className="scroll-mt-18 scroll-mb-20 outline-none">
             {/* Always here: a screen reader can miss a status that comes with its words. */}
             <p role="status" data-testid="spoken" className="sr-only">
                 {SPOKEN[step]}
@@ -290,17 +305,22 @@ export function SignPractice({
                 All signs
             </Link>
             <PageHeading>{sign.word}</PageHeading>
-            <div className="mt-3">
+            <div className="mt-2 md:mt-3">
                 <ReviewChip reviewed={sign.reviewed} />
             </div>
-            <div className="mt-6 grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
-                <CopyTheSign sign={sign} avatar={avatar} />
+            <div className="mt-3 grid items-start gap-3 md:mt-6 md:gap-6 lg:grid-cols-2 lg:gap-8">
+                {avatar || sign.steps.length === 0 ? (
+                    <CopyTheSign sign={sign} avatar={avatar} />
+                ) : (
+                    <Steps steps={sign.steps} />
+                )}
                 <section aria-labelledby="you">
-                    <h2 id="you" className="mb-3 text-2xl font-extrabold">
+                    <h2 id="you" className="mb-3 text-2xl font-extrabold max-lg:sr-only">
                         You
                     </h2>
                     {checkerReady ? <You sign={sign} hasClip={avatar !== null} /> : <NotReady />}
                 </section>
+                {avatar && sign.steps.length > 0 && <Steps steps={sign.steps} />}
             </div>
         </div>
     );

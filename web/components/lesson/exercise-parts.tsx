@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { Check } from "lucide-react";
 import { createContext, useContext } from "react";
 import { SIGNERS, type SignerId } from "@/lib/avatar/address";
 import type { PlayerState } from "@/lib/avatar/state";
@@ -21,9 +22,14 @@ export type ClipProps = {
     autoPlay?: boolean;
     /** Show the written steps when there is no clip. Leave it out where the steps give the answer. */
     steps?: boolean;
+    /** The height of the picture. */
+    picture?: string;
     /** Each new status of the avatar, for example "error" when the clip did not load. */
     onStatus?: (status: PlayerState["status"]) => void;
 };
+
+/** The avatar takes the height that the rest of the screen leaves, so that a question fits. */
+const FILL = "min-h-32 flex-1";
 
 /** Who signs this lesson. It gives the background that belongs to the avatar. */
 export const LessonSigner = createContext<SignerId>("noor");
@@ -36,6 +42,7 @@ export function ExerciseClip({
     autoPlay = true,
     steps = true,
     onStatus,
+    picture = FILL,
 }: ClipProps) {
     const signer = useContext(LessonSigner);
     if (sign.clip === null || model === null) {
@@ -64,6 +71,8 @@ export function ExerciseClip({
             background={SIGNERS[signer].background}
             autoPlay={autoPlay}
             onStatus={onStatus}
+            className="flex-1"
+            picture={picture}
         />
     );
 }
@@ -103,7 +112,7 @@ export function ClipPicture({
     }
     return (
         <div
-            className={cn("h-44 sm:h-60", onPress && "cursor-pointer", className)}
+            className={cn("relative min-h-28 flex-1", onPress && "cursor-pointer", className)}
             // Only for a mouse or a finger. The keyboard and a screen reader use the button.
             onClick={(event) => {
                 if (!(event.target as Element).closest("button")) onPress?.();
@@ -118,7 +127,7 @@ export function ClipPicture({
                 speed={speed}
                 background={SIGNERS[signer].background}
                 onStatus={onStatus}
-                className="rounded-b-none"
+                className="absolute inset-0 rounded-b-none"
             />
         </div>
     );
@@ -144,8 +153,11 @@ type ChoiceProps = {
  */
 export function ChoiceList({ legend, options, chosen, onChoose, disabled, picture }: ChoiceProps) {
     return (
-        <fieldset
-            disabled={disabled}
+        // Not a fieldset: browsers do not stretch what is in it.
+        <div
+            role="radiogroup"
+            aria-label={legend}
+            className={cn(picture && "grid flex-1")}
             onKeyDown={(event) => {
                 const index = optionForKey(event.key, options.length);
                 if (index === null || disabled) return;
@@ -153,23 +165,35 @@ export function ChoiceList({ legend, options, chosen, onChoose, disabled, pictur
                 onChoose(options[index].value);
             }}
         >
-            <legend className="sr-only">{legend}</legend>
-            <div className={cn("grid gap-3", picture && "grid-cols-2")}>
+            <div
+                className={cn(
+                    "grid gap-2 tall:gap-3",
+                    // Four words in one column need a tall screen.
+                    picture
+                        ? "auto-rows-fr grid-cols-2"
+                        : // And on a very narrow phone, a long word needs the whole width.
+                          "grid-cols-2 max-[22.4rem]:grid-cols-1 tall:grid-cols-1",
+                )}
+            >
                 {options.map((option, i) => {
                     const on = chosen === option.value;
                     return (
                         <div
                             key={option.value}
                             className={cn(
-                                "flex min-h-14 flex-col justify-end overflow-hidden rounded-xl border-2 bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring",
+                                "flex min-h-12 flex-col justify-end overflow-hidden rounded-xl border-2 bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring",
                                 on ? "border-primary bg-accent" : "border-input",
                             )}
                         >
                             {picture?.(option, i)}
                             <label
                                 className={cn(
-                                    "flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 text-lg font-bold",
-                                    picture && "flex-wrap gap-x-2 px-3",
+                                    "flex cursor-pointer items-center gap-2 px-2.5 py-2 text-lg leading-tight font-bold wrap-anywhere",
+                                    // "Grandmother" stays in one piece next to another answer.
+                                    "max-[24.3rem]:px-2 max-[24.3rem]:text-base",
+                                    picture
+                                        ? "min-h-11"
+                                        : "min-h-12 flex-1 tall:min-h-14 tall:px-4",
                                 )}
                             >
                                 <input
@@ -177,6 +201,7 @@ export function ChoiceList({ legend, options, chosen, onChoose, disabled, pictur
                                     name={legend}
                                     value={option.value}
                                     checked={on}
+                                    disabled={disabled}
                                     onChange={() => onChoose(option.value)}
                                     className="sr-only"
                                 />
@@ -187,23 +212,15 @@ export function ChoiceList({ legend, options, chosen, onChoose, disabled, pictur
                                         on && "border-primary bg-primary text-primary-foreground",
                                     )}
                                 >
-                                    {i + 1}
+                                    {/* Not by colour alone. A screen reader says "checked" by itself. */}
+                                    {on ? <Check className="size-5" strokeWidth={3} /> : i + 1}
                                 </span>
                                 {option.label}
-                                {/* Not by colour alone. A screen reader says "checked" by itself. */}
-                                {on && (
-                                    <span
-                                        aria-hidden="true"
-                                        className="ml-auto text-sm font-normal"
-                                    >
-                                        Chosen
-                                    </span>
-                                )}
                             </label>
                         </div>
                     );
                 })}
             </div>
-        </fieldset>
+        </div>
     );
 }

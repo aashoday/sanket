@@ -72,7 +72,7 @@ it("has 4 buttons with names, and says which ones are on", async () => {
         "Replay",
         null,
         "0.5× speed",
-        "View: Front",
+        "Front view. Change to side view",
     ]);
     expect([pressed("Repeat"), pressed("0.5× speed")]).toEqual(["false", "false"]);
     press("Repeat");
@@ -105,23 +105,26 @@ it("repeats until the learner turns it off", async () => {
 it("goes from Front to Side to Signer view and back", async () => {
     const { scenes } = await show();
     for (const [name, view] of [
-        ["View: Side", "side"],
-        ["View: Signer view", "signer"],
-        ["View: Front", "front"],
+        ["Side view. Change to signer view", "side"],
+        ["Signer view. Change to front view", "signer"],
+        ["Front view. Change to side view", "front"],
     ]) {
-        press(/^View/);
+        press(/view\. Change to/);
         expect(button(name)).toBeTruthy();
         expect(scenes[0].setView).toHaveBeenLastCalledWith(view);
     }
 });
 
-it.each(["0.5× speed", /^View/])("plays again when %s is pressed after the end", async (name) => {
-    const { shown } = await show();
-    run(FULL);
-    press(name);
-    run(0.3);
-    expect(shown()).toBeLessThan(DURATION);
-});
+it.each(["0.5× speed", /view\. Change to/])(
+    "plays again when %s is pressed after the end",
+    async (name) => {
+        const { shown } = await show();
+        run(FULL);
+        press(name);
+        run(0.3);
+        expect(shown()).toBeLessThan(DURATION);
+    },
+);
 
 it("counts a full play at half speed, and each repeat", async () => {
     await show();
@@ -156,7 +159,7 @@ it("counts the next play after a change in the rest between two repeats", async 
     // The clip has ended, and the next repeat has not started.
     run(DURATION + 0.3);
     expect(shown()).toBeGreaterThan(DURATION);
-    press(/^View/);
+    press(/view\. Change to/);
     press("0.5× speed");
     run(2 * DURATION + 1);
     expect(counters()).toEqual({
@@ -164,7 +167,7 @@ it("counts the next play after a change in the rest between two repeats", async 
         viewsSeen: { hello: ["front", "side"] },
     });
     // The third play is on its way, so this change is too late for it.
-    press(/^View/);
+    press(/view\. Change to/);
     run(2 * DURATION);
     expect(counters().viewsSeen).toEqual({ hello: ["front", "side"] });
 });
@@ -172,15 +175,15 @@ it("counts the next play after a change in the rest between two repeats", async 
 it("counts a view only after a full play in it", async () => {
     await show();
     run(0.5);
-    press(/^View/);
+    press(/view\. Change to/);
     run(FULL);
     expect(counters().viewsSeen).toEqual({});
     press("Replay");
     run(FULL);
     expect(counters().viewsSeen).toEqual({ hello: ["side"] });
-    press(/^View/);
+    press(/view\. Change to/);
     run(FULL);
-    press(/^View/);
+    press(/view\. Change to/);
     run(FULL);
     expect(counters().viewsSeen).toEqual({ hello: ["side", "signer", "front"] });
     expect(progress.state.badges).toHaveProperty("every-angle");
@@ -213,7 +216,7 @@ it("waits for the learner with reduced motion, then counts from the start", asyn
     browser.reduced = true;
     const { shown } = await show();
     press("0.5× speed");
-    press(/^View/);
+    press(/view\. Change to/);
     run(1);
     expect(shown()).toBe(0);
     press("Play");
