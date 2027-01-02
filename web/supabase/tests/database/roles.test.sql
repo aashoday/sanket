@@ -308,18 +308,18 @@ SELECT throws_ok($$UPDATE public.team SET is_signer = true$$, '42501', NULL,
 SELECT throws_ok($$UPDATE public.sign_review_log SET note = 'Changed'$$, '42501', NULL,
                  'non-team account cannot update sign_review_log');
 
-SELECT is_empty($$DELETE FROM public.units WHERE id = 'role-matrix-unit' RETURNING id$$,
-                'non-team account delete affects no units');
-SELECT is_empty($$DELETE FROM public.lessons WHERE id = 'role-matrix-lesson' RETURNING id$$,
-                'non-team account delete affects no lessons');
+SELECT throws_ok($$DELETE FROM public.units WHERE id = 'role-matrix-unit'$$, '42501', NULL,
+                 'non-team account cannot delete units');
+SELECT throws_ok($$DELETE FROM public.lessons WHERE id = 'role-matrix-lesson'$$, '42501', NULL,
+                 'non-team account cannot delete lessons');
 SELECT is_empty(
     $$DELETE FROM public.lesson_signs
       WHERE lesson_id = 'role-matrix-lesson' AND sign_slug = 'role-matrix-sign'
       RETURNING lesson_id$$,
     'non-team account delete affects no lesson_signs'
 );
-SELECT is_empty($$DELETE FROM public.signs WHERE slug = 'role-matrix-sign' RETURNING slug$$,
-                'non-team account delete affects no signs');
+SELECT throws_ok($$DELETE FROM public.signs WHERE slug = 'role-matrix-sign'$$, '42501', NULL,
+                 'non-team account cannot delete signs');
 SELECT throws_ok($$DELETE FROM public.team$$, '42501', NULL,
                  'non-team account cannot delete team');
 SELECT throws_ok($$DELETE FROM public.sign_review_log$$, '42501', NULL,
@@ -478,14 +478,10 @@ SELECT throws_ok($$UPDATE public.sign_review_log SET note = 'Changed'$$, '42501'
 SELECT throws_ok($$DELETE FROM public.sign_review_log$$, '42501', NULL,
                  'maintainer cannot delete sign_review_log');
 
-SELECT lives_ok($$DELETE FROM public.units WHERE id = 'role-write-unit'$$,
-                'maintainer deletes units');
-SELECT is((SELECT count(*) FROM public.units WHERE id = 'role-write-unit'), 0::bigint,
-          'maintainer unit delete takes effect');
-SELECT lives_ok($$DELETE FROM public.lessons WHERE id = 'role-write-lesson'$$,
-                'maintainer deletes lessons');
-SELECT is((SELECT count(*) FROM public.lessons WHERE id = 'role-write-lesson'), 0::bigint,
-          'maintainer lesson delete takes effect');
+SELECT throws_ok($$DELETE FROM public.units WHERE id = 'role-write-unit'$$, '42501', NULL,
+                 'maintainer cannot delete units');
+SELECT throws_ok($$DELETE FROM public.lessons WHERE id = 'role-write-lesson'$$, '42501', NULL,
+                 'maintainer cannot delete lessons');
 SELECT lives_ok(
     $$DELETE FROM public.lesson_signs
       WHERE lesson_id = 'role-matrix-lesson' AND sign_slug = 'role-write-sign'$$,
@@ -494,10 +490,8 @@ SELECT lives_ok(
 SELECT is((SELECT count(*) FROM public.lesson_signs
            WHERE lesson_id = 'role-matrix-lesson' AND sign_slug = 'role-write-sign'),
           0::bigint, 'maintainer lesson_sign delete takes effect');
-SELECT lives_ok($$DELETE FROM public.signs WHERE slug = 'role-write-sign'$$,
-                'maintainer deletes draft signs');
-SELECT is((SELECT count(*) FROM public.signs WHERE slug = 'role-write-sign'), 0::bigint,
-          'maintainer draft-sign delete takes effect');
+SELECT throws_ok($$DELETE FROM public.signs WHERE slug = 'role-write-sign'$$, '42501', NULL,
+                 'maintainer cannot delete signs');
 
 SELECT lives_ok($$SELECT public.request_review('role-matrix-request')$$,
                 'maintainer calls request_review');
@@ -595,18 +589,18 @@ SELECT throws_ok($$UPDATE public.team SET is_signer = true$$, '42501', NULL,
 SELECT throws_ok($$UPDATE public.sign_review_log SET note = 'Changed'$$, '42501', NULL,
                  'signer cannot update sign_review_log');
 
-SELECT is_empty($$DELETE FROM public.units WHERE id = 'role-matrix-unit' RETURNING id$$,
-                'signer delete affects no units');
-SELECT is_empty($$DELETE FROM public.lessons WHERE id = 'role-matrix-lesson' RETURNING id$$,
-                'signer delete affects no lessons');
+SELECT throws_ok($$DELETE FROM public.units WHERE id = 'role-matrix-unit'$$, '42501', NULL,
+                 'signer cannot delete units');
+SELECT throws_ok($$DELETE FROM public.lessons WHERE id = 'role-matrix-lesson'$$, '42501', NULL,
+                 'signer cannot delete lessons');
 SELECT is_empty(
     $$DELETE FROM public.lesson_signs
       WHERE lesson_id = 'role-matrix-lesson' AND sign_slug = 'role-matrix-sign'
       RETURNING lesson_id$$,
     'signer delete affects no lesson_signs'
 );
-SELECT is_empty($$DELETE FROM public.signs WHERE slug = 'role-matrix-sign' RETURNING slug$$,
-                'signer delete affects no signs');
+SELECT throws_ok($$DELETE FROM public.signs WHERE slug = 'role-matrix-sign'$$, '42501', NULL,
+                 'signer cannot delete signs');
 SELECT throws_ok($$DELETE FROM public.team$$, '42501', NULL,
                  'signer cannot delete team');
 SELECT throws_ok($$DELETE FROM public.sign_review_log$$, '42501', NULL,
@@ -752,18 +746,18 @@ SELECT throws_ok($$UPDATE public.team SET is_signer = true$$, '42501', NULL,
 SELECT throws_ok($$UPDATE public.sign_review_log SET note = 'Changed'$$, '42501', NULL,
                  'removed account cannot update sign_review_log');
 
-SELECT is_empty($$DELETE FROM public.units WHERE id = 'role-matrix-unit' RETURNING id$$,
-                'removed account delete affects no units');
-SELECT is_empty($$DELETE FROM public.lessons WHERE id = 'role-matrix-lesson' RETURNING id$$,
-                'removed account delete affects no lessons');
+SELECT throws_ok($$DELETE FROM public.units WHERE id = 'role-matrix-unit'$$, '42501', NULL,
+                 'removed account cannot delete units');
+SELECT throws_ok($$DELETE FROM public.lessons WHERE id = 'role-matrix-lesson'$$, '42501', NULL,
+                 'removed account cannot delete lessons');
 SELECT is_empty(
     $$DELETE FROM public.lesson_signs
       WHERE lesson_id = 'role-matrix-lesson' AND sign_slug = 'role-matrix-sign'
       RETURNING lesson_id$$,
     'removed account delete affects no lesson_signs'
 );
-SELECT is_empty($$DELETE FROM public.signs WHERE slug = 'role-matrix-sign' RETURNING slug$$,
-                'removed account delete affects no signs');
+SELECT throws_ok($$DELETE FROM public.signs WHERE slug = 'role-matrix-sign'$$, '42501', NULL,
+                 'removed account cannot delete signs');
 SELECT throws_ok($$DELETE FROM public.team$$, '42501', NULL,
                  'removed account cannot delete team');
 SELECT throws_ok($$DELETE FROM public.sign_review_log$$, '42501', NULL,

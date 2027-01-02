@@ -327,10 +327,11 @@ SELECT is_empty(
     'a person who is not on the team changes no unit'
 );
 
-SELECT is_empty(
+SELECT throws_ok(
     $$DELETE FROM public.units
-      WHERE id = 'test-access-u1' RETURNING id$$,
-    'a person who is not on the team deletes no unit'
+      WHERE id = 'test-access-u1'$$,
+    '42501', NULL,
+    'a person who is not on the team cannot delete a unit'
 );
 
 SELECT is_empty(
@@ -434,9 +435,17 @@ SELECT throws_ok(
     'a maintainer cannot make themselves a signer'
 );
 
+SELECT throws_ok(
+    $$DELETE FROM public.lessons WHERE id = 'test-access-l2'$$,
+    '42501', NULL,
+    'a maintainer cannot delete a lesson'
+);
+
+SELECT tests.act_as_admin();
+
 SELECT lives_ok(
     $$DELETE FROM public.lessons WHERE id = 'test-access-l2'$$,
-    'a maintainer can delete a lesson'
+    'the owner of the project can delete a lesson'
 );
 
 SELECT is(

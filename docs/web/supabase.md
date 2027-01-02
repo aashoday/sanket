@@ -46,6 +46,7 @@ Never run `supabase db reset --linked`: it would erase the production database.
 | `lesson_signs` | which signs are in a lesson, and in which order |
 | `team` | people who can work on content (`is_maintainer`, `is_signer`, `public_name`) |
 | `sign_review_log` | every review decision. Rows are only added |
+| `change_log` | every change of the course and the avatar files (section 16) |
 
 The columns follow `docs/web/content-schema.md`. The database repeats the rules of
 `web/lib/content/rules.ts`, except that INCLUDE class names are checked only in the app
@@ -64,6 +65,10 @@ They are in `web/supabase/migrations/`, in this order:
 5. `revoke_review_log_sequence`: no access to the counter of the review log.
 6. `text_limits`: the longest texts, the most steps, and the characters that are refused
    (`docs/web/content-schema.md`). If a row breaks a limit already, it stops and changes nothing.
+7. `change_log`: who changed what, and when (section 16).
+8. `fewer_rights`: nobody deletes units, lessons, signs or avatar files through the API, and nobody
+   approves a sign after their own request.
+9. `owner_only_models`: only the owner of the project replaces the avatar models.
 
 Do not edit a migration that is merged. Add a new one.
 
@@ -82,12 +87,20 @@ supabase db push
 | Read units, lessons, signs (public columns) | yes | yes | yes | yes |
 | Read the reviewer account, the team list, the log | no | no | log: yes | log: yes |
 | Add or change units, lessons, signs | no | no | yes (content columns) | no |
+| Delete units, lessons, signs | no | no | no | no |
 | Ask for a review (`request_review`) | no | no | yes | no |
-| Approve (`approve_sign`) | no | no | no | yes |
+| Approve (`approve_sign`) | no | no | no | yes, but not after their own request |
 | Send back to draft (`return_to_draft`) | no | no | yes | yes |
-| Upload, replace or delete avatar files | no | no | yes | no |
+| Upload or replace clips | no | no | yes | no |
+| Delete clips | no | no | no | no |
+| Upload, replace or delete avatar models | no | no | no | no |
+| Read the change log | no | no | no | no |
 
-A person can be both a maintainer and a signer.
+A person can be both a maintainer and a signer. If this person asks for a review, another signer must
+approve the sign.
+
+The owner of the project does the rest in the dashboard: delete units, lessons, signs and
+files, replace the avatar models, and read the change log.
 
 Rules that hold for everyone:
 
@@ -109,10 +122,12 @@ Rules that hold for everyone:
 The `avatar` bucket is public: anyone can download a file by its address. The limit is 5 MB.
 
 - Clips: `clips/<slug>.glb`. The database requires `clip_file` to be `<slug>.glb`.
-- The avatar model: `model/<name>.glb`.
+- The 5 avatar models: `model/<name>.glb`. Only the owner of the project adds or replaces them, in
+  the dashboard, because a bad model breaks every sign.
 - Address of a clip: `<project url>/storage/v1/object/public/avatar/clips/<slug>.glb?v=<clip_version>`.
   The `?v=` makes a replaced clip fresh in every cache.
-- Only maintainers can list, add, replace and delete files.
+- Only maintainers can list the files, and add and replace clips. They cannot delete a file, because
+  a deleted clip cannot come back.
 - The clip of a sign that is `in_review` or `approved` is locked. Nobody can upload, replace,
   move or delete it through the API with a sign-in.
 - The database does not check that an uploaded file exists.
@@ -216,9 +231,11 @@ To test on a fresh database: `supabase db reset` (local only).
 ## 13. Known limits
 
 - The SQL editor can change `team` and the log. That is how the first maintainers are added.
-- The log can only be changed by the project owner (SQL editor), not through the API.
-- Maintainers can change any content, within the text limits. The review functions and the reset protect the review
-  status, not the content.
+- The two logs can only be changed by the project owner (SQL editor), not through the API.
+- The change log has the name, the size and the type of a file, not the file. It cannot bring back an
+  old clip.
+- Maintainers can change any content, within the text limits. The review functions and the reset
+  protect the review status, not the content. The change log shows each change.
 - The clip lock does not cover signed upload URLs. Storage checks the policies when it creates the
   URL, not when someone uses it. A URL made for a draft still works after the sign enters review,
   until it expires. Do not create signed upload URLs for clips.
@@ -290,3 +307,23 @@ Only maintainers and signers sign in, with email and password. Public sign-up is
   `web/lib/content/client.ts`, stays without a session.
 - Learner pages must not import the sign-in code. A test checks this
   (`web/lib/maintainer/boundary.test.ts`).
+
+## 16. The change log
+
+`change_log` has one row for each insert, update and delete of units, lessons, signs, the signs of a
+lesson and the avatar files: who, when, and the old and the new value. An update has only the columns
+that changed. Nobody can read or change the log through the API, also not with the secret key. The
+owner of the project reads it in the SQL editor. The newest changes, with the email of the person:
+
+    select l.at, u.email, l.table_name, l.item, l.action, l.old_value, l.new_value
+    from public.change_log as l
+    left join auth.users as u on u.id = l.actor_id
+    order by l.id desc
+    limit 50;
+
+- `actor_id` is empty for a change in the SQL editor or the dashboard, for example the seed.
+- `actor_id` without an email is an account that was deleted.
+- The review steps are in `sign_review_log` too, with the note.
+
+If an account was stolen: first delete its row in `team`, then look for its changes with
+`where l.actor_id = '<user id>'`, and write the old values back.
