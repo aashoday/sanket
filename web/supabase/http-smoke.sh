@@ -394,7 +394,17 @@ while IFS='|' read -r table read_path read_filter insert_body update_path update
         -d "$insert_body"
     expect_empty_write "non-team update affects no $table" PATCH "$update_path" \
         "$NONTEAM_TOKEN" -d "$update_body"
-    expect_empty_write "non-team delete affects no $table" DELETE "$delete_path" "$NONTEAM_TOKEN"
+    if [[ "$table" == "lesson_signs" ]]; then
+        expect_empty_write "non-team delete affects no $table" DELETE "$delete_path" \
+            "$NONTEAM_TOKEN"
+    else
+        for role in non-team maintainer; do
+            token="$NONTEAM_TOKEN"
+            if [[ "$role" == "maintainer" ]]; then token="$MAINTAINER_TOKEN"; fi
+            expect_api_error "$role delete of $table is denied by table privileges" "403" "42501" \
+                "permission denied for table $table" DELETE "$delete_path" "$token"
+        done
+    fi
     expect_read "$table update/delete left its target unchanged" \
         "$unchanged_path" "$unchanged_filter" "$NONTEAM_TOKEN"
     if [[ "$table" == "signs" ]]; then
@@ -569,6 +579,18 @@ if [[ "$CODE" == "200" ]]; then
     untrack_file "$AVATAR_PATH"
 else
     fail "maintainer deletes the avatar (HTTP $CODE: $(response_message))"
+fi
+
+# Storage writes the rows itself, so this checks the real path of an upload.
+LOG_ROW="$(db_query "
+SELECT coalesce(string_agg(DISTINCT action, ',' ORDER BY action), '') AS actions,
+       coalesce(bool_and(actor_id IS NOT DISTINCT FROM '$MAINTAINER_ID'::uuid), false) AS right_person
+FROM public.change_log
+WHERE table_name = 'objects' AND item = '$AVATAR_PATH';" | db_first_row)"
+if jq -e '.actions == "delete,insert,update" and .right_person' <<<"$LOG_ROW" >/dev/null; then
+    pass "the change log has the upload, the replacement and the delete, with the person"
+else
+    fail "the change log of the avatar file is wrong: $LOG_ROW"
 fi
 
 if [[ "$failed" -ne 0 ]]; then

@@ -443,33 +443,43 @@ SELECT throws_ok(
 );
 
 SELECT throws_ok(
-    $$DELETE FROM public.signs WHERE slug = 'test-review-hello'$$,
-    '23503', NULL,
-    'a sign with a review history cannot be deleted'
+    $$DELETE FROM public.signs WHERE slug = 'test-review-thank-you'$$,
+    '42501', NULL,
+    'a maintainer cannot delete a sign'
 );
 
-SELECT tests.make_approved('test-review-hello');
+SELECT tests.act_as_admin();
+
+SELECT throws_ok(
+    $$DELETE FROM public.signs WHERE slug = 'test-review-hello'$$,
+    '23503', NULL,
+    'a sign with a review history cannot be deleted, also not by the owner of the project'
+);
+
+-- 6. Nobody approves their own request ---------------------------------------
+
+SELECT tests.act_as('a0000000-0000-0000-0000-000000000003');
+
+SELECT public.request_review('test-review-hello');
+
+SELECT throws_ok(
+    $$SELECT public.approve_sign('test-review-hello', (SELECT updated_at FROM public.signs WHERE slug = 'test-review-hello'))$$,
+    'P0001',
+    'You asked for this review. Another signer must approve the sign.',
+    'the person who asked for the review cannot approve the sign'
+);
+
+SELECT public.return_to_draft('test-review-hello');
 
 SELECT tests.act_as('a0000000-0000-0000-0000-000000000001');
 
-SELECT is_empty(
-    $$DELETE FROM public.signs
-      WHERE slug = 'test-review-hello'
-      RETURNING slug$$,
-    'an approved sign cannot be deleted'
-);
+SELECT public.request_review('test-review-hello');
+
+SELECT tests.act_as('a0000000-0000-0000-0000-000000000003');
 
 SELECT lives_ok(
-    $$DELETE FROM public.signs
-      WHERE slug = 'test-review-thank-you'$$,
-    'a maintainer can delete a draft with no history'
-);
-
-SELECT is(
-    (SELECT count(*) FROM public.signs
-     WHERE slug = 'test-review-thank-you'),
-    0::bigint,
-    'the draft is gone'
+    $$SELECT public.approve_sign('test-review-hello', (SELECT updated_at FROM public.signs WHERE slug = 'test-review-hello'))$$,
+    'only the last request counts: a person who asked before can approve now'
 );
 
 SELECT * FROM finish();

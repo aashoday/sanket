@@ -133,11 +133,18 @@ SELECT lives_ok(
     'a maintainer can upload a clip named after a slug'
 );
 
-SELECT lives_ok(
+SELECT throws_ok(
     $$INSERT INTO storage.objects (bucket_id, name)
       VALUES ('avatar', 'model/test-storage-avatar.glb')$$,
-    'a maintainer can upload the avatar model'
+    '42501', NULL,
+    'a maintainer cannot upload an avatar model'
 );
+
+-- The owner of the project adds it in the dashboard.
+SELECT tests.act_as_admin();
+INSERT INTO storage.objects (bucket_id, name)
+VALUES ('avatar', 'model/test-storage-avatar.glb');
+SELECT tests.act_as('a0000000-0000-0000-0000-000000000001');
 
 SELECT throws_ok(
     $$INSERT INTO storage.objects (bucket_id, name)
@@ -171,7 +178,7 @@ SELECT throws_ok(
     $$INSERT INTO storage.objects (bucket_id, name)
       VALUES ('avatar', 'other/test-storage-hello.glb')$$,
     '42501', NULL,
-    'a file outside clips and model is refused'
+    'a file outside clips is refused'
 );
 
 SELECT throws_ok(
@@ -210,6 +217,32 @@ SELECT throws_ok(
         AND name = 'clips/test-storage-hello.glb'$$,
     '42501', NULL,
     'a maintainer cannot rename a file to a bad name'
+);
+
+SELECT throws_ok(
+    $$UPDATE storage.objects
+      SET name = 'model/test-storage-hello.glb'
+      WHERE bucket_id = 'avatar'
+        AND name = 'clips/test-storage-hello.glb'$$,
+    '42501', NULL,
+    'a maintainer cannot turn a clip into a model'
+);
+
+SELECT is_empty(
+    $$UPDATE storage.objects
+      SET metadata = '{}'::jsonb
+      WHERE bucket_id = 'avatar'
+        AND name = 'model/test-storage-avatar.glb'
+      RETURNING name$$,
+    'a maintainer cannot replace an avatar model'
+);
+
+SELECT is_empty(
+    $$DELETE FROM storage.objects
+      WHERE bucket_id = 'avatar'
+        AND name = 'model/test-storage-avatar.glb'
+      RETURNING name$$,
+    'a maintainer cannot delete an avatar model'
 );
 
 -- 5. Non-maintainers cannot list, replace or delete --------------------------
