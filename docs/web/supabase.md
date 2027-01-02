@@ -66,8 +66,8 @@ They are in `web/supabase/migrations/`, in this order:
 6. `text_limits`: the longest texts, the most steps, and the characters that are refused
    (`docs/web/content-schema.md`). If a row breaks a limit already, it stops and changes nothing.
 7. `change_log`: who changed what, and when (section 16).
-8. `fewer_rights`: nobody deletes units, lessons or signs through the API, and nobody approves a
-   sign after their own request.
+8. `fewer_rights`: nobody deletes units, lessons, signs or avatar files through the API, and nobody
+   approves a sign after their own request.
 9. `owner_only_models`: only the owner of the project replaces the avatar models.
 
 Do not edit a migration that is merged. Add a new one.
@@ -91,15 +91,16 @@ supabase db push
 | Ask for a review (`request_review`) | no | no | yes | no |
 | Approve (`approve_sign`) | no | no | no | yes, but not after their own request |
 | Send back to draft (`return_to_draft`) | no | no | yes | yes |
-| Upload, replace or delete clips | no | no | yes | no |
+| Upload or replace clips | no | no | yes | no |
+| Delete clips | no | no | no | no |
 | Upload, replace or delete avatar models | no | no | no | no |
 | Read the change log | no | no | no | no |
 
 A person can be both a maintainer and a signer. If this person asks for a review, another signer must
 approve the sign.
 
-The owner of the project does the rest in the dashboard: delete units, lessons and signs, replace the
-avatar models, and read the change log.
+The owner of the project does the rest in the dashboard: delete units, lessons, signs and
+files, replace the avatar models, and read the change log.
 
 Rules that hold for everyone:
 
@@ -125,7 +126,8 @@ The `avatar` bucket is public: anyone can download a file by its address. The li
   the dashboard, because a bad model breaks every sign.
 - Address of a clip: `<project url>/storage/v1/object/public/avatar/clips/<slug>.glb?v=<clip_version>`.
   The `?v=` makes a replaced clip fresh in every cache.
-- Only maintainers can list the files, and add, replace and delete clips.
+- Only maintainers can list the files, and add and replace clips. They cannot delete a file, because
+  a deleted clip cannot come back.
 - The clip of a sign that is `in_review` or `approved` is locked. Nobody can upload, replace,
   move or delete it through the API with a sign-in.
 - The database does not check that an uploaded file exists.

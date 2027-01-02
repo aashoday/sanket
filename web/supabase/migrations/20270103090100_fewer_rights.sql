@@ -5,7 +5,11 @@
 revoke delete on public.units, public.lessons, public.signs from authenticated;
 drop policy "Maintainers can delete draft signs" on public.signs;
 
--- 2. The person who asked for a review cannot approve the same sign. The rest of the function is the
+-- 2. The same for avatar files. A deleted clip cannot come back, and Storage deletes the row with its
+--    own account, so the change log could not say who did it. Maintainers still replace a clip.
+drop policy "Maintainers can delete avatar files" on storage.objects;
+
+-- 3. The person who asked for a review cannot approve the same sign. The rest of the function is the
 --    same as in the migration `review_functions`.
 create or replace function public.approve_sign(p_slug public.slug, p_updated_at timestamptz)
 returns void

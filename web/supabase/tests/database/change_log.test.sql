@@ -40,7 +40,6 @@ DELETE FROM public.lesson_signs WHERE lesson_id = 'test-log-lesson';
 INSERT INTO storage.objects (bucket_id, name, metadata)
 VALUES ('avatar', 'clips/test-log-sign.glb', '{"size": 1}');
 UPDATE storage.objects SET metadata = '{"size": 2}' WHERE name = 'clips/test-log-sign.glb';
-DELETE FROM storage.objects WHERE name = 'clips/test-log-sign.glb';
 
 -- 1. Nobody uses the log through the API --------------------------------------------------------
 
@@ -93,8 +92,7 @@ SELECT results_eq(
 SELECT results_eq(
     $$SELECT table_name, action, old_value #>> '{metadata,size}', new_value #>> '{metadata,size}'
       FROM public.change_log WHERE item = 'clips/test-log-sign.glb' ORDER BY id$$,
-    $$VALUES ('objects', 'insert', NULL, '1'), ('objects', 'update', '1', '2'),
-             ('objects', 'delete', '2', NULL)$$,
+    $$VALUES ('objects', 'insert', NULL, '1'), ('objects', 'update', '1', '2')$$,
     'avatar files are logged'
 );
 
@@ -116,6 +114,15 @@ SELECT results_eq(
       WHERE item = 'test-log-sign' AND action = 'delete'$$,
     $$VALUES (NULL::uuid, 'New word', NULL::jsonb)$$,
     'a delete in the SQL editor is logged, with the last values'
+);
+
+DELETE FROM storage.objects WHERE name = 'clips/test-log-sign.glb';
+
+SELECT results_eq(
+    $$SELECT actor_id, old_value #>> '{metadata,size}' FROM public.change_log
+      WHERE item = 'clips/test-log-sign.glb' AND action = 'delete'$$,
+    $$VALUES (NULL::uuid, '2')$$,
+    'a delete of a file is logged'
 );
 
 -- Storage writes the row of an upload without the sign-in, but with the owner.

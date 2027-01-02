@@ -45,7 +45,8 @@ begin
 
     if tg_table_schema = 'storage' then
         v_item := v_row ->> 'name';
-        -- Storage writes the file row without the sign-in of the person, but it notes the owner.
+        -- Storage writes the file row without the sign-in of the person, but it notes the owner. It
+        -- does not say who deletes a file. Only the owner of the project can do that.
         if v_actor is null and v_new ->> 'owner_id' ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then
             v_actor := (v_new ->> 'owner_id')::uuid;
         end if;

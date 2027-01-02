@@ -574,11 +574,13 @@ else
 fi
 
 call DELETE "/storage/v1/object/avatar/${AVATAR_PATH}" "$MAINTAINER_TOKEN"
-if [[ "$CODE" == "200" ]]; then
-    pass "maintainer deletes the avatar"
-    untrack_file "$AVATAR_PATH"
+if [[ "$CODE" == "400" &&
+      "$(response_code)" == "AccessDenied" &&
+      "$(response_message)" == "Access denied" ]]; then
+    pass "maintainer cannot delete an avatar"
 else
-    fail "maintainer deletes the avatar (HTTP $CODE: $(response_message))"
+    if [[ "$CODE" == "200" ]]; then untrack_file "$AVATAR_PATH"; fi
+    fail "maintainer avatar delete (expected HTTP 400 AccessDenied: Access denied; got HTTP $CODE $(response_code): $(response_message))"
 fi
 
 # Storage writes the rows itself, so this checks the real path of an upload.
@@ -587,8 +589,8 @@ SELECT coalesce(string_agg(DISTINCT action, ',' ORDER BY action), '') AS actions
        coalesce(bool_and(actor_id IS NOT DISTINCT FROM '$MAINTAINER_ID'::uuid), false) AS right_person
 FROM public.change_log
 WHERE table_name = 'objects' AND item = '$AVATAR_PATH';" | db_first_row)"
-if jq -e '.actions == "delete,insert,update" and .right_person' <<<"$LOG_ROW" >/dev/null; then
-    pass "the change log has the upload, the replacement and the delete, with the person"
+if jq -e '.actions == "insert,update" and .right_person' <<<"$LOG_ROW" >/dev/null; then
+    pass "the change log has the upload and the replacement, with the person"
 else
     fail "the change log of the avatar file is wrong: $LOG_ROW"
 fi

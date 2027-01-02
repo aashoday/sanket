@@ -292,15 +292,16 @@ SELECT is_empty(
     'a person who is not on the team deletes no file'
 );
 
--- 6. A maintainer can delete a file ------------------------------------------
+-- 6. Only the owner of the project can delete a file -------------------------
 
 SELECT tests.act_as('a0000000-0000-0000-0000-000000000001');
 
-SELECT lives_ok(
+SELECT is_empty(
     $$DELETE FROM storage.objects
       WHERE bucket_id = 'avatar'
-        AND name = 'clips/test-storage-hello.glb'$$,
-    'a maintainer can delete a file'
+        AND name = 'clips/test-storage-hello.glb'
+      RETURNING name$$,
+    'a maintainer cannot delete a file'
 );
 
 SELECT is(
@@ -311,8 +312,8 @@ SELECT is(
            'clips/test-storage-hello.glb',
            'model/test-storage-avatar.glb'
        )),
-    1::bigint,
-    'one file is left'
+    2::bigint,
+    'both files are left'
 );
 
 -- 7. The clip of a sign in review or approved is locked ----------------------
@@ -329,18 +330,13 @@ SELECT is_empty(
       RETURNING name$$,
     'a locked clip cannot be replaced'
 );
-SELECT is_empty(
-    $$DELETE FROM storage.objects
-      WHERE bucket_id = 'avatar' AND name = 'clips/test-storage-locked.glb'
-      RETURNING name$$,
-    'a locked clip cannot be deleted'
-);
 SELECT public.return_to_draft('test-storage-locked');
 SELECT isnt_empty(
-    $$DELETE FROM storage.objects
+    $$UPDATE storage.objects
+      SET metadata = '{}'::jsonb
       WHERE bucket_id = 'avatar' AND name = 'clips/test-storage-locked.glb'
       RETURNING name$$,
-    'after return_to_draft, the clip can be deleted'
+    'after return_to_draft, the clip can be replaced'
 );
 
 SELECT * FROM finish();
