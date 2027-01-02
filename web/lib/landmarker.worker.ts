@@ -1,10 +1,9 @@
 // Runs Pose Landmarker + Hand Landmarker off the main thread. Use it through
 // `Landmarker` in lib/landmarker-client.ts, not directly.
 import { FilesetResolver, HandLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
-
 import { frameArraysFromPoseHands } from "@/lib/landmarks";
-
 import type { WorkerRequest, WorkerResponse } from "@/lib/landmarker-client";
+import { folder, versioned } from "./practice/address.mjs";
 
 const scope = self as unknown as {
     onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null;
@@ -26,15 +25,21 @@ async function handle(request: WorkerRequest): Promise<WorkerResponse> {
         pose?.close();
         hands?.close();
         const start = performance.now();
-        const wasm = await FilesetResolver.forVisionTasks("/wasm");
+        const wasm = await FilesetResolver.forVisionTasks(`/${folder("wasm")}`);
         const { delegate, poseModel } = request;
         pose = await PoseLandmarker.createFromOptions(wasm, {
-            baseOptions: { modelAssetPath: `/models/pose_landmarker_${poseModel}.task`, delegate },
+            baseOptions: {
+                modelAssetPath: `/${versioned(`models/pose_landmarker_${poseModel}.task`)}`,
+                delegate,
+            },
             runningMode: "VIDEO",
             numPoses: 1,
         });
         hands = await HandLandmarker.createFromOptions(wasm, {
-            baseOptions: { modelAssetPath: "/models/hand_landmarker.task", delegate },
+            baseOptions: {
+                modelAssetPath: `/${versioned("models/hand_landmarker.task")}`,
+                delegate,
+            },
             runningMode: "VIDEO",
             numHands: 2,
             minHandDetectionConfidence: HAND_LIMIT,

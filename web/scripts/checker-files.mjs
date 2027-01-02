@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { versioned } from "../lib/practice/address.mjs";
 
 const TIMEOUT_MS = 120_000;
 
@@ -34,7 +35,7 @@ async function load(from, root) {
 export async function getFiles(files, root, log = console.log) {
     await Promise.all(
         files.map(async ({ file, sha256: expected, from }) => {
-            const path = join(root, "public", file);
+            const path = join(root, "public", versioned(file, files));
             const old = read(path);
             if (old && sha256(old) === expected) return log(`ok   ${file}`);
             const data = await load(from, root);
@@ -57,9 +58,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         console.log("Usage: node scripts/checker-files.mjs [--build]");
     } else if (!args.includes("--build") || process.env.VERCEL) {
         const web = fileURLToPath(new URL("../", import.meta.url));
-        const list = join(web, "lib/practice/checker-files.json");
         try {
-            await getFiles(JSON.parse(readFileSync(list, "utf8")), web);
+            for (const list of [
+                "lib/practice/checker-files.json",
+                "lib/avatar/avatar-files.json",
+            ]) {
+                await getFiles(JSON.parse(readFileSync(join(web, list), "utf8")), web);
+            }
         } catch (error) {
             console.error(`The files of the sign checker are not complete: ${error.message}`);
             process.exitCode = 1;

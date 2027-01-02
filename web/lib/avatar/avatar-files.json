@@ -1,0 +1,32 @@
+[
+  {
+    "file": "models/avatar/noor.glb",
+    "bytes": 1268720,
+    "sha256": "d8c82ca399c36ade9d730446b938115fd3eb95e26d3f66c29ce0993b8df82b96",
+    "from": "https://github.com/aashoday/sanket/releases/download/avatars-1/noor.glb"
+  },
+  {
+    "file": "models/avatar/maya.glb",
+    "bytes": 1310188,
+    "sha256": "4590473aaee5512a86efef36212acaf476adbdfe3bbde423180f980d9398b9d9",
+    "from": "https://github.com/aashoday/sanket/releases/download/avatars-1/maya.glb"
+  },
+  {
+    "file": "models/avatar/dev.glb",
+    "bytes": 1543220,
+    "sha256": "26a66160719f1f862b62abf0f2ce68acf5b7fb5fc5f6a9ae88b17406010faa9f",
+    "from": "https://github.com/aashoday/sanket/releases/download/avatars-1/dev.glb"
+  },
+  {
+    "file": "models/avatar/kiran.glb",
+    "bytes": 1322568,
+    "sha256": "8d080cb7a16e5bf1d36e335c5aad55bfa3053f014b1c2f8401e7c77faaa70e20",
+    "from": "https://github.com/aashoday/sanket/releases/download/avatars-1/kiran.glb"
+  },
+  {
+    "file": "models/avatar/ayaan.glb",
+    "bytes": 1379796,
+    "sha256": "3804d6997cb990ea1624eeb6973b34b15d2fd2e273e2946306cdf578a7f432ab",
+    "from": "https://github.com/aashoday/sanket/releases/download/avatars-1/ayaan.glb"
+  }
+]

@@ -1,12 +1,13 @@
 // Runs the ONNX model off the main thread. Use it through `Classifier` in
 // lib/classifier-client.ts, not directly.
 import * as ort from "onnxruntime-web/wasm";
+import { folder } from "./practice/address.mjs";
 
 import { classify, createSession } from "@/lib/classifier";
 import type { WorkerRequest, WorkerResponse } from "@/lib/classifier-client";
 
 // The ONNX Runtime WebAssembly files are copied to public/ort (see web/README.md).
-ort.env.wasm.wasmPaths = "/ort/";
+ort.env.wasm.wasmPaths = `/${folder("ort")}/`;
 // One thread: several threads need a cross-origin isolated page, which we do not have.
 ort.env.wasm.numThreads = 1;
 

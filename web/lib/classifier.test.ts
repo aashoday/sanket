@@ -1,3 +1,4 @@
+import { versioned } from "./practice/address.mjs";
 import { existsSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
@@ -28,7 +29,10 @@ const golden: { classes: string[]; vectors: GoldenVector[] } = JSON.parse(
 );
 
 // The model file is not in git, so CI has none: see web/README.md.
-const MODEL = new URL("../public/models/transformer-frame-step6-seed2.onnx", import.meta.url);
+const MODEL = new URL(
+    `../public/${versioned("models/transformer-frame-step6-seed2.onnx")}`,
+    import.meta.url,
+);
 const HAS_MODEL = existsSync(MODEL);
 
 const TOLERANCE = 1e-4;

@@ -116,12 +116,35 @@ size and the SHA-256 of each file, is `web/lib/practice/checker-files.json`.
 - All files come from our own address, so CORS is not needed.
 - If a file does not arrive, or its SHA-256 is different, the build stops. Vercel then keeps the
   last good site.
-- The browser asks each time if a file is new, and downloads it only then.
+- Files are in versioned folders (`lib/practice/address.mjs`) and cached for one year. A changed
+  file gets a new address.
 - On your computer, `npm run checker-files` gets the same files. A build there does not need them:
   without them, Practice says that the camera check is not ready.
+
+**Avatar models:** 5 files from the release `avatars-1` (`lib/avatar/avatar-files.json`).
+
+**A new avatar model:** attach the file to a new release (`avatars-2`), change `from`,
+`bytes` and `sha256` in `avatar-files.json`, and deploy. Never replace a file in an old release.
 
 **A new sign model:** make the ONNX file (`onnx.md`), attach it to a new release (`web-files-2`),
 and change `from`, `bytes` and `sha256` in the list. Never replace a file in an old release.
 
 **An update of MediaPipe or ONNX Runtime:** a test fails until the list has the new sizes and
 SHA-256 values.
+
+## 10. Usage limits
+
+**Rate limit:** the Firewall rule "Limit large files". Path `^/(models|wasm|ort)/`, each IP
+address, fixed window, 600 requests in 600 seconds, answer 429. Vercel counts each region
+separately. It limits requests, not bytes.
+
+**Weekly check (project owner):** the usage pages of Vercel and Supabase. Vercel sends usage
+notices by itself (only Pro can change when), and Supabase writes only after a limit is passed.
+
+- At 50% of a monthly limit: find the cause, and decide about a paid plan.
+- At 80%: tighten the rate limit. If it is an attack, use Attack Mode.
+
+**Paid plan:** not now. Decide again at 50%, or before a large promotion.
+
+**Attack Mode:** Vercel project, Firewall, ⋯ menu, Enable Attack Mode. Visitors must pass a
+check while it is on.
