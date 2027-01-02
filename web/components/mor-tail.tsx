@@ -26,7 +26,8 @@ const FIRST_LIGHT = 950;
 const CELEBRATE = 2350;
 const BETWEEN = 620;
 
-const place = (units: readonly OutlineUnit[]) =>
+/** Where each feather of the open tail is. */
+export const placeFeathers = (units: readonly OutlineUnit[]) =>
     units.slice(0, ROWS.length).flatMap(({ title, colour, signs }, row) =>
         signs.map(({ slug, word }, i) => {
             const part = i / Math.max(1, signs.length - 1);
@@ -42,6 +43,8 @@ const place = (units: readonly OutlineUnit[]) =>
                 colour,
                 x,
                 y,
+                angle,
+                size,
                 transform: `translate(${x} ${y}) rotate(${angle.toFixed(1)}) scale(${size})`,
                 // The tail opens from the middle to the sides, and a wave goes from left to right.
                 openAt: Math.round((radius - ROWS[0].radius) * 0.9 + Math.abs(x - X) * 0.4),
@@ -89,7 +92,7 @@ export function LightingFeather({ off, lit, at }: { off: string; lit: string; at
 /** Mor's tail, with one feather for each sign. The page must also have the signs as a list. */
 export function MorTail({ units, learned, fresh, still = false, className = "" }: Props) {
     const plain = still || fresh !== undefined;
-    const feathers = useMemo(() => place(units), [units]);
+    const feathers = useMemo(() => placeFeathers(units), [units]);
     const total = feathers.length;
     const lit = learned && feathers.filter(({ slug }) => learned.has(slug)).length;
     const [picked, setPicked] = useState<number | null>(null);
@@ -199,6 +202,7 @@ export function MorTail({ units, learned, fresh, still = false, className = "" }
                         return (
                             <g
                                 key={slug}
+                                data-feather={i}
                                 transform={transform}
                                 className={`${styles.feather} ${i === picked ? styles.picked : ""}`}
                                 onPointerEnter={plain ? undefined : () => pick(i)}

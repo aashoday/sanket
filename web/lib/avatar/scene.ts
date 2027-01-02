@@ -41,7 +41,8 @@ export type SceneOptions = {
     box: HTMLElement;
     model: string;
     clip: string;
-    background: string;
+    /** Null for no background, so that the page shows behind the avatar. */
+    background: string | null;
     /** For a small picture: the camera is nearer, and leaves out the hands at rest. */
     close?: boolean;
     signal: AbortSignal;
@@ -54,6 +55,8 @@ export type AvatarScene = {
     /** Shows the avatar at a time of the clip, in seconds. */
     show(time: number): void;
     setView(view: AvatarView): void;
+    /** Where these bones are in the box now, in pixels. A bone that the avatar does not have is left out. */
+    points(names: readonly string[]): Map<string, [x: number, y: number]>;
     dispose(): void;
 };
 
@@ -183,14 +186,14 @@ export async function openScene(options: SceneOptions): Promise<AvatarScene> {
     // while its files were on the way must not hold one.
     let renderer: WebGLRenderer;
     try {
-        renderer = new WebGLRenderer({ antialias: true });
+        renderer = new WebGLRenderer({ antialias: true, alpha: background === null });
     } catch (error) {
         throw new AvatarError("no-webgl", String(error));
     }
     const canvas = renderer.domElement;
 
     const scene = new Scene();
-    scene.background = new Color(background);
+    scene.background = background === null ? null : new Color(background);
     const light = new DirectionalLight("#ffffff", 2.1);
     light.position.set(-1.1, 2, 3);
     scene.add(avatar, light, new HemisphereLight("#ffffff", "#d8d4e8", 1.15));
@@ -240,6 +243,19 @@ export async function openScene(options: SceneOptions): Promise<AvatarScene> {
             light.position.set(-1.1, 2, headless ? -1.5 : 3);
             field = wide;
             resize();
+        },
+        points(names) {
+            avatar.updateMatrixWorld(true);
+            const { clientWidth: width, clientHeight: height } = box;
+            const at = new Vector3();
+            return new Map(
+                names.flatMap((name) => {
+                    const bone = avatar.getObjectByName(name);
+                    if (!bone) return [];
+                    bone.getWorldPosition(at).project(camera);
+                    return [[name, [((at.x + 1) * width) / 2, ((1 - at.y) * height) / 2]]];
+                }),
+            );
         },
         dispose() {
             watcher.disconnect();

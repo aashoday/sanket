@@ -50,9 +50,13 @@ clip" for Learn. In Practice, "video" means the learner's own camera.
   Dark blue is for Mor's tail and special moments. Normal pages are white.
 - **Do not use too much blue.** Use one deep blue panel on a page, for the most
   important part. Use yellow and teal for the other panels.
-- **Home, from top to bottom:** Mor's tail, "Mor says hello, Noor shows you how", "Mor stays with
-  you" (see it, choose it, sign it), the five signers, the 40 signs, and "Sanket can be wrong" with
-  the note about what is not finished.
+- **Home is one story that moves with the scroll,** with one colour for each scene: Mor in the night
+  and the sun that grows behind him, "Hello" as a word, as a sign and as dots, one question to try,
+  the 40 feathers that become his tail, the five signers, questions and answers, and the name.
+  The header, the tabs and the footer take the colours of the story. It is the same in both themes.
+- **Mor is always shown whole,** and his feathers never touch a background of their own teal.
+- **Mor follows the learner** through the story of Home with "Start learning", while the header is
+  away. His face goes with the scene.
 - **When Mor appears:** with his tail on Home, on Learn and when a lesson is complete, in the
   feedback after an answer, and on empty or error screens. He never signs.
 - **When a feather lights:** at the first right answer for its sign in an exercise, with a ring of
@@ -66,8 +70,9 @@ clip" for Learn. In Practice, "video" means the learner's own camera.
   Colours is mint and Days is blue.
 - **What we do not copy:** no green-owl palette, no hearts or lives, no
   leaderboards, no pushy notifications.
-- **Two words only on Home:** **Learn** and **Practice**. Sanket never says it
-  "translates" signs (see [Limits](#info-pages)).
+- **Little text:** each fact once. Home says what is ready and what a signer reviewed from the
+  course itself (`web/lib/home-answers.ts`).
+- Sanket never says it "translates" signs (see [Limits](#info-pages)).
 
 ## Colour, type and spacing
 
@@ -83,7 +88,7 @@ surfaces it is used on. `web/app/globals.test.ts` checks this.
 | `--stage` | `#e8ecf5` | `#232838` | Behind the avatar |
 | `--night` | `#11216b` | `#11216b` | Panel behind Mor's tail, text on yellow or teal |
 | `--teal` | `#00b8a6` | `#00b8a6` | Bars and days with XP |
-| `--panel-sun` | `#ffd23f` | `#3a300f` | "Mor says hello, Noor shows you how" on Home |
+| `--panel-sun` | `#ffd23f` | `#3a300f` | Large yellow panels |
 | `--panel-teal` | `#00b8a6` | `#0e3a3c` | First visit to Progress |
 | `--panel-ink` / `--panel-on-ink` | `#11216b` / `#ffffff` | `#f3f5fc` / `#11216b` | Text and buttons on these panels |
 | `--feather-off` / `--feather-off-line` | `#e3e8f3` / `#7f8aac` | `#2b3145` / `#6f7a9b` | A feather that is not lit, and its edge |
@@ -122,13 +127,16 @@ pill. **Touch targets:** at least 44 × 44 px.
 - The page is complete without motion. An animation only shows how the page got there.
 - Mor moves once, when a page opens or when the learner does something. Nothing moves for ever,
   except the grey cards while a page loads.
-- Home: the tail opens from the middle to the sides, then Mor waves. A tap on Mor sends a wave
-  through the tail.
-- Home shows Noor as a picture. The avatar loads and moves only after "Watch Noor".
+- Home: the scroll moves the story, and when the learner stops, it stops. The pictures in the heading
+  change once around, in 5 seconds.
+- Home loads the avatar of a scene only when that scene is near, and lets go of it after. If it does
+  not load, the scene has a picture.
+- A tap on Mor in his tail sends a wave through the feathers.
 - The new theme spreads out from the button that changes it.
 - Progress: the ring, the feathers and the bars fill in once when the page opens. The ring moves
   again when the learner picks a new goal.
-- With `prefers-reduced-motion`, nothing moves.
+- With `prefers-reduced-motion`, nothing moves. Each scene of Home is its end picture, and the texts
+  come and go.
 
 ## Sound and vibration
 
