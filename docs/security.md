@@ -37,7 +37,9 @@ GitHub, Vercel or Supabase, and the code owners stop merging.
    `delete from auth.sessions where user_id = '<user id>';`
 3. Check what it changed: `public.sign_review_log`, the content tables, the avatar files, recent
    commits, releases and deployments.
-
+4. Check the avatar files again after 2 hours. A signed upload URL made before you removed the
+   access works until it expires (`docs/web/supabase.md`, section 13).
+   
 **Undo:** when the person controls the account again, set the old roles with `update`. Do not
 insert a new row, because the account is still in `public.team`. Fix changed content as in 3.3.
 **Tell:** the account holder and the team. Tell signers if their approvals were affected.
@@ -103,9 +105,6 @@ rollback or promote a new deployment.
 **Undo:** turn off the challenge and the blocks when usage is normal.
 
 **Tell:** the team. If the site is down, post a note on GitHub.
-
-4. Check the avatar files again after 2 hours. A signed upload URL made before you removed the
-   access works until it expires (`docs/web/supabase.md`, section 13).
 
 ## 4. After an emergency
 
