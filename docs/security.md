@@ -6,7 +6,7 @@ To report a problem, see [SECURITY.md](../SECURITY.md).
 
 | What | From whom | What protects it |
 |---|---|---|
-| Camera video of learners | Us and other sites | It stays on the device. `connect-src` in `web/next.config.ts` limits where the browser can connect. |
+| Camera video of learners | Us and other sites | It stays on the device. `connect-src` in `web/lib/security-headers.ts` limits where the browser can connect. |
 | Learner progress | Us | It is kept only in the learner's browser. |
 | Lessons, signs and review status | Visitors and people not on the team | Row level security, grants and review functions in `web/supabase/migrations/`. Public sign-up is off. |
 | Avatar files | People who are not maintainers | Storage policies. The files are public to read. Reviewed clips are locked (limits: `docs/web/supabase.md`, section 13). |
@@ -28,7 +28,9 @@ To report a problem, see [SECURITY.md](../SECURITY.md).
 **Who acts:** the owner. If the owner's account is stolen, the owner starts account recovery with
 GitHub, Vercel or Supabase, and the code owners stop merging.
 
-1. Remove its access. For a Sanket team account, run in the Supabase SQL editor:
+1. Remove its access. For a Sanket team account, first write down its roles, then remove them in
+   the Supabase SQL editor:
+   `select is_maintainer, is_signer from public.team where user_id = '<user id>';`
    `update public.team set is_maintainer = false, is_signer = false where user_id = '<user id>';`
    For GitHub, remove the collaborator.
 2. End its sessions and reset the password. In Supabase:
@@ -36,9 +38,8 @@ GitHub, Vercel or Supabase, and the code owners stop merging.
 3. Check what it changed: `public.sign_review_log`, the content tables, the avatar files, recent
    commits, releases and deployments.
 
-**Undo:** when the person controls the account again, give the role back (`docs/web/supabase.md`,
-section 8). Fix changed content as in 3.3.
-
+**Undo:** when the person controls the account again, set the old roles with `update`. Do not
+insert a new row, because the account is still in `public.team`. Fix changed content as in 3.3.
 **Tell:** the account holder and the team. Tell signers if their approvals were affected.
 
 ### 3.2 A leaked key
@@ -102,6 +103,9 @@ rollback or promote a new deployment.
 **Undo:** turn off the challenge and the blocks when usage is normal.
 
 **Tell:** the team. If the site is down, post a note on GitHub.
+
+4. Check the avatar files again after 2 hours. A signed upload URL made before you removed the
+   access works until it expires (`docs/web/supabase.md`, section 13).
 
 ## 4. After an emergency
 
