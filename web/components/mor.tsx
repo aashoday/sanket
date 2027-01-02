@@ -28,9 +28,11 @@ const RIGHT_WING = "M268 292C292 316 294 346 276 366C254 352 246 322 254 296Z";
 
 /**
  * spread: 0 is a folded tail and 1 is an open tail. lid: 0 is a wide open eye and 1 is a closed eye.
+ * happy: the eyes smile.
  * look: where the pupils are. tilt: the angle of the body.
  */
 const MOODS = {
+    cheer: { spread: 1, happy: true, lid: 0, look: [0, 0], tilt: -3, waving: true, open: true },
     wave: { spread: 1, lid: 0, look: [-5, 1], tilt: -3, waving: true, open: true },
     hello: { spread: 1, lid: 0.13, look: [3, 2], tilt: -3, waving: true, open: false },
     think: { spread: 0.72, lid: 0.12, look: [8, -8], tilt: 4, waving: false, open: false },
@@ -44,6 +46,7 @@ export type Mood = keyof typeof MOODS;
 export function MorFigure({ mood, animated = false }: { mood: Mood; animated?: boolean }) {
     const id = useId();
     const { spread, lid, look, tilt, waving, open } = MOODS[mood];
+    const happy = "happy" in MOODS[mood];
     return (
         <g className={animated ? styles[mood] : undefined}>
             {spread === 1 && <circle cx={X} cy={Y - 34} r="92" fill={TEAL} />}
@@ -104,7 +107,16 @@ export function MorFigure({ mood, animated = false }: { mood: Mood; animated?: b
                         />
                         <path d={RIGHT_WING} fill={DEEP} />
                         {[167, 225].map((x) =>
-                            lid === 1 ? (
+                            happy ? (
+                                <path
+                                    key={x}
+                                    d={`M${x - 17} 224Q${x} 200 ${x + 17} 224`}
+                                    fill="none"
+                                    stroke="#fff"
+                                    strokeWidth="8"
+                                    strokeLinecap="round"
+                                />
+                            ) : lid === 1 ? (
                                 <path
                                     key={x}
                                     d={`M${x - 15} 220Q${x} 233 ${x + 15} 220`}

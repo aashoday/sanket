@@ -39,7 +39,7 @@ const TEXT = [
     ["nomatch", ["nomatch-soft"]],
     ["danger", ["danger-soft"]],
     ["night", ["accent", "teal"]],
-    ["white", ["night"]],
+    ["white", ["night", "sky"]],
     ["panel-ink", ["panel-sun", "panel-teal"]],
     ["panel-on-ink", ["panel-ink"]],
 ] as [string, string[]][];
@@ -48,7 +48,7 @@ const CONTROLS: [string, string[]][] = [
     ["line-strong", PAGES],
     ["focus", PAGES],
     ["feather-off-line", PAGES],
-    ["night-feather-off-line", ["night"]],
+    ["night-feather-off-line", ["night", "sky"]],
     ["panel-sun-feather-off-line", ["panel-sun"]],
 ];
 

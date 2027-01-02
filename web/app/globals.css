@@ -29,6 +29,7 @@
     --color-stage: var(--stage);
     --color-rail: var(--rail);
     --color-night: var(--night);
+    --color-sky: var(--sky);
     --color-teal: var(--teal);
     --color-panel-sun: var(--panel-sun);
     --color-panel-teal: var(--panel-teal);
@@ -79,6 +80,8 @@
     --focus: #101a3c;
     /* These are the same in both themes. Text is white on night, and night on teal and on the accent. */
     --night: #11216b;
+    /* The night sky on Home. */
+    --sky: #0c1854;
     --teal: #00b8a6;
     --night-feather-off: #263c9c;
     --night-feather-off-line: #6479d8;
@@ -128,6 +131,26 @@
    they come back, because the lesson is not on the page then. */
 body:has([data-full-screen]):not(:has([data-offline])) > :is(header, nav, footer) {
     display: none;
+}
+
+/* Home is one story in its own colours, so the bars around it have the colour of its first and its
+   last scene, in both themes. */
+body:has([data-story]) > :is(header, nav) {
+    --surface: var(--sky);
+    --surface-raised: var(--sky);
+    --ink: #ffffff;
+    --brand: #ffffff;
+    --brand-soft: #28335f;
+    --line: transparent;
+    --nomatch: #ffab85;
+    --focus: #ffd23f;
+    color: var(--ink);
+}
+body:has([data-story]) > footer {
+    --focus: #101a3c;
+    border: 0;
+    background: #ffd23f;
+    color: #101a3c;
 }
 
 @layer base {

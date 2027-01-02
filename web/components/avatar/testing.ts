@@ -62,6 +62,7 @@ export function fakeLoader() {
             duration: DURATION,
             show: vi.fn(),
             setView: vi.fn(),
+            points: vi.fn(() => new Map()),
             dispose: vi.fn(),
         };
         scenes.push(scene);
