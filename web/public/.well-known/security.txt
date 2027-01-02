@@ -1,5 +1,6 @@
 Contact: https://github.com/aashoday/sanket/security/advisories/new
 Expires: 2027-12-01T00:00:00Z
 Preferred-Languages: en
+Canonical: https://www.learnsanket.in/.well-known/security.txt
 Canonical: https://sanket-ruby.vercel.app/.well-known/security.txt
 Policy: https://github.com/aashoday/sanket/blob/main/SECURITY.md
