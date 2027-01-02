@@ -61,6 +61,9 @@ They are in `web/supabase/migrations/`, in this order:
 3. `review_functions`: `request_review`, `approve_sign`, `return_to_draft`, and the trigger that
    sends a changed sign back to draft.
 4. `avatar_storage`: the `avatar` bucket and its policies.
+5. `revoke_review_log_sequence`: no access to the counter of the review log.
+6. `text_limits`: the longest texts, the most steps, and the characters that are refused
+   (`docs/web/content-schema.md`). If a row breaks a limit already, it stops and changes nothing.
 
 Do not edit a migration that is merged. Add a new one.
 
@@ -214,7 +217,7 @@ To test on a fresh database: `supabase db reset` (local only).
 
 - The SQL editor can change `team` and the log. That is how the first maintainers are added.
 - The log can only be changed by the project owner (SQL editor), not through the API.
-- Maintainers can change any content. The review functions and the reset protect the review
+- Maintainers can change any content, within the text limits. The review functions and the reset protect the review
   status, not the content.
 - The clip lock does not cover signed upload URLs. Storage checks the policies when it creates the
   URL, not when someone uses it. A URL made for a draft still works after the sign enters review,
