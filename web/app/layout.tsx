@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anek_Latin, Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 
 const body = Atkinson_Hyperlegible_Next({
@@ -16,8 +17,12 @@ const display = Anek_Latin({
 });
 
 export const metadata: Metadata = {
+    metadataBase: new URL(SITE_URL),
     title: "Sanket",
     description: "Indian Sign Language learning and practice",
+    // Next.js copies the title and the description of each page into these tags.
+    openGraph: { type: "website", siteName: "Sanket", locale: "en_IN" },
+    twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

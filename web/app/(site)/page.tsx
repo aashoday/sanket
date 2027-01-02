@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Feather } from "@/components/feather";
@@ -14,6 +15,11 @@ import { COURSE_UNITS } from "@/lib/course-outline";
 import { NOT_READY } from "@/lib/practice/ready";
 
 const HEADING = "text-4xl leading-none font-extrabold md:text-5xl";
+export const metadata: Metadata = {
+    title: "Sanket | Learn Indian Sign Language",
+    description:
+        "Short lessons for your first 40 signs in Indian Sign Language. Free, open source, no account.",
+};
 
 /** The server reads the course at most once an hour, for the clip of "Hello". */
 export const revalidate = 3600;

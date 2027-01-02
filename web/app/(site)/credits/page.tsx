@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { InfoSection, InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Credits | Sanket" };
+export const metadata: Metadata = {
+    title: "Credits | Sanket",
+    description: "The videos, tools, fonts and people whose work Sanket uses.",
+};
 
 function Source({ href, children }: { href: string; children: React.ReactNode }) {
     return (

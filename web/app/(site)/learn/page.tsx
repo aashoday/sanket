@@ -5,7 +5,10 @@ import { getCourse } from "@/lib/content/course-server";
 import { reviewChip } from "@/lib/content/rules";
 import { courseOutline } from "@/lib/course-outline";
 
-export const metadata: Metadata = { title: "Learn | Sanket" };
+export const metadata: Metadata = {
+    title: "Learn | Sanket",
+    description: "Short lessons for your first 40 signs in Indian Sign Language.",
+};
 
 /**
  * The server reads the course at most once an hour. So the lessons are in the first HTML, and the

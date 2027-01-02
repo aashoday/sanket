@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { InfoSection, InfoPage } from "@/components/info-page";
 import { NOT_REVIEWED_LABEL, REVIEWED_LABEL } from "@/lib/content/rules";
 
-export const metadata: Metadata = { title: "Limits | Sanket" };
+export const metadata: Metadata = {
+    title: "Limits | Sanket",
+    description: "What Sanket cannot do, and when it can be wrong.",
+};
 
 export default function Limits() {
     return (

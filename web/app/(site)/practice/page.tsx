@@ -6,8 +6,10 @@ import { courseOutline } from "@/lib/course-outline";
 import { CHECKER_READY } from "@/lib/practice/ready";
 import { practiceUnits } from "@/lib/practice/signs";
 
-export const metadata: Metadata = { title: "Practice | Sanket" };
-
+export const metadata: Metadata = {
+    title: "Practice | Sanket",
+    description: "Choose a sign and practise it in front of your camera.",
+};
 /** As on Learn: the server reads the course at most once an hour. */
 export const revalidate = 3600;
 

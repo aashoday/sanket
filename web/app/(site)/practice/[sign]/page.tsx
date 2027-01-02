@@ -27,7 +27,13 @@ export async function generateMetadata({
     params,
 }: PageProps<"/practice/[sign]">): Promise<Metadata> {
     const found = await findSign(params);
-    return { title: `${found ? `Practise “${found.sign.word}”` : "Practice"} | Sanket` };
+    const word = found?.sign.word;
+    return {
+        title: `${word ? `Practise “${word}”` : "Practice"} | Sanket`,
+        description: word
+            ? `Practise the Indian Sign Language sign for “${word}” with your camera.`
+            : "Practise Indian Sign Language signs with your camera.",
+    };
 }
 
 export default async function PractiseSign({ params }: PageProps<"/practice/[sign]">) {

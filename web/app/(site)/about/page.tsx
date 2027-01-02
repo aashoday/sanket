@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { InfoSection, InfoPage } from "@/components/info-page";
 import { HELP_EMAIL } from "@/lib/contact";
 
-export const metadata: Metadata = { title: "About | Sanket" };
+export const metadata: Metadata = {
+    title: "About | Sanket",
+    description: "What Sanket is, who makes it, and how it helps you learn Indian Sign Language.",
+};
 
 export default function About() {
     return (

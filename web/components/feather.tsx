@@ -50,9 +50,15 @@ const COLOURS = {
 
 export type FeatherColour = keyof typeof COLOURS;
 
+type Props = { colour: FeatherColour; id?: string };
+
 /** One tail feather, for use in an <svg>. The eye is near 0,0 and the quill ends at 0,230. */
-export function Feather({ colour, id }: { colour: FeatherColour; id?: string }) {
-    const clip = useId();
+export function Feather(props: Props) {
+    return <FeatherDrawing {...props} clip={useId()} />;
+}
+
+/** `Feather` without a hook, for the preview picture. `clip` must be different for each feather. */
+export function FeatherDrawing({ colour, id, clip }: Props & { clip: string }) {
     const { plume, barbs, ring, eye, heart, edge }: Colours = COLOURS[colour];
     return (
         <g id={id}>

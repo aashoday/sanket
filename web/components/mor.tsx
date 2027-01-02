@@ -41,8 +41,14 @@ const MOODS = {
 export type Mood = keyof typeof MOODS;
 
 /** Mor as a group, for use in another drawing. `animated` plays the move of the mood once. */
-export function MorFigure({ mood, animated = false }: { mood: Mood; animated?: boolean }) {
-    const id = useId();
+type FigureProps = { mood: Mood; animated?: boolean };
+
+export function MorFigure(props: FigureProps) {
+    return <MorDrawing {...props} id={useId()} />;
+}
+
+/** `MorFigure` without a hook, for the preview picture. `id` must be different for each Mor. */
+export function MorDrawing({ mood, animated = false, id }: FigureProps & { id: string }) {
     const { spread, lid, look, tilt, waving, open } = MOODS[mood];
     return (
         <g className={animated ? styles[mood] : undefined}>

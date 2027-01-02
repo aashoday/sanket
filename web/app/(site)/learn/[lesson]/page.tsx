@@ -41,7 +41,11 @@ export async function generateMetadata({
     params,
 }: PageProps<"/learn/[lesson]">): Promise<Metadata> {
     const { found } = await load(params);
-    return { title: `${found?.lesson.title ?? "Lesson"} | Sanket` };
+    const title = found?.lesson.title ?? "Lesson";
+    return {
+        title: `${title} | Sanket`,
+        description: `A short Indian Sign Language lesson: ${title}.`,
+    };
 }
 
 export default async function LessonPage({ params }: PageProps<"/learn/[lesson]">) {

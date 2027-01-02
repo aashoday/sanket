@@ -98,6 +98,13 @@ npm run format:check
 npm run build
 ```
 
+## Link previews and search engines
+
+`app/opengraph-image.tsx` draws the picture of a shared link when the site is built.
+`app/sitemap.ts` and `app/robots.ts` make `/sitemap.xml` and `/robots.txt`. A new public page
+needs a `title` and a `description`, and a line in the sitemap. The address of the site is in
+`lib/site.ts`.
+
 ## Golden vectors
 
 `lib/fixtures/` holds JSON files written by the Python scripts. The tests check that the

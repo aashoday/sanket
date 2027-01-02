@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { InfoSection, InfoPage } from "@/components/info-page";
 import { HELP_EMAIL } from "@/lib/contact";
 
-export const metadata: Metadata = { title: "Privacy | Sanket" };
-
+export const metadata: Metadata = {
+    title: "Privacy | Sanket",
+    description:
+        "Your camera video stays on your device. Read what Sanket saves and what it does not.",
+};
 export default function Privacy() {
     return (
         <InfoPage
