@@ -3,7 +3,9 @@ import { expect, it } from "vitest";
 import { modelUrl, SIGNERS, type SignerId } from "./address";
 
 it.each(Object.keys(SIGNERS) as SignerId[])("gives the versioned address of %s", (signer) => {
-    expect(modelUrl(signer, "https://example.supabase.co")).toMatch(new RegExp(`^/models/avatar/[0-9a-f]{40}/${signer}\\.glb$`));
+    expect(modelUrl(signer, "https://example.supabase.co")).toMatch(
+        new RegExp(`^/models/avatar/[0-9a-f]{40}/${signer}\\.glb$`),
+    );
 });
 
 it("is null when Supabase is not set up", () => {
