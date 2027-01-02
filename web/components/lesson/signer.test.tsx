@@ -13,7 +13,13 @@ import { STORAGE_KEY } from "@/lib/progress/storage";
 import { ProgressProvider } from "../progress-provider";
 import { LessonRunner } from "./lesson-runner";
 
-vi.mock("@/lib/sound", () => ({ playCue: vi.fn(), playFeather: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock("@/lib/sound", () => ({
+    playCue: vi.fn(),
+    playFeather: vi.fn(),
+    soundOn: () => false,
+    subscribeSound: () => () => {},
+}));
 // Fake avatars: they show which model and background they got, and need no 3D.
 const restart = vi.hoisted(() => vi.fn());
 const Fake = vi.hoisted(() => {

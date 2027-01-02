@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SignerId } from "@/lib/avatar/address";
 import { joinedBy, signerFor } from "@/lib/avatar/cast";
@@ -25,13 +25,17 @@ import { exerciseHeading, lessonStep, signToWatch } from "@/lib/lesson/screen";
 import { localDay } from "@/lib/progress/day";
 import type { ProgressState } from "@/lib/progress/state";
 import { useProgress } from "../progress-provider";
+import { SoundButton } from "../sound-switch";
 import { StateScreen } from "../state-screen";
+import { AlertDialog } from "../ui/alert-dialog";
+import { Button } from "../ui/button";
 import { ReviewChip } from "../ui/review-chip";
 import { ExerciseClip, LessonSigner, type LessonSign } from "./exercise-parts";
 import { MatchScreen, SignItScreen, WhichClipScreen, WhichSignScreen } from "./exercises";
 import { FeedbackCard } from "./feedback-card";
 import { LessonComplete } from "./lesson-complete";
 import type { Hello } from "./new-signer";
+import { useLeaveGuard } from "./use-leave-guard";
 
 export type LessonRunnerProps = {
     units: readonly OutlineUnit[];
@@ -70,9 +74,11 @@ export function LessonRunner(props: LessonRunnerProps) {
     // The plan is random, so the server cannot make it. It starts when the progress is loaded.
     if (!ready) {
         return (
-            <StateScreen mood="think" title={props.lesson.title} actions={null}>
-                <p role="status">Getting the lesson ready…</p>
-            </StateScreen>
+            <div data-full-screen>
+                <StateScreen mood="think" title={props.lesson.title} actions={null}>
+                    <p role="status">Getting the lesson ready…</p>
+                </StateScreen>
+            </div>
         );
     }
     return <SignedRun {...props} />;
@@ -174,6 +180,12 @@ function Run({
         setFinished(done);
     };
 
+    const exercise = currentExercise(state);
+    /** The answers are saved only at the end, so leaving now would lose them. */
+    const unsaved = !finished && (state.position > 0 || state.phase.name === "feedback");
+    const router = useRouter();
+    const guard = useLeaveGuard(unsaved, () => router.replace("/learn"));
+
     if (finished) {
         const result = lessonResult(state)!;
         const { joined } = finished;
@@ -195,7 +207,6 @@ function Run({
         );
     }
 
-    const exercise = currentExercise(state);
     if (exercise === null) return null;
     const { number, total } = lessonStep(state);
     const locked = state.phase.name === "feedback";
@@ -209,15 +220,35 @@ function Run({
     const watchSign = watched === null ? undefined : bySlug.get(watched);
 
     return (
-        <div className="mx-auto grid max-w-2xl gap-5">
-            <div className="flex items-center gap-4">
-                <Link
-                    href="/learn"
+        // globals.css hides the header, the tabs and the footer while this is on the page.
+        <div
+            data-full-screen
+            className="mx-auto -my-2 flex min-h-[calc(100dvh-1rem)] max-w-2xl flex-col gap-2 md:-my-4 md:min-h-[min(calc(100dvh-2rem),60rem)] tall:gap-4"
+        >
+            <div className="flex items-center gap-2">
+                <Button
+                    variant="ghost"
+                    size="icon"
                     aria-label="Leave the lesson"
-                    className="grid size-target shrink-0 place-items-center rounded-full hover:bg-muted"
+                    className="-ml-2 rounded-full text-foreground"
+                    onClick={guard.close}
                 >
                     <X aria-hidden="true" />
-                </Link>
+                </Button>
+                <AlertDialog
+                    open={guard.asking}
+                    onOpenChange={guard.setAsking}
+                    title="Leave the lesson?"
+                    description={
+                        <p>
+                            Sanket saves your progress at the end of a lesson. If you leave now, you
+                            lose the answers of this lesson.
+                        </p>
+                    }
+                    confirm="Leave the lesson"
+                    onConfirm={guard.leave}
+                    cancel="Stay here"
+                />
                 <div
                     aria-hidden="true"
                     className="h-3 flex-1 overflow-hidden rounded-full bg-muted"
@@ -231,6 +262,8 @@ function Run({
                     <span className="sr-only">Exercise </span>
                     {number} of {total}
                 </p>
+                {/* The one in the header is hidden. */}
+                <SoundButton />
             </div>
             {/* As on the course map: the lesson is reviewed when a signer approved every sign. */}
             <div>
@@ -239,11 +272,24 @@ function Run({
             <h1
                 ref={heading}
                 tabIndex={-1}
-                className="text-3xl leading-tight font-extrabold outline-none!"
+                className="text-2xl leading-tight font-extrabold outline-none! sm:text-3xl"
             >
                 {exerciseHeading(exercise, word)}
             </h1>
-            {exercise.kind === "which-sign" ? (
+            {watch > 0 && watchSign ? (
+                // In the place of the answers, so that the avatar is on the screen.
+                <section
+                    aria-label={`The sign for “${watchSign.word}”`}
+                    className="flex flex-1 flex-col"
+                >
+                    <ExerciseClip
+                        key={watch}
+                        sign={watchSign}
+                        model={model}
+                        label={`The avatar signs “${watchSign.word}”`}
+                    />
+                </section>
+            ) : exercise.kind === "which-sign" ? (
                 <WhichSignScreen key={key} exercise={exercise} {...common} />
             ) : exercise.kind === "which-clip" ? (
                 <WhichClipScreen key={key} exercise={exercise} {...common} />
@@ -257,26 +303,20 @@ function Run({
                     checkerReady={checkerReady}
                 />
             )}
-            {watch > 0 && watchSign && (
-                <section aria-label={`The sign for “${watchSign.word}”`}>
-                    <ExerciseClip
-                        key={watch}
-                        sign={watchSign}
-                        model={model}
-                        label={`The avatar signs “${watchSign.word}”`}
-                    />
-                </section>
-            )}
             {feedback && (
-                <FeedbackCard
-                    key={`feedback-${state.position}`}
-                    text={feedback}
-                    colour={colour}
-                    onContinue={() => move({ type: "continue" })}
-                    onWatchAgain={
-                        watchSign?.clip && model ? () => setWatch((n) => n + 1) : undefined
-                    }
-                />
+                // At the bottom of the screen, so that "Continue" is there without scrolling. With
+                // little height (a zoomed page, a phone on its side), it stays under the answers.
+                <div className="[@media(min-height:36rem)]:sticky [@media(min-height:36rem)]:bottom-2">
+                    <FeedbackCard
+                        key={`feedback-${state.position}`}
+                        text={feedback}
+                        colour={colour}
+                        onContinue={() => move({ type: "continue" })}
+                        onWatchAgain={
+                            watchSign?.clip && model ? () => setWatch((n) => n + 1) : undefined
+                        }
+                    />
+                </div>
             )}
         </div>
     );

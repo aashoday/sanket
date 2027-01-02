@@ -60,3 +60,9 @@ describe.each(Object.entries(themes))("colours in the %s theme", (_name, theme) 
         expect(contrast(theme[a], theme[b])).toBeGreaterThanOrEqual(least);
     });
 });
+
+it("hides the header, the tabs and the footer in a lesson, but not without a connection", () => {
+    expect(css).toMatch(
+        /body:has\(\[data-full-screen\]\):not\(:has\(\[data-offline\]\)\) > :is\(header, nav, footer\) \{\s*display: none;/,
+    );
+});
