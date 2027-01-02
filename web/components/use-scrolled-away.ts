@@ -23,8 +23,17 @@ export function useScrolledAway(): boolean {
             setAway(y > TOP && y < end - STEP && y > last && !reducedMotion());
             last = y;
         };
+        // The learner can ask for less motion while the bars are away.
+        const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+        const onMotion = () => {
+            if (reducedMotion()) setAway(false);
+        };
         window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
+        motion?.addEventListener("change", onMotion);
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            motion?.removeEventListener("change", onMotion);
+        };
     }, []);
     return away;
 }

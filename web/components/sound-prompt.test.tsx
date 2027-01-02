@@ -47,9 +47,12 @@ it.each([
 it("offers only vibration on a device that can vibrate", async () => {
     await open();
     expect(screen.queryByRole("button", { name: "Vibration only" })).toBeNull();
-    Object.defineProperty(navigator, "vibrate", { value: () => true, configurable: true });
+    const vibrate = vi.fn(() => true);
+    Object.defineProperty(navigator, "vibrate", { value: vibrate, configurable: true });
     await open();
     fireEvent.click(screen.getByRole("button", { name: "Vibration only" }));
+    // The device answers the tap, and nothing stops it.
+    expect(vibrate).toHaveBeenLastCalledWith(40);
     expect(localStorage.getItem("sanket-sound")).toBe("off");
     expect(localStorage.getItem("sanket-vibration")).toBe("on");
 });

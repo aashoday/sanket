@@ -3,17 +3,17 @@
 import { Popover } from "@base-ui/react/popover";
 import { Settings } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SoundStatus, SoundSwitch } from "./sound-switch";
 import { ThemeSwitch } from "./ui/theme-switch";
 
-/** The gear in the header. It opens on top of the page, so a lesson keeps its answers. */
-export function SettingsButton() {
+/**
+ * The gear in the header and at the top of a lesson. It opens on top of the page, so a lesson keeps
+ * its answers. `inLesson` leaves out the link to the page with all settings, which ends the lesson.
+ */
+export function SettingsButton({ inLesson = false }: { inLesson?: boolean }) {
     const [open, setOpen] = useState(false);
-    // The page with all settings would end the lesson.
-    const inLesson = usePathname().startsWith("/learn/");
     return (
         <Popover.Root open={open} onOpenChange={setOpen}>
             <Popover.Trigger

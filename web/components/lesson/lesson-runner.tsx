@@ -25,6 +25,7 @@ import { exerciseHeading, lessonStep, signToWatch } from "@/lib/lesson/screen";
 import { localDay } from "@/lib/progress/day";
 import type { ProgressState } from "@/lib/progress/state";
 import { useProgress } from "../progress-provider";
+import { SettingsButton } from "../settings-button";
 import { SoundButton } from "../sound-switch";
 import { StateScreen } from "../state-screen";
 import { AlertDialog } from "../ui/alert-dialog";
@@ -262,8 +263,11 @@ function Run({
                     <span className="sr-only">Exercise </span>
                     {number} of {total}
                 </p>
-                {/* The one in the header is hidden. */}
-                <SoundButton />
+                {/* The ones in the header are hidden. */}
+                <div className="-mr-2 flex">
+                    <SoundButton />
+                    <SettingsButton inLesson />
+                </div>
             </div>
             {/* As on the course map: the lesson is reviewed when a signer approved every sign. */}
             <div>

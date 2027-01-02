@@ -4,14 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "@/app/(site)/settings/page";
 import { CameraStatus } from "./camera-status";
 import { ProgressProvider } from "./progress-provider";
+import { SettingsButton } from "./settings-button";
 import { BottomNav, TopNav } from "./site-nav";
 
-let pathname = "/";
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
+const media = Object.assign(new EventTarget(), { matches: false });
 beforeEach(() => {
-    pathname = "/";
-    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    media.matches = false;
+    vi.stubGlobal("matchMedia", () => media);
 });
 afterEach(() => {
     cleanup();
@@ -24,8 +25,8 @@ function camera(query: () => Promise<unknown>) {
 }
 
 describe("the gear", () => {
-    const openPanel = async () => {
-        render(<TopNav />, { wrapper: ProgressProvider });
+    const openPanel = async (place = <TopNav />) => {
+        render(place, { wrapper: ProgressProvider });
         fireEvent.click(screen.getByRole("button", { name: "Settings" }));
         return within(await screen.findByRole("dialog", { name: "Settings" }));
     };
@@ -39,8 +40,7 @@ describe("the gear", () => {
     });
 
     it("has no link in a lesson, because that would end the lesson", async () => {
-        pathname = "/learn/greetings-1";
-        const panel = await openPanel();
+        const panel = await openPanel(<SettingsButton inLesson />);
         expect(panel.getByRole("button", { name: "Sound" })).toBeDefined();
         expect(panel.queryByRole("link")).toBeNull();
     });
@@ -77,10 +77,14 @@ describe("the bars", () => {
         expect(tabs().contains("translate-y-full")).toBe(false);
     });
 
-    it("stay with reduced motion", () => {
-        vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    it("stay with reduced motion, and come back when the learner turns it on", () => {
         render(<BottomNav />);
         scrollTo(400);
+        expect(tabs().contains("translate-y-full")).toBe(true);
+        media.matches = true;
+        act(() => void media.dispatchEvent(new Event("change")));
+        expect(tabs().contains("translate-y-full")).toBe(false);
+        scrollTo(800);
         expect(tabs().contains("translate-y-full")).toBe(false);
     });
 

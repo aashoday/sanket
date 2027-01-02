@@ -19,8 +19,9 @@ export function SoundPrompt() {
     function choose(sound: boolean, vibration = false) {
         // The card goes away, so the keyboard focus needs a new place.
         document.getElementById("main")?.focus({ preventScroll: true });
-        if (vibration) setVibration(true);
         setSound(sound);
+        // After the sound, because turning sound off also stops a vibration.
+        if (vibration) setVibration(true);
     }
 
     return (

@@ -19,13 +19,13 @@ const SOUND = {
     off: { Icon: VolumeX, text: "Sound is off." },
     on: { Icon: Volume2, text: "Sound is on." },
     waiting: { Icon: Volume1, text: "Sound is on. It starts after your first tap." },
-    failed: { Icon: VolumeX, text: "Sound does not work on this device now." },
+    failed: { Icon: VolumeX, text: "Sound is on, but it does not work on this device now." },
 };
 
 function useSound() {
     const state = useSyncExternalStore(subscribeSound, soundState, () => "off" as const);
-    const on = state === "on" || state === "waiting";
-    // After "failed", a tap tries again.
+    // Also after "failed": the button shows the choice, and the symbol shows that it does not play.
+    const on = state !== "off";
     return { ...SOUND[state], on, toggle: () => setSound(!on) };
 }
 

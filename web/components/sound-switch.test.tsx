@@ -66,7 +66,7 @@ it("says that sound waits for the first tap after a reload", () => {
     setSound(false);
 });
 
-it("does not say that sound is on when the device cannot play it, and a tap tries again", () => {
+it("says so when the device cannot play it, and it can be turned off", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     render(
         <>
@@ -78,7 +78,9 @@ it("does not say that sound is on when the device cannot play it, and a tap trie
     broken = true;
     fireEvent.click(button);
     expect(screen.getByRole("status").textContent).toContain("does not work on this device");
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(button);
+    expect(localStorage.getItem("sanket-sound")).toBe("off");
     broken = false;
     fireEvent.click(button);
     expect(screen.getByRole("status").textContent).toBe("Sound is on.");

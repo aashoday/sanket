@@ -134,7 +134,8 @@ pill. **Touch targets:** at least 44 × 44 px.
 
 - **Off by default.** The speaker button in the header turns sound on. The gear, the footer and
   `/settings` have the same switch. The browser remembers the choice.
-- **Always there.** The speaker and the gear stay on the screen when the header slides away.
+- **Always there.** The speaker and the gear stay on the screen when the header slides away, and
+  they are at the top of a lesson.
 - **One symbol for each state,** everywhere: off (crossed out), on, and "starts after your first
   tap" (one wave), because a browser keeps sound back after a reload. If the device cannot play
   sound, the symbol is crossed out and the words say why.
@@ -186,7 +187,7 @@ pill. **Touch targets:** at least 44 × 44 px.
   If the course comes from the site and not from the server, the page says: "These lessons came
   with the site. Newer changes can be missing."
 - **Lesson screen:** it fills the window, without the header, the tabs and the footer. At the top: a
-  close button, the progress and the sound button. Then the review chip, the question, a large
+  close button, the progress, the sound button and the gear. Then the review chip, the question, a large
   avatar with Replay, Repeat (loop), 0.5× and the view button, and the answers.
 - **A lesson on a phone:** on 375 × 667 or larger, the sign, up to 4 answers and "Check" are on the
   screen without scrolling. The avatar takes the height that is left. "Check" is at the bottom,
