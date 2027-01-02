@@ -1,7 +1,9 @@
-export type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark";
 export const THEME_KEY = "sanket-theme";
 const THEME_EVENT = "sanket-theme-change";
+const DARK = "(prefers-color-scheme: dark)";
 
+/** The choice of the learner. Without one, the theme of the device. */
 export function isDark(preference: string | null, systemDark: boolean): boolean {
     return preference === "dark" || (preference !== "light" && systemDark);
 }
@@ -9,7 +11,7 @@ export function isDark(preference: string | null, systemDark: boolean): boolean 
 export const themeScript = `(() => {
 const isDark = ${isDark};
 const root = document.documentElement;
-const media = matchMedia("(prefers-color-scheme: dark)");
+const media = matchMedia("${DARK}");
 const apply = () => {
     let saved = root.dataset.theme;
     try { saved = saved || localStorage.getItem("${THEME_KEY}"); } catch {}
@@ -33,7 +35,7 @@ export function currentTheme(): Theme {
     try {
         saved = saved || localStorage.getItem(THEME_KEY) || undefined;
     } catch {}
-    return saved === "light" || saved === "dark" ? saved : "system";
+    return isDark(saved ?? null, matchMedia(DARK).matches) ? "dark" : "light";
 }
 
 export function setTheme(theme: Theme): void {
@@ -48,7 +50,7 @@ export function setTheme(theme: Theme): void {
 export function revealTheme(theme: Theme, button: Element): void {
     const root = document.documentElement;
     const dark = root.classList.contains("dark");
-    const willBeDark = isDark(theme, matchMedia("(prefers-color-scheme: dark)").matches);
+    const willBeDark = theme === "dark";
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (dark === willBeDark || still || !document.startViewTransition) {
         setTheme(theme);
@@ -79,7 +81,10 @@ export function revealTheme(theme: Theme, button: Element): void {
 export function subscribeTheme(onChange: () => void): () => void {
     window.addEventListener(THEME_EVENT, onChange);
     window.addEventListener("storage", onChange);
+    const device = matchMedia(DARK);
+    device.addEventListener("change", onChange);
     return () => {
+        device.removeEventListener("change", onChange);
         window.removeEventListener(THEME_EVENT, onChange);
         window.removeEventListener("storage", onChange);
     };

@@ -1,6 +1,7 @@
 /**
- * All sound and vibration of the site. Both are off until the learner turns them on, and every cue
- * goes with something that the learner can see (see "Sound and vibration" in docs/web/design.md).
+ * All sound and vibration of the site. Sound is on until the learner turns it off, and vibration is
+ * off until they turn it on. Every cue goes with something that the learner can see (see "Sound and
+ * vibration" in docs/web/design.md).
  * There are no sound files. The browser makes each note, in one five-note scale.
  */
 import { reducedMotion } from "@/lib/motion";
@@ -216,7 +217,7 @@ export function stopSound(): void {
     setTimeout(() => old.disconnect(), 250);
 }
 
-/** Plays a cue if the learner turned sound on, and its vibration if they turned vibration on. */
+/** Plays a cue if sound is on, and its vibration if vibration is on. */
 export function playCue(cue: Cue, note?: number): void {
     if (soundOn()) void hearCue(cue, note);
     if (vibrationOn()) navigator.vibrate?.(CUES[cue].buzz);
@@ -238,13 +239,14 @@ const EVENT = "sanket-sound-change";
 /** Also keeps the choice when the browser does not let us save it. */
 const chosen = new Map<string, boolean>();
 
-function read(key: string): boolean {
+function read(key: string, first: boolean): boolean {
     const choice = chosen.get(key);
     if (choice !== undefined) return choice;
     try {
-        return localStorage.getItem(key) === "on";
+        const saved = localStorage.getItem(key);
+        return saved === null ? first : saved === "on";
     } catch {
-        return false;
+        return first;
     }
 }
 
@@ -256,12 +258,11 @@ function write(key: string, on: boolean): void {
     window.dispatchEvent(new Event(EVENT));
 }
 
-export const soundOn = () => read(SOUND_KEY);
-export const vibrationOn = () => read(VIBRATION_KEY);
+export const soundOn = () => read(SOUND_KEY, true);
+export const vibrationOn = () => read(VIBRATION_KEY, false);
 
 /**
- * "waiting": the learner turned sound on, but after a reload the browser keeps it back until the
- * first tap or key. "failed": sound is on, but this device could not play it.
+ * "waiting": sound is on, but the browser keeps it back until the first tap or key on the page. "failed": sound is on, but this device could not play it.
  */
 export type SoundState = "off" | "on" | "waiting" | "failed";
 
@@ -269,18 +270,6 @@ export function soundState(): SoundState {
     if (!soundOn()) return "off";
     if (failed) return "failed";
     return navigator.userActivation?.hasBeenActive === false ? "waiting" : "on";
-}
-
-/** True when the learner has made a choice about sound or vibration, also "off". */
-export function soundChosen(): boolean {
-    return [SOUND_KEY, VIBRATION_KEY].some((key) => {
-        if (chosen.has(key)) return true;
-        try {
-            return localStorage.getItem(key) !== null;
-        } catch {
-            return false;
-        }
-    });
 }
 
 /** A note answers the tap, so that the learner knows that the sound works. */

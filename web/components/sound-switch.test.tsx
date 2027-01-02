@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setSound } from "@/lib/sound";
-import { SoundButton, SoundStatus, SoundSwitch } from "./sound-switch";
+import { IfVibrates, SoundButton, SoundStatus, SoundSwitch, VibrationSwitch } from "./sound-switch";
 
 /** jsdom has no sound. This stands for every part of an AudioContext, until `broken`. */
 let broken = false;
@@ -23,7 +23,7 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-it("is off at first, and the header and the footer show the same choice", () => {
+it("is on at first, and the header and the settings show the same choice", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     render(
         <>
@@ -32,24 +32,32 @@ it("is off at first, and the header and the footer show the same choice", () => 
         </>,
     );
     const pressed = () =>
-        screen
-            .getAllByRole("button", { name: "Sound" })
-            .map((button) => button.getAttribute("aria-pressed"));
-    expect(pressed()).toEqual(["false", "false"]);
-    fireEvent.click(screen.getAllByRole("button", { name: "Sound" })[0]);
-    expect(pressed()).toEqual(["true", "true"]);
-    fireEvent.click(screen.getAllByRole("button", { name: "Sound" })[1]);
-    expect(pressed()).toEqual(["false", "false"]);
+        ["Sound", "On", "Off"].map((name) =>
+            screen.getByRole("button", { name }).getAttribute("aria-pressed"),
+        );
+    expect(pressed()).toEqual(["true", "true", "false"]);
+    fireEvent.click(screen.getByRole("button", { name: "Sound" }));
+    expect(pressed()).toEqual(["false", "false", "true"]);
+    fireEvent.click(screen.getByRole("button", { name: "On" }));
+    expect(pressed()).toEqual(["true", "true", "false"]);
 });
 
-it("shows Vibration only on a device that can vibrate", () => {
+it("shows Vibration only on a device that can vibrate, and it is off at first", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
-    const { unmount } = render(<SoundSwitch />);
-    expect(screen.queryByRole("button", { name: "Vibration" })).toBeNull();
+    const vibration = (
+        <IfVibrates>
+            <VibrationSwitch />
+        </IfVibrates>
+    );
+    const { unmount } = render(vibration);
+    expect(screen.queryByRole("group", { name: "Vibration" })).toBeNull();
     unmount();
     Object.defineProperty(navigator, "vibrate", { value: () => true, configurable: true });
-    render(<SoundSwitch />);
-    expect(screen.getByRole("button", { name: "Vibration" })).toBeDefined();
+    render(vibration);
+    expect(screen.getByRole("group", { name: "Vibration" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Off" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "On" }));
+    expect(localStorage.getItem("sanket-vibration")).toBe("on");
 });
 
 it("says that sound waits for the first tap after a reload", () => {
@@ -61,7 +69,7 @@ it("says that sound waits for the first tap after a reload", () => {
     expect(screen.getByRole("status").textContent).toContain("after your first tap");
     activation.hasBeenActive = true;
     fireEvent.pointerUp(window);
-    expect(screen.getByRole("status").textContent).toBe("Sound is on.");
+    expect(screen.getByRole("status").textContent).toBe("");
     Reflect.deleteProperty(navigator, "userActivation");
     setSound(false);
 });
@@ -83,7 +91,7 @@ it("says so when the device cannot play it, and it can be turned off", () => {
     expect(localStorage.getItem("sanket-sound")).toBe("off");
     broken = false;
     fireEvent.click(button);
-    expect(screen.getByRole("status").textContent).toBe("Sound is on.");
+    expect(screen.getByRole("status").textContent).toBe("");
     expect(button.getAttribute("aria-pressed")).toBe("true");
     setSound(false);
 });

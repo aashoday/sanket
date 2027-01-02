@@ -168,7 +168,9 @@ export function LessonDemo({ lessons, signs }: { lessons: Lesson[]; signs: Sign[
                     <Button variant="outline" onClick={() => open((at + 1) % LESSONS.length)}>
                         Test the next lesson
                     </Button>
-                    <SoundSwitch />
+                    <span className="flex items-center gap-2">
+                        Sound <SoundSwitch />
+                    </span>
                     <ThemeSwitch />
                 </div>
             </div>

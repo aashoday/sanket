@@ -5,8 +5,20 @@ import { Settings } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { SoundStatus, SoundSwitch } from "./sound-switch";
+import { IfVibrates, SoundStatus, SoundSwitch, VibrationSwitch } from "./sound-switch";
 import { ThemeSwitch } from "./ui/theme-switch";
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+        <div className="flex items-center justify-between gap-4">
+            {/* The group of buttons has the same name for a screen reader. */}
+            <span aria-hidden="true" className="font-bold">
+                {label}
+            </span>
+            {children}
+        </div>
+    );
+}
 
 /**
  * The gear in the header and at the top of a lesson. It opens on top of the page, so a lesson keeps
@@ -32,9 +44,18 @@ export function SettingsButton({ inLesson = false }: { inLesson?: boolean }) {
                 >
                     <Popover.Popup className="grid max-w-[calc(100vw-1rem)] gap-4 rounded-xl border bg-card p-4 text-foreground shadow-lg">
                         <Popover.Title className="text-xl font-extrabold">Settings</Popover.Title>
-                        <SoundSwitch />
+                        <Row label="Sound">
+                            <SoundSwitch />
+                        </Row>
                         <SoundStatus />
-                        <ThemeSwitch />
+                        <IfVibrates>
+                            <Row label="Vibration">
+                                <VibrationSwitch />
+                            </Row>
+                        </IfVibrates>
+                        <Row label="Theme">
+                            <ThemeSwitch />
+                        </Row>
                         {!inLesson && (
                             <Link
                                 href="/settings"
