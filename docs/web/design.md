@@ -179,7 +179,8 @@ pill. **Touch targets:** at least 44 × 44 px.
   under the answers and never over them. The feedback, with "Continue", is at the bottom too. On a
   smaller window, a phone on its side or at 200% zoom, the page scrolls.
 - **To leave a lesson:** the close button and the Back button ask "Leave the lesson?" when there are
-  answers to lose. Progress is saved only at the end.
+  answers to lose. Progress is saved only at the end. After a yes, the close button goes to
+  Learn, and Back goes to the page before the lesson. Back does not open the lesson again.
 - **Review chip:** "Reviewed by a signer" (teal, person-with-tick icon) or
   "Not yet reviewed by a fluent signer" (grey, outlined). The chip shows on the
   course map, the lesson and the Practice camera screen.

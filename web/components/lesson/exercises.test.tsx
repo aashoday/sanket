@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -611,13 +611,68 @@ describe("LessonRunner", () => {
         const dialog = screen.getByRole("alertdialog", { name: "Leave the lesson?" });
         fireEvent.click(within(dialog).getByRole("button", { name: "Stay here" }));
         expect(router.replace).not.toHaveBeenCalled();
-        fireEvent.click(leaveButton());
-        fireEvent.click(
-            within(screen.getByRole("alertdialog")).getByRole("button", {
-                name: "Leave the lesson",
-            }),
+    });
+
+    /** The pages before the lesson, and then the lesson with one answer. */
+    const openFrom = async (...pages: string[]) => {
+        for (const page of [...pages, "/lesson"]) window.history.pushState(null, "", page);
+        router.replace.mockImplementationOnce((page) =>
+            window.history.replaceState(null, "", page),
         );
+        await runLesson();
+        answer();
+    };
+    const sayYes = async () => {
+        const dialog = await screen.findByRole("alertdialog", { name: "Leave the lesson?" });
+        fireEvent.click(within(dialog).getByRole("button", { name: "Leave the lesson" }));
+    };
+    const back = async () => {
+        const moved = new Promise((done) =>
+            window.addEventListener("popstate", done, { once: true }),
+        );
+        act(() => window.history.back());
+        await act(() => moved);
+    };
+    const page = () => window.location.pathname;
+
+    it("goes to Learn from the close button, and Back does not open the lesson again", async () => {
+        await openFrom("/progress");
+        fireEvent.click(leaveButton());
+        await sayYes();
+        await waitFor(() => expect(page()).toBe("/learn"));
         expect(router.replace).toHaveBeenCalledExactlyOnceWith("/learn");
+        expect(closeTab()).toBe(false);
+        cleanup();
+        await back();
+        expect(page()).toBe("/progress");
+    });
+
+    it("goes to the page before the lesson after Back", async () => {
+        await openFrom("/", "/progress");
+        await back();
+        expect(page()).toBe("/lesson");
+        await sayYes();
+        await waitFor(() => expect(page()).toBe("/progress"));
+        expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    it("goes to Learn from the close button, also after a Back that the learner cancelled", async () => {
+        await openFrom("/progress");
+        await back();
+        const dialog = await screen.findByRole("alertdialog");
+        fireEvent.click(within(dialog).getByRole("button", { name: "Stay here" }));
+        fireEvent.click(leaveButton());
+        await sayYes();
+        await waitFor(() => expect(page()).toBe("/learn"));
+    });
+
+    it("goes to Learn after Back when there is no page before the lesson", async () => {
+        await openFrom();
+        await back();
+        const length = vi.spyOn(window.history, "length", "get").mockReturnValue(2);
+        await sayYes();
+        await waitFor(() => expect(page()).toBe("/learn"));
+        length.mockRestore();
     });
 
     it("asks when the learner presses Back", async () => {
@@ -629,6 +684,7 @@ describe("LessonRunner", () => {
     });
 
     it("adds nothing to the history when the learner jumps to another page", async () => {
+        window.history.replaceState(null, "", "/lesson");
         await runLesson();
         const lessonPage = window.location.href;
         answer();

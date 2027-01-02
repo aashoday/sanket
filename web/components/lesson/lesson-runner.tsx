@@ -183,9 +183,8 @@ function Run({
     const exercise = currentExercise(state);
     /** The answers are saved only at the end, so leaving now would lose them. */
     const unsaved = !finished && (state.position > 0 || state.phase.name === "feedback");
-    const [asking, setAsking] = useLeaveGuard(unsaved);
     const router = useRouter();
-    const leave = () => router.replace("/learn");
+    const guard = useLeaveGuard(unsaved, () => router.replace("/learn"));
 
     if (finished) {
         const result = lessonResult(state)!;
@@ -232,13 +231,13 @@ function Run({
                     size="icon"
                     aria-label="Leave the lesson"
                     className="-ml-2 rounded-full text-foreground"
-                    onClick={() => (unsaved ? setAsking(true) : leave())}
+                    onClick={guard.close}
                 >
                     <X aria-hidden="true" />
                 </Button>
                 <AlertDialog
-                    open={asking}
-                    onOpenChange={setAsking}
+                    open={guard.asking}
+                    onOpenChange={guard.setAsking}
                     title="Leave the lesson?"
                     description={
                         <p>
@@ -247,7 +246,7 @@ function Run({
                         </p>
                     }
                     confirm="Leave the lesson"
-                    onConfirm={leave}
+                    onConfirm={guard.leave}
                     cancel="Stay here"
                 />
                 <div
