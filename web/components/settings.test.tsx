@@ -77,6 +77,20 @@ describe("the bars", () => {
         expect(tabs().contains("translate-y-full")).toBe(false);
     });
 
+    it("come back when a larger window shows the end of the page", () => {
+        render(<BottomNav />);
+        scrollTo(400);
+        const resizeTo = (height: number) => {
+            vi.stubGlobal("innerHeight", height);
+            act(() => void window.dispatchEvent(new Event("resize")));
+        };
+        // The address bar of a phone hides.
+        resizeTo(window.innerHeight + 60);
+        expect(tabs().contains("translate-y-full")).toBe(true);
+        resizeTo(document.documentElement.scrollHeight - 400);
+        expect(tabs().contains("translate-y-full")).toBe(false);
+    });
+
     it("stay with reduced motion, and come back when the learner turns it on", () => {
         render(<BottomNav />);
         scrollTo(400);
