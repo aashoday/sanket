@@ -176,21 +176,54 @@ describe("the settings page", () => {
         expect(screen.getByRole("status").textContent).toBe("Camera is on");
     });
 
-    it("uses the camera button of the browser after a block, where there is one", async () => {
-        vi.stubGlobal("HTMLCameraElement", class {});
-        // jsdom does not know this new element.
-        const warn = vi.spyOn(console, "error").mockImplementation(() => {});
-        camera("denied");
-        const { container } = render(<CameraStatus />);
-        await settle();
-        const button = container.querySelector("camera");
-        expect(button).not.toBeNull();
-        expect(screen.queryByRole("button")).toBeNull();
-        const stop = vi.fn();
-        Object.assign(button!, { track: { stop } });
-        act(() => void button!.dispatchEvent(new Event("track")));
-        expect(stop).toHaveBeenCalledOnce();
-        expect(screen.getByRole("status").textContent).toBe("Camera is on");
-        warn.mockRestore();
+    describe("with the camera button of the browser", () => {
+        beforeEach(() => {
+            vi.stubGlobal("HTMLCameraElement", class {});
+            // jsdom does not know this new element.
+            vi.spyOn(console, "error").mockImplementation(() => {});
+        });
+        afterEach(() => void vi.restoreAllMocks());
+
+        async function blocked() {
+            const permission = camera("denied");
+            const { container, unmount } = render(<CameraStatus />);
+            await settle();
+            const button = container.querySelector("camera")!;
+            /** The browser starts the camera, and tells it with this event. */
+            const start = (event: "track" | "stream") => {
+                const stop = vi.fn();
+                const track = { stop };
+                const started =
+                    event === "track" ? { track } : { stream: { getTracks: () => [track] } };
+                Object.assign(button, started);
+                act(() => void button.dispatchEvent(new Event(event)));
+                return stop;
+            };
+            return { permission, button, start, unmount };
+        }
+
+        it.each(["track", "stream"] as const)("stops the camera after '%s'", async (event) => {
+            const { button, start } = await blocked();
+            expect(button.hasAttribute("inert")).toBe(false);
+            expect(screen.queryByRole("button")).toBeNull();
+            expect(start(event)).toHaveBeenCalledOnce();
+            expect(screen.getByRole("status").textContent).toBe("Camera is on");
+            expect(button.hasAttribute("inert")).toBe(true);
+        });
+
+        it("stops a camera that starts after the page knows about the permission", async () => {
+            const { permission, button, start } = await blocked();
+            permission.state = "granted";
+            act(() => void permission.dispatchEvent(new Event("change")));
+            expect(screen.getByRole("status").textContent).toBe("Camera is on");
+            expect(button.isConnected).toBe(true);
+            expect(start("track")).toHaveBeenCalledOnce();
+        });
+
+        it("stops a camera that starts after the learner left the page", async () => {
+            const { start, unmount } = await blocked();
+            unmount();
+            expect(start("track")).toHaveBeenCalledOnce();
+        });
     });
 });

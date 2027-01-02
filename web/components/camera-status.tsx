@@ -5,7 +5,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { errorState } from "@/lib/capture/controller";
 
 /** The camera button that new Chrome versions draw themselves. Other browsers do not have it. */
-type CameraElement = HTMLElement & { track?: MediaStreamTrack | null };
+type CameraElement = HTMLElement & {
+    track?: MediaStreamTrack | null;
+    stream?: MediaStream | null;
+};
 
 const NOTES = {
     blocked: "Your browser blocks the camera. Allow it next to the web address.",
@@ -22,19 +25,27 @@ async function findPermission(): Promise<PermissionStatus | null> {
     }
 }
 
-/** `createElement`, because TypeScript does not know `<camera>` yet. */
-function BrowserCameraButton({ onAllowed }: { onAllowed: () => void }) {
+/**
+ * The browser starts the camera after the permission, and can do so after the page already knows about
+ * the permission. So this stays in the page, `hidden`, and its listener is never removed: a camera
+ * that starts late must stop too. `createElement`, because TypeScript does not know `<camera>` yet.
+ */
+function BrowserCameraButton({ hidden, onAllowed }: { hidden: boolean; onAllowed: () => void }) {
+    // Made once, so that React does not add the listeners again in each render.
+    const [listen] = useState(() => (button: CameraElement | null) => {
+        const allowed = () => {
+            button?.track?.stop();
+            button?.stream?.getTracks().forEach((track) => track.stop());
+            onAllowed();
+        };
+        // The draft of the W3C says "track". Another description of Chrome says "stream".
+        button?.addEventListener("track", allowed);
+        button?.addEventListener("stream", allowed);
+    });
     return createElement("camera", {
-        className: buttonVariants({ variant: "outline" }),
-        ref: (button: CameraElement | null) => {
-            if (!button) return;
-            const allowed = () => {
-                button.track?.stop();
-                onAllowed();
-            };
-            button.addEventListener("track", allowed);
-            return () => button.removeEventListener("track", allowed);
-        },
+        className: hidden ? "sr-only" : buttonVariants({ variant: "outline" }),
+        inert: hidden,
+        ref: listen,
     });
 }
 
@@ -93,17 +104,20 @@ export function CameraStatus() {
     }
 
     const askAgain = state === "denied" && "HTMLCameraElement" in window;
+    const [asked, setAsked] = useState(false);
+    if (askAgain && !asked) setAsked(true);
     return (
         <div ref={box} role="status" tabIndex={-1} className="grid justify-items-start gap-3">
             {state === "granted" ? (
                 <p className={buttonVariants({ variant: "chosen" })}>Camera is on</p>
-            ) : askAgain ? (
-                <BrowserCameraButton onAllowed={allowed} />
             ) : (
-                <Button variant="outline" onClick={() => void turnOn()}>
-                    Turn on
-                </Button>
+                !askAgain && (
+                    <Button variant="outline" onClick={() => void turnOn()}>
+                        Turn on
+                    </Button>
+                )
             )}
+            {asked && <BrowserCameraButton hidden={!askAgain} onAllowed={allowed} />}
             {note && !askAgain && <p>{NOTES[note]}</p>}
         </div>
     );
