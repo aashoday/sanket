@@ -21,10 +21,18 @@ updated until it is resolved. We credit reporters who want credit.
 
 ## Scope
 
-In scope: code in this repository, CI workflows and their permissions, and vulnerable or
-malicious dependencies in `uv.lock`.
+In scope:
 
-Out of scope: vulnerabilities in third-party packages that should be reported upstream.
+- code in this repository, CI workflows and their permissions;
+- the website, <https://www.learnsanket.in/>;
+- the database and storage rules in `web/supabase/`;
+- vulnerable or malicious dependencies in `uv.lock` and in the npm packages of `web/`.
+
+Out of scope: vulnerabilities in third-party packages or services that should be reported upstream.
+
+Please do not send heavy traffic to the website, and do not change or read other people's data.
+
+The [security guide](docs/security.md) says what we protect and what we do in an emergency.
 
 ## Secrets and private data
 

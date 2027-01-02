@@ -12,6 +12,14 @@ One PR closes one issue. Keep the template headings; delete only the comments.
 #### Does your contribution introduce a new dependency?
 <!-- No, or name it and say why it is needed (runtime or dev only). -->
 
+#### Security
+<!-- Tick what this PR adds or changes, and say how it is protected. See docs/security.md. -->
+- [ ] New table (row level security, grants and tests)
+- [ ] New address (page, API route, or a server the browser connects to)
+- [ ] New package
+- [ ] Personal data (collected, stored or sent)
+- [ ] None of these
+
 #### How was this tested?
 <!-- Commands you ran, or the tests you added. -->
 

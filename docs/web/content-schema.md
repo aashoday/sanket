@@ -51,7 +51,21 @@ A slug has lowercase letters, digits and single hyphens, for example `thank-you`
 end with a hyphen. It cannot have two hyphens together. This is a little stricter than the rule in
 `avatar-spec.md`.
 Text fields cannot be empty or only spaces. A field that can be `null` is `null` when it has no text.
-They cannot have the character U+0000, because Postgres cannot store it.
+They cannot have control characters, line breaks or characters that change the text direction. These
+can hide or turn around what a text says.
+
+The longest texts, in characters:
+
+| Text | Limit |
+|---|---|
+| A slug or an id | 60 |
+| `title` | 80 |
+| `word`, `includeClass`, `reviewer` | 60 |
+| `steps` | 12 steps of 300 |
+| `regionalNote` | 500 |
+
+The numbers are in `TEXT_LIMITS` (`web/lib/content/schema.ts`). The database has the same limits. To
+change one, change `TEXT_LIMITS`, add a migration, and point `web/lib/content/limits.test.ts` to it.
 
 ## Rules
 

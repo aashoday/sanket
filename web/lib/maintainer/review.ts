@@ -1,3 +1,4 @@
+import { TEXT_LIMITS } from "@/lib/content/schema";
 import type { Role } from "@/lib/maintainer/roles";
 
 export type Status = "draft" | "in_review" | "approved";
@@ -37,10 +38,32 @@ export function statusSteps(status: Status): Step[] {
     }));
 }
 
+/** The fields of the sign editor and the note, by the start of the name of a database rule. */
+const FIELDS: Record<string, { name: string; max: number }> = {
+    signs_word: { name: "word", max: TEXT_LIMITS.word },
+    signs_include_class: { name: "INCLUDE class", max: TEXT_LIMITS.includeClass },
+    signs_regional_note: { name: "regional note", max: TEXT_LIMITS.regionalNote },
+    signs_steps: { name: "step", max: TEXT_LIMITS.step },
+    sign_review_log_note: { name: "note", max: TEXT_LIMITS.reviewNote },
+};
+
+/** Plain words for the database rule that refused a value. Postgres names it in its message. */
+function ruleText(message = ""): string {
+    const rule = /check constraint "(\w+)"/.exec(message)?.[1] ?? "";
+    if (rule === "signs_steps_count") return `Write at most ${TEXT_LIMITS.steps} steps.`;
+    const [, start, kind] = /^(\w+)_(length|characters|not_blank)$/.exec(rule) ?? [];
+    const field = FIELDS[start];
+    if (!field) return "A value is not allowed. Check the fields and try again.";
+    if (kind === "length")
+        return `The ${field.name} is too long. Use at most ${field.max} characters.`;
+    if (kind === "not_blank") return `The ${field.name} is empty. Write some text.`;
+    return `The ${field.name} has a hidden character that is not allowed. Delete the text and type it again.`;
+}
+
 /** P0001 and P0002 are the messages of our own database functions, already in plain words. */
 export function errorText(error: { code?: string; message?: string }): string {
     if (error.code === "42501") return "Your account is not allowed to do this.";
     if ((error.code === "P0001" || error.code === "P0002") && error.message) return error.message;
-    if (error.code === "23514") return "A value is not allowed. Check the fields and try again.";
+    if (error.code === "23514") return ruleText(error.message);
     return "Something went wrong. Check your connection and try again.";
 }
