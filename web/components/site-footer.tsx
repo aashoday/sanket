@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SoundSwitch } from "./sound-switch";
 import { ThemeSwitch } from "./ui/theme-switch";
 
-const LINKS = ["About", "Privacy", "Limits", "Credits"];
+const LINKS = ["About", "Privacy", "Limits", "Credits", "Settings"];
 
 export function SiteFooter() {
     return (
