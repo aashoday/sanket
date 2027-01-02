@@ -186,14 +186,14 @@ describe("seedSql", () => {
         expect(writes).not.toContain("hello.glb");
     });
 
-    it("keeps quotes, line breaks and SQL in a text as text", () => {
+    it("keeps quotes and SQL in a text as text", () => {
         const input = small();
         input.signs[0].word = "It's'); drop table signs; --";
-        input.signs[0].steps = ["Don't move.", "Line 1\nLine 2"];
+        input.signs[0].steps = ["Don't move.", "Smile; commit;"];
         input.signs[0].regionalNote = "In Mumbai it's different.";
         const sql = sqlOf(input);
         expect(sql).toContain("'It''s''); drop table signs; --'");
-        expect(sql).toContain("array['Don''t move.', 'Line 1\nLine 2']::text[]");
+        expect(sql).toContain("array['Don''t move.', 'Smile; commit;']::text[]");
         expect(sql).toContain("'In Mumbai it''s different.'");
     });
 

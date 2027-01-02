@@ -14,6 +14,7 @@ import Home from "@/app/(site)/page";
 import Practice from "@/app/(site)/practice/page";
 import Privacy from "@/app/(site)/privacy/page";
 import Progress from "@/app/(site)/progress/page";
+import Settings from "@/app/(site)/settings/page";
 import NotFound from "@/app/not-found";
 
 vi.mock("next/navigation", () => ({
@@ -35,6 +36,7 @@ it.each([
     ["/limits", inLayout(<Limits />)],
     ["/credits", inLayout(<Credits />)],
     ["/maintainer", inLayout(<Maintainer />)],
+    ["/settings", inLayout(<Settings />)],
     ["error", inLayout(<ErrorPage error={new Error()} reset={() => {}} />)],
     ["404", <NotFound key="404" />],
 ])("has no accessibility errors: %s", async (_route, page) => {
