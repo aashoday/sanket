@@ -23,15 +23,23 @@ export function useScrolledAway(): boolean {
             setAway(y > TOP && y < end - STEP && y > last && !reducedMotion());
             last = y;
         };
+        // A larger window can show the end of the page without a scroll. Only the end counts: a phone
+        // also sends "resize" when its address bar hides.
+        const onResize = () => {
+            const end = document.documentElement.scrollHeight - window.innerHeight;
+            if (window.scrollY >= end - STEP) setAway(false);
+        };
         // The learner can ask for less motion while the bars are away.
         const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
         const onMotion = () => {
             if (reducedMotion()) setAway(false);
         };
         window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onResize);
         motion?.addEventListener("change", onMotion);
         return () => {
             window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onResize);
             motion?.removeEventListener("change", onMotion);
         };
     }, []);
