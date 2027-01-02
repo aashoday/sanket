@@ -18,7 +18,7 @@ import { LessonRunner } from "./lesson-runner";
 vi.mock("@/lib/sound", () => ({
     playCue: vi.fn(),
     playFeather: vi.fn(),
-    soundOn: () => false,
+    soundState: () => "off",
     subscribeSound: () => () => {},
 }));
 const router = vi.hoisted(() => ({ replace: vi.fn() }));

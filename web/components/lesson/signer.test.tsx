@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock("@/lib/sound", () => ({
     playCue: vi.fn(),
     playFeather: vi.fn(),
-    soundOn: () => false,
+    soundState: () => "off",
     subscribeSound: () => () => {},
 }));
 // Fake avatars: they show which model and background they got, and need no 3D.
