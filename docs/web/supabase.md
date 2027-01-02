@@ -192,15 +192,18 @@ If a key may have been seen by someone who should not have it:
 Run in `web/`, with the local stack up:
 
 ```
-supabase test db               # pgTAP tests in web/supabase/tests/database/ (115 checks)
-bash supabase/http-smoke.sh    # the public API over HTTP, with the publishable key only
+supabase test db               # pgTAP tests in web/supabase/tests/database/
+bash supabase/http-smoke.sh    # real HTTP requests; creates and removes local test users
 ```
 
 - `access.test.sql`: table rules, and who can read and write each table.
 - `review.test.sql`: the review functions, the reviewer, the reset on a change, the log.
-- `storage.test.sql`: the bucket, its policies and the lock of reviewed clips.
-- `http-smoke.sh`: public reads return the sample rows of `web/supabase/seed.sql`. `select *` on signs, the team list and the log are refused.
-  An anonymous insert, update, delete, approval and upload all fail.
+- `roles.test.sql`: each role against the tables and review functions.
+- `storage.test.sql` and `storage_roles.test.sql`: the bucket, its policies and the lock of reviewed clips.
+- `schema_guard.test.sql`: fails on a table without row level security, on access opened to visitors or to sequences, and on a `security definer` function without a fixed `search_path`.
+- `http-smoke.sh`: anonymous, non-team and maintainer requests, including wrong file types. It uses the local service key and stops if the API is not on localhost.
+
+New tables are not exposed automatically (`auto_expose_new_tables = false`), so a migration must grant access explicitly.
 
 The CI job `supabase` runs all of this on an empty database for every pull request. It is part of
 the `ci-ok` gate.

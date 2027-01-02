@@ -13,6 +13,7 @@ import Home from "@/app/(site)/page";
 import Practice from "@/app/(site)/practice/page";
 import Privacy, { metadata as privacyMetadata } from "@/app/(site)/privacy/page";
 import Progress from "@/app/(site)/progress/page";
+import { HELP_EMAIL } from "@/lib/contact";
 import { COURSE_UNITS } from "@/lib/course-outline";
 
 vi.mock("next/navigation", () => ({
@@ -57,7 +58,7 @@ describe("every page of the site", () => {
         expect(container.textContent).not.toMatch(/translat/i);
     });
 
-    it.each(SITE_PAGES)("$href links only to pages that exist or to https", ({ Page }) => {
+    it.each(SITE_PAGES)("$href links only to real pages, https or our email", ({ Page }) => {
         const { container } = render(
             <SiteLayout>
                 <Page />
@@ -66,7 +67,7 @@ describe("every page of the site", () => {
         const links = Array.from(container.querySelectorAll("a"), (a) => a.getAttribute("href"));
         expect(links.length).toBeGreaterThan(0);
         const broken = links.filter((href) => {
-            if (href?.startsWith("https://")) return false;
+            if (href?.startsWith("https://") || href === `mailto:${HELP_EMAIL}`) return false;
             if (href?.startsWith("#")) return container.querySelector(href) === null;
             // A lesson has one page for all lessons, and its id is in the course.
             const lesson = COURSE_UNITS.some(({ lessons }) =>
@@ -119,6 +120,15 @@ describe("info pages", () => {
         const limits = render(<Limits />).container.textContent;
         expect(limits).toContain(`have ${signs} signs. You can practise ${practice} of them`);
         expect(limits).toContain(`the other ${signs - practice} in our checks`);
+    });
+
+    it.each([
+        { href: "/about", Page: About },
+        { href: "/privacy", Page: Privacy },
+    ])("$href shows the help address", ({ Page }) => {
+        render(<Page />);
+        const link = screen.getByRole("link", { name: HELP_EMAIL });
+        expect(link.getAttribute("href")).toBe(`mailto:${HELP_EMAIL}`);
     });
 
     it("says what the learner must know", () => {

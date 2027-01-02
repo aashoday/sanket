@@ -171,9 +171,16 @@ pill. **Touch targets:** at least 44 × 44 px.
   approved every sign of a lesson, each lesson shows its own chip.
   If the course comes from the site and not from the server, the page says: "These lessons came
   with the site. Newer changes can be missing."
-- **Lesson screen:** a large avatar with Replay, Repeat (loop), 0.5× and the
-  view button. Under it: the sign word, "How to sign it" in short numbered
-  steps, and the review chip.
+- **Lesson screen:** it fills the window, without the header, the tabs and the footer. At the top: a
+  close button, the progress and the sound button. Then the review chip, the question, a large
+  avatar with Replay, Repeat (loop), 0.5× and the view button, and the answers.
+- **A lesson on a phone:** on 375 × 667 or larger, the sign, up to 4 answers and "Check" are on the
+  screen without scrolling. The avatar takes the height that is left. "Check" is at the bottom,
+  under the answers and never over them. The feedback, with "Continue", is at the bottom too. On a
+  smaller window, a phone on its side or at 200% zoom, the page scrolls.
+- **To leave a lesson:** the close button and the Back button ask "Leave the lesson?" when there are
+  answers to lose. Progress is saved only at the end. After a yes, the close button goes to
+  Learn, and Back goes to the page before the lesson. Back does not open the lesson again.
 - **Review chip:** "Reviewed by a signer" (teal, person-with-tick icon) or
   "Not yet reviewed by a fluent signer" (grey, outlined). The chip shows on the
   course map, the lesson and the Practice camera screen.
@@ -222,7 +229,7 @@ hands (light theme) or lighter hands (dark theme), labelled with the sign word.
 | Replay | Plays the clip again from the start | Icon button with label "Replay" for screen readers |
 | Repeat | Loops the clip until turned off | Toggle; shows pressed state (`aria-pressed`) |
 | 0.5× | Plays at half speed | Toggle; most useful for hand shape |
-| View | Cycles **Front → Side → Signer view** | Label always shows the current view |
+| View | Cycles **Front view → Side view → Signer view** | Shows the view that is on. For screen readers: "Front view. Change to side view" |
 
 When the clip has ended, a press on Repeat, 0.5× or View also plays it again. The choices stay for the
 next sign on the same screen.
@@ -245,7 +252,8 @@ chose reduced motion; they show the first frame and a play button instead.
    last result ("Last time: looks like", "Last time: does not look like",
    "Last time: not sure", "Not practised yet"). The privacy line is always on
    this screen.
-2. **Camera screen:** the avatar card at the top ("Copy the avatar"), the
+2. **Camera screen:** the avatar card at the top ("Copy the avatar"; on a phone only the
+   avatar). "Turn on camera" is on the first screen of a phone, before the details. Then the
    camera preview with a dotted outline for face and both hands, and the badge
    "Your video stays on your device".
 3. **3-2-1 countdown**, then **3 seconds of recording** with a progress bar and a

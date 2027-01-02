@@ -1,6 +1,6 @@
 # Deploy
 
-The web app is hosted on Vercel (Hobby plan): <https://sanket-ruby.vercel.app/>.
+The web app is hosted on Vercel (Hobby plan): <https://www.learnsanket.in/>.
 This is a staged release (issue #208).
 
 ## 1. Current scope
@@ -10,7 +10,10 @@ The maintainer checked these on the public address:
 - `/about`, `/privacy`, `/limits`, `/credits`
 - `/practice/hello` (the camera starts)
 
-Not part of this release yet: a custom domain and analytics.
+Not part of this release yet: analytics.
+
+`learnsanket.in` sends people to `www.learnsanket.in`. The first address,
+`sanket-ruby.vercel.app`, still opens the site.
 
 ## 2. Project settings
 
@@ -36,7 +39,7 @@ Confirmed by the maintainer:
 After a production deploy, check the camera on `/practice/hello` and the header:
 
 ```bash
-curl -sI https://sanket-ruby.vercel.app/ | grep -i permissions-policy
+curl -sI https://www.learnsanket.in/ | grep -i permissions-policy
 ```
 
 Expected: `permissions-policy: camera=(self)`.

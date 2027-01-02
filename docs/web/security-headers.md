@@ -91,4 +91,4 @@ Check these:
 - [ ] `/progress`: save a copy and load it
 - [ ] `/maintainer`: sign in, open a sign, sign out
 
-The headers of the real site: `curl -sI https://sanket-ruby.vercel.app/maintainer`
+The headers of the real site: `curl -sI https://www.learnsanket.in/maintainer`
