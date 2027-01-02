@@ -13,7 +13,7 @@ export default function About() {
         >
             <InfoSection title="Learn">
                 <p>
-                    Short lessons with a signing avatar and a few quick questions. This demo has 4
+                    Short lessons with a signing avatar and a few quick questions. There are 4
                     units, 8 lessons and 40 signs.
                 </p>
             </InfoSection>

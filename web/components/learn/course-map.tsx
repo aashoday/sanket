@@ -197,9 +197,11 @@ export function CourseMap({ units, reviewed, source }: Props) {
                     These lessons came with the site. Newer changes can be missing.
                 </p>
             )}
-            <aside className={`mt-10 max-w-md ${wait}`} aria-label="Today">
-                <Today />
-            </aside>
+            {state.xp > 0 && (
+                <aside className="mt-10 max-w-md" aria-label="Today">
+                    <Today />
+                </aside>
+            )}
         </>
     );
 }

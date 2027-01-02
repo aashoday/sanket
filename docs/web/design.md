@@ -154,6 +154,7 @@ pill. **Touch targets:** at least 44 × 44 px.
 - **Mobile (390 px):** the word mark, streak and XP at the top, and a bottom bar
   with Home, Learn, Practice, Progress. The current tab has a filled background
   and bold label (not colour alone).
+- **No zeros for a new visitor:** the streak and XP show after the learner gets the first XP.
 - **Desktop (1440 px):** a top bar with the word mark, the same four items plus
   About, and the streak and XP on the right. Content is at most 1120 px wide;
   lessons at most 640 px for the reading column.
@@ -180,7 +181,7 @@ pill. **Touch targets:** at least 44 × 44 px.
 - **Lessons that are not ready:** a lock and "Coming soon", and no link. A lesson is ready when every
   sign has its clip (`lessonReady` in `web/lib/course-outline.ts`), so it opens by itself. The next
   lesson is always a ready one. After the last ready lesson, Learn offers Practice.
-- Under the lessons is a "Today" card (daily goal, days in a row).
+- Under the lessons is a "Today" card (daily goal, days in a row), after the learner has XP.
   "Signs to look at again" (spaced review) is on Progress.
   While no lesson is reviewed, the review chip shows once under the lessons. When a signer
   approved every sign of a lesson, each lesson shows its own chip.
@@ -486,7 +487,7 @@ Rules:
 
 | State | Heading | Main action |
 |---|---|---|
-| No progress yet | "Your progress starts here" | "Start lesson 1", "Load progress from a file" |
+| No progress yet (no XP, signs, badges or practice) | "Your progress starts here", without numbers or badges | "Start your first lesson", "Load progress from a file" |
 | No search results | "No signs match “thnk”" + "Did you mean" | "Show all 48 signs" |
 | Loading | "Loading your course…" with grey placeholder cards | (none) |
 | Offline | "You are offline" + what still works | "Try again", "Open a saved lesson" |

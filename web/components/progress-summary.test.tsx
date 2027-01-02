@@ -50,6 +50,12 @@ it("updates the streak after midnight", () => {
     vi.useRealTimers();
 });
 
+it("shows no zeros to a new visitor", () => {
+    vi.stubGlobal("localStorage", { getItem: () => null });
+    render(<ProgressSummary />, { wrapper: ProgressProvider });
+    expect(document.body.textContent).toBe("");
+});
+
 it("says when saved progress cannot be read", () => {
     vi.stubGlobal("localStorage", { getItem: () => "{" });
     render(<ProgressSummary />, { wrapper: ProgressProvider });

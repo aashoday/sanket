@@ -2,12 +2,12 @@
 
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { COURSE_UNITS, SIGN_COUNT } from "@/lib/course-outline";
 import type { LessonSign } from "@/lib/lesson/signs";
 import { BADGES } from "@/lib/progress/badges";
 import { DAILY_GOALS } from "@/lib/progress/goal";
-import type { DailyGoal } from "@/lib/progress/state";
+import { createInitialState, type DailyGoal } from "@/lib/progress/state";
 import { count, progressNumbers } from "@/lib/progress/summary";
 import { xpOn } from "@/lib/progress/xp";
 import { MorCircle } from "../mor";
@@ -121,6 +121,15 @@ export function ProgressDashboard({ signs, model }: Props) {
         return () => clearTimeout(timer);
     }, [message]);
 
+    // After "Delete progress", its button is gone. Move the focus to what is on the page now.
+    const start = useRef<HTMLHeadingElement>(null);
+    const erased = useRef(false);
+    useEffect(() => {
+        if (!erased.current) return;
+        erased.current = false;
+        start.current?.focus();
+    }, [state]);
+
     // The numbers come after the first paint. Keep the footer down until then.
     if (!ready) return <div className="min-h-dvh" />;
 
@@ -128,10 +137,19 @@ export function ProgressDashboard({ signs, model }: Props) {
     const learned = new Set(
         Object.keys(state.signs).filter((slug) => state.signs[slug].correct > 0),
     );
+    const none = (...records: object[]) =>
+        records.every((record) => Object.keys(record).length === 0);
+    // A learner can have a badge before the first XP ("Every angle").
     const empty =
-        status !== "unreadable" && numbers.xp === 0 && Object.keys(state.signs).length === 0;
+        status !== "unreadable" &&
+        numbers.xp === 0 &&
+        none(state.signs, state.badges, state.practice);
+    // The device can also hold the signs that the learner watched, or a daily goal. They can
+    // always delete that. So compare everything with a new state.
+    const nothingSaved = empty && JSON.stringify(state) === JSON.stringify(createInitialState());
     const erase = () => {
         window.scrollTo(0, 0);
+        erased.current = true;
         setMessage(
             reset()
                 ? "Your progress is deleted."
@@ -193,7 +211,9 @@ export function ProgressDashboard({ signs, model }: Props) {
                 <section className="mt-6 grid items-center gap-5 rounded-xl bg-panel-teal p-6 text-panel-ink [--focus:var(--panel-ink)] md:grid-cols-[12rem_1fr] md:gap-9 md:px-9 md:py-7">
                     <MorCircle mood="hello" animated className="w-32 md:w-full" />
                     <div>
-                        <h2 className={TITLE}>Your progress starts here</h2>
+                        <h2 ref={start} tabIndex={-1} className={TITLE}>
+                            Your progress starts here
+                        </h2>
                         <p className="mt-2 mb-5 text-xl">
                             Learn a sign, and it shows on this page.
                         </p>
@@ -202,7 +222,7 @@ export function ProgressDashboard({ signs, model }: Props) {
                                 href={`/learn/${COURSE_UNITS[0].lessons[0].id}`}
                                 className={buttonVariants({ variant: "panel", size: "lg" })}
                             >
-                                Start lesson 1
+                                Start your first lesson
                             </Link>
                             <Button variant="outline-panel" size="lg" onClick={copy.load}>
                                 Load progress from a file
@@ -212,70 +232,83 @@ export function ProgressDashboard({ signs, model }: Props) {
                 </section>
             )}
 
-            <div className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-                <Today />
-                <Week streak={numbers.streak} />
-            </div>
+            {!empty && (
+                <>
+                    <div className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+                        <Today />
+                        <Week streak={numbers.streak} />
+                    </div>
 
-            {/* A new learner has no signs to look at again, and unreadable progress cannot be saved. */}
-            {!empty && status !== "unreadable" && (
-                <div className="mt-5">
-                    <SignsToLookAtAgain signs={signs} model={model} />
-                </div>
+                    {/* Unreadable progress cannot be saved. */}
+                    {status !== "unreadable" && (
+                        <div className="mt-5">
+                            <SignsToLookAtAgain signs={signs} model={model} />
+                        </div>
+                    )}
+
+                    <section className="mt-10 md:mt-14">
+                        <h2 className={TITLE}>
+                            {numbers.signs} of {count(SIGN_COUNT, "sign")}
+                        </h2>
+                        <SignFans learned={learned} />
+                    </section>
+
+                    <section className="mt-10 md:mt-14">
+                        <h2 className={TITLE}>Badges</h2>
+                        <p className="mt-1 text-muted-foreground">
+                            {numbers.badges} of {BADGES.length} earned. {numbers.xp} XP in total.
+                        </p>
+                        <BadgeList state={state} today={today} />
+                    </section>
+                </>
             )}
-
-            <section className="mt-10 md:mt-14">
-                <h2 className={TITLE}>
-                    {numbers.signs} of {count(SIGN_COUNT, "sign")}
-                </h2>
-                <SignFans learned={learned} />
-            </section>
-
-            <section className="mt-10 md:mt-14">
-                <h2 className={TITLE}>Badges</h2>
-                <p className="mt-1 text-muted-foreground">
-                    {numbers.badges} of {BADGES.length} earned. {numbers.xp} XP in total.
-                </p>
-                <BadgeList state={state} today={today} />
-            </section>
-
-            <section className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t pt-8 md:mt-14">
-                <div>
-                    <h2 className={TITLE}>Your data</h2>
-                    <p className="mt-1">
-                        There is no account. Your progress is only on this device.
-                    </p>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                    <Button variant="outline" size="lg" onClick={copy.save}>
-                        Save a copy
-                    </Button>
-                    <Button variant="outline" size="lg" onClick={copy.load}>
-                        Load a copy
-                    </Button>
-                    <AlertDialog
-                        trigger="Delete progress"
-                        title="Delete all your progress?"
-                        description={
-                            <>
-                                <p>
-                                    This deletes your {numbers.xp} XP, your {numbers.streak}-day
-                                    streak, {count(numbers.signs, "sign")} and{" "}
-                                    {count(numbers.badges, "badge")} from this device. You cannot
-                                    get it back.
-                                </p>
-                                <p>Want to keep a copy? Save it first.</p>
-                            </>
-                        }
-                        confirm="Yes, delete everything"
-                        onConfirm={erase}
-                    >
+            {!nothingSaved && (
+                <section className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t pt-8 md:mt-14">
+                    <div>
+                        <h2 className={TITLE}>Your data</h2>
+                        <p className="mt-1">
+                            There is no account. Your progress is only on this device.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
                         <Button variant="outline" size="lg" onClick={copy.save}>
-                            Save a copy first
+                            Save a copy
                         </Button>
-                    </AlertDialog>
-                </div>
-            </section>
+                        <Button variant="outline" size="lg" onClick={copy.load}>
+                            Load a copy
+                        </Button>
+                        <AlertDialog
+                            trigger="Delete progress"
+                            title="Delete all your progress?"
+                            description={
+                                <>
+                                    {empty ? (
+                                        <p>
+                                            This deletes everything that Sanket saved on this
+                                            device, such as the signs that you watched and your
+                                            daily goal. You cannot get it back.
+                                        </p>
+                                    ) : (
+                                        <p>
+                                            This deletes your {numbers.xp} XP, your {numbers.streak}
+                                            -day streak, {count(numbers.signs, "sign")} and{" "}
+                                            {count(numbers.badges, "badge")} from this device. You
+                                            cannot get it back.
+                                        </p>
+                                    )}
+                                    <p>Want to keep a copy? Save it first.</p>
+                                </>
+                            }
+                            confirm="Yes, delete everything"
+                            onConfirm={erase}
+                        >
+                            <Button variant="outline" size="lg" onClick={copy.save}>
+                                Save a copy first
+                            </Button>
+                        </AlertDialog>
+                    </div>
+                </section>
+            )}
             {copy.parts}
             <div
                 role="status"

@@ -64,16 +64,57 @@ const choose = (text: string) =>
         target: { files: [new File([text], "copy.json")] },
     });
 
-it("starts a new learner at lesson 1", async () => {
+it("shows a new visitor one start, and no zeros", async () => {
     const { container } = open();
     expect(screen.getByRole("heading", { name: "Your progress starts here" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Start lesson 1" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Start your first lesson" }).getAttribute("href")).toBe(
         "/learn/greetings-1",
     );
-    expect(screen.getByText("0 of 10 earned. 0 XP in total.")).toBeTruthy();
-    // A new learner has no signs to look at again.
-    expect(screen.queryByRole("heading", { name: "Signs to look at again" })).toBeNull();
+    expect(button("Load progress from a file")).toBeTruthy();
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(container.textContent).not.toMatch(/\d/);
     expect((await axe(container)).violations).toEqual([]);
+});
+
+it("shows a badge that the learner earned before the first XP", () => {
+    open({ ...createInitialState(), badges: { "every-angle": TODAY } });
+    expect(screen.queryByText("Your progress starts here")).toBeNull();
+    expect(screen.getByText("1 of 10 earned. 0 XP in total.")).toBeTruthy();
+    expect(button("Save a copy")).toBeTruthy();
+    expect(button("Delete progress")).toBeTruthy();
+});
+
+it.each([
+    ["watched signs", { counters: { halfSpeedWatches: {}, viewsSeen: { hello: ["front"] } } }],
+    ["picked a daily goal", { settings: { dailyGoal: 10 as const } }],
+])("lets a learner who only %s delete that", async (_, changes) => {
+    open({ ...createInitialState(), ...changes });
+    expect(screen.getByRole("heading", { name: "Your progress starts here" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Badges" })).toBeNull();
+    expect(button("Save a copy")).toBeTruthy();
+    fireEvent.click(button("Delete progress"));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog.textContent).toContain("everything that Sanket saved on this device");
+    fireEvent.click(within(dialog).getByText("Yes, delete everything"));
+    expect(saved.size).toBe(0);
+    expect(screen.queryByRole("button", { name: "Delete progress" })).toBeNull();
+});
+
+it("shows the numbers after one lesson", () => {
+    const sign = { firstSeen: TODAY, lastSeen: TODAY, correct: 1, box: 1 };
+    open(some({ badges: {}, signs: { hello: sign }, lessons: { "greetings-1": TODAY } }));
+    expect(screen.queryByText("Your progress starts here")).toBeNull();
+    expect(screen.getByRole("heading", { name: "1 of 40 signs" })).toBeTruthy();
+    expect(screen.getByText("0 of 10 earned. 12 XP in total.")).toBeTruthy();
+});
+
+it("shows the numbers after a new visitor loads a copy", async () => {
+    open();
+    choose(serialize(some()));
+    const dialog = await screen.findByRole("alertdialog", { name: "Use this copy?" });
+    fireEvent.click(within(dialog).getByText("Yes, use the copy"));
+    expect(screen.queryByText("Your progress starts here")).toBeNull();
+    expect(screen.getByRole("heading", { name: "1 day in a row" })).toBeTruthy();
 });
 
 it("shows the goal, the days in a row and the badges", async () => {
@@ -128,6 +169,9 @@ it("deletes only after yes, and says what goes", async () => {
     fireEvent.click(within(dialog).getByText("Yes, delete everything"));
     expect(saved.size).toBe(0);
     expect(screen.getByText("Your progress is deleted.")).toBeTruthy();
+    // The button of the dialog is gone, so the focus needs a new place.
+    const start = screen.getByRole("heading", { name: "Your progress starts here" });
+    await vi.waitFor(() => expect(document.activeElement).toBe(start));
 });
 
 it("opens the delete dialog with the focus on Cancel", async () => {

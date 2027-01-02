@@ -102,6 +102,8 @@ it("starts a new learner at lesson 1", async () => {
     expect(screen.getByRole("link", { name: "Start" }).getAttribute("href")).toBe(
         "/learn/greetings-1",
     );
+    // A new visitor has no XP and no days yet.
+    expect(screen.queryByRole("complementary", { name: "Today" })).toBeNull();
     expect(card("Say hello")).toMatch(/Next$/);
     expect(card("Say good morning")).toMatch(/4 signs$/);
     expect((await axe(container)).violations).toEqual([]);
