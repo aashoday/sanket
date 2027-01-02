@@ -24,7 +24,7 @@ updated until it is resolved. We credit reporters who want credit.
 In scope:
 
 - code in this repository, CI workflows and their permissions;
-- the website, <https://sanket-ruby.vercel.app/>;
+- the website, <https://www.learnsanket.in/>;
 - the database and storage rules in `web/supabase/`;
 - vulnerable or malicious dependencies in `uv.lock` and in the npm packages of `web/`.
 
