@@ -45,11 +45,19 @@ afterEach(() => vi.unstubAllGlobals());
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-it("is silent and still until the learner turns something on", async () => {
+it("plays for a new visitor, and does not vibrate", async () => {
     sound.playCue("right", 5);
     await settle();
-    expect(tones).toBe(0);
+    expect(tones).toBeGreaterThan(0);
     expect(vibrate).not.toHaveBeenCalled();
+});
+
+it("stays silent for a learner who turned sound off before", async () => {
+    localStorage.setItem("sanket-sound", "off");
+    sound.playCue("right", 5);
+    await settle();
+    expect(sound.soundState()).toBe("off");
+    expect(tones).toBe(0);
 });
 
 it("plays when sound is on, and vibration stays off", async () => {
@@ -64,6 +72,7 @@ it("plays when sound is on, and vibration stays off", async () => {
 });
 
 it("vibrates without sound when only vibration is on", async () => {
+    sound.setSound(false);
     sound.setVibration(true);
     sound.playCue("record-start");
     await settle();
@@ -72,11 +81,12 @@ it("vibrates without sound when only vibration is on", async () => {
 });
 
 it("remembers the choice on the next visit", async () => {
-    sound.setSound(true);
+    sound.setSound(false);
+    sound.setVibration(true);
     vi.resetModules();
     const next = await import("./sound");
-    expect(next.soundOn()).toBe(true);
-    expect(next.vibrationOn()).toBe(false);
+    expect(next.soundOn()).toBe(false);
+    expect(next.vibrationOn()).toBe(true);
 });
 
 it("keeps the choice when the browser does not save it", () => {

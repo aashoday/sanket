@@ -132,17 +132,15 @@ pill. **Touch targets:** at least 44 × 44 px.
 
 ## Sound and vibration
 
-- **Off by default.** The speaker button in the header turns sound on. The gear, the footer and
-  `/settings` have the same switch. The browser remembers the choice.
+- **Sound is on** until the learner turns it off with the speaker button in the header, the gear or
+  `/settings`. The browser remembers the choice.
 - **Always there.** The speaker and the gear stay on the screen when the header slides away, and
   they are at the top of a lesson.
 - **One symbol for each state,** everywhere: off (crossed out), on, and "starts after your first
-  tap" (one wave), because a browser keeps sound back after a reload. If the device cannot play
+  tap" (one wave), because a browser keeps sound back until then. If the device cannot play
   sound, the symbol is crossed out and the words say why.
-- **One question.** A new visitor sees a card "Turn on sound?" under the header, once. It covers
-  nothing. It does not show in a lesson, in Practice with a sign, or in the maintainer area.
 - **Never the only signal.** Every sound goes with something that the learner can see.
-- **Vibration is a separate switch,** also off by default. It shows only on phones and tablets
+- **Vibration is a separate choice,** and off by default. It shows only on phones and tablets
   that can vibrate. A Deaf learner can use vibration without sound.
 - There are no sound files. `web/lib/sound.ts` makes the notes, all from one five-note scale.
 - Each feather on Home has its own note. A wrong answer is two soft notes, never a buzzer.
@@ -158,15 +156,19 @@ pill. **Touch targets:** at least 44 × 44 px.
   About, and the streak and XP on the right. Content is at most 1120 px wide;
   lessons at most 640 px for the reading column.
 - The footer (mobile and desktop) links to About, Privacy, Limits and Credits and repeats
-  "Sanket helps you practise. It can be wrong." It has a link to Settings and the sound, vibration
-  and theme switches.
+  "Sanket helps you practise. It can be wrong." It has a link to Settings.
 - **The header and the bottom bar slide off the screen** when the learner scrolls down, and come
   back on a scroll up, at the top and the end of the page, and with the keyboard focus. With
   reduced motion they always stay.
 - **The gear** opens a small panel with sound, vibration and theme. It is on top of the page, so a
   lesson keeps its answers. In a lesson it has no link to `/settings`, because that would end it.
-- **Settings** (`/settings`): sound, vibration, theme, the state of the camera, and a link to the
-  maintainer area. A website cannot change the camera permission, so the page says how to do it.
+- **Settings** (`/settings`): sound, vibration, theme, the camera, and a link to the maintainer
+  area. Every choice is a row of the same buttons, with the one that is on filled.
+- **Theme:** Light and Dark. Until the learner picks one, the site has the theme of the device.
+- **Camera:** "Turn on" opens the pop-up of the browser, and then the page says "Camera is on".
+  After a block a page cannot open the pop-up again. New Chrome versions have a `<camera>` button
+  that can, so the page shows that one. Other browsers get one line that says where to allow it.
+  Do not use `<usermedia>`: it also asks for the microphone.
 
 ## Learn
 
@@ -513,8 +515,8 @@ Target: **WCAG 2.2 AA**.
   not animate.
 - **Mor's tail on Home:** the Previous and Next buttons show every sign in order, so nobody needs a
   mouse to use the feathers.
-- **Sound is never needed:** it is off until the learner turns it on, and every sound goes
-  with something on the screen (see [Sound and vibration](#sound-and-vibration)).
+- **Sound is never needed:** the learner can turn it off, and every sound goes with something
+  on the screen (see [Sound and vibration](#sound-and-vibration)).
 - **Screen readers:** the avatar has a text description of the sign; toggles use
   `aria-pressed`; results and errors use `role="alert"`; the delete dialog is a
   `role="alertdialog"` with focus kept inside.

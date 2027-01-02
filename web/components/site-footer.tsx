@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { SoundSwitch } from "./sound-switch";
-import { ThemeSwitch } from "./ui/theme-switch";
 
 const LINKS = ["About", "Privacy", "Limits", "Credits", "Settings"];
 
@@ -18,10 +16,6 @@ export function SiteFooter() {
                     </Link>
                 ))}
                 <p>Sanket helps you practise. It can be wrong.</p>
-                <div className="flex flex-wrap gap-x-6 gap-y-3 lg:ml-auto">
-                    <SoundSwitch />
-                    <ThemeSwitch />
-                </div>
             </div>
         </footer>
     );

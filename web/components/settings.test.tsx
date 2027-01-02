@@ -18,11 +18,27 @@ afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
     Reflect.deleteProperty(navigator, "permissions");
+    Reflect.deleteProperty(navigator, "mediaDevices");
 });
 
-function camera(query: () => Promise<unknown>) {
+/** The permission that the browser tells. Null stands for a browser that does not tell it. */
+function camera(state: PermissionState | null) {
+    const permission = Object.assign(new EventTarget(), { state });
+    const query = () =>
+        state === null ? Promise.reject(new TypeError()) : Promise.resolve(permission);
     Object.defineProperty(navigator, "permissions", { value: { query }, configurable: true });
+    return permission;
 }
+/** The answer of the learner to the pop-up of the browser. */
+function pop(answer: () => Promise<unknown>) {
+    const getUserMedia = vi.fn(answer);
+    Object.defineProperty(navigator, "mediaDevices", {
+        value: { getUserMedia },
+        configurable: true,
+    });
+    return getUserMedia;
+}
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve)));
 
 describe("the gear", () => {
     const openPanel = async (place = <TopNav />) => {
@@ -33,7 +49,7 @@ describe("the gear", () => {
 
     it("opens a panel with sound, theme and the link to all settings", async () => {
         const panel = await openPanel();
-        expect(panel.getByRole("button", { name: "Sound" })).toBeDefined();
+        expect(panel.getByRole("group", { name: "Sound" })).toBeDefined();
         expect(panel.getByRole("group", { name: "Theme" })).toBeDefined();
         const link = panel.getByRole("link", { name: "All settings" });
         expect(link.getAttribute("href")).toBe("/settings");
@@ -41,7 +57,7 @@ describe("the gear", () => {
 
     it("has no link in a lesson, because that would end the lesson", async () => {
         const panel = await openPanel(<SettingsButton inLesson />);
-        expect(panel.getByRole("button", { name: "Sound" })).toBeDefined();
+        expect(panel.getByRole("group", { name: "Sound" })).toBeDefined();
         expect(panel.queryByRole("link")).toBeNull();
     });
 });
@@ -106,19 +122,75 @@ describe("the settings page", () => {
         expect(link.getAttribute("href")).toBe("/maintainer");
     });
 
-    it("shows the camera permission, also when it changes", async () => {
-        const permission = Object.assign(new EventTarget(), { state: "prompt" });
-        camera(() => Promise.resolve(permission));
+    it("opens the pop-up of the browser, and then says that the camera is on", async () => {
+        const stop = vi.fn();
+        const ask = pop(() => Promise.resolve({ getTracks: () => [{ stop }] }));
+        camera("prompt");
         render(<CameraStatus />);
-        await screen.findByText(/Your browser will ask you/);
-        permission.state = "denied";
-        act(() => void permission.dispatchEvent(new Event("change")));
-        expect(screen.getByRole("status").textContent).toContain("The camera is blocked");
+        fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+        await screen.findByText("Camera is on");
+        // Only the camera, and only for the permission.
+        expect(ask).toHaveBeenCalledExactlyOnceWith({ video: true });
+        expect(stop).toHaveBeenCalledOnce();
+        expect(document.activeElement).toBe(screen.getByRole("status"));
     });
 
-    it("says so when the browser does not tell the permission", async () => {
-        camera(() => Promise.reject(new TypeError()));
+    it("asks again after the learner closed the pop-up, without a warning", async () => {
+        const ask = pop(() => Promise.reject(new DOMException("", "NotAllowedError")));
+        camera("prompt");
         render(<CameraStatus />);
-        await screen.findByText(/does not tell us/);
+        for (const times of [1, 2]) {
+            fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+            await settle();
+            expect(ask).toHaveBeenCalledTimes(times);
+            expect(screen.getByRole("status").textContent).toBe("Turn on");
+        }
+    });
+
+    it.each([
+        ["NotAllowedError", "denied", "Your browser blocks the camera"],
+        ["NotFoundError", "prompt", "No camera found"],
+        ["NotReadableError", "prompt", "The camera did not start"],
+    ] as const)("explains %s", async (name, state, text) => {
+        pop(() => Promise.reject(new DOMException("", name)));
+        camera(state);
+        render(<CameraStatus />);
+        fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+        await screen.findByText(new RegExp(text));
+    });
+
+    it("still works when the browser does not tell the permission", async () => {
+        pop(() => Promise.reject(new DOMException("", "NotAllowedError")));
+        camera(null);
+        render(<CameraStatus />);
+        fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+        await screen.findByText(/Your browser blocks the camera/);
+    });
+
+    it("follows a change in the settings of the browser", async () => {
+        const permission = camera("prompt");
+        render(<CameraStatus />);
+        await settle();
+        permission.state = "granted";
+        act(() => void permission.dispatchEvent(new Event("change")));
+        expect(screen.getByRole("status").textContent).toBe("Camera is on");
+    });
+
+    it("uses the camera button of the browser after a block, where there is one", async () => {
+        vi.stubGlobal("HTMLCameraElement", class {});
+        // jsdom does not know this new element.
+        const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+        camera("denied");
+        const { container } = render(<CameraStatus />);
+        await settle();
+        const button = container.querySelector("camera");
+        expect(button).not.toBeNull();
+        expect(screen.queryByRole("button")).toBeNull();
+        const stop = vi.fn();
+        Object.assign(button!, { track: { stop } });
+        act(() => void button!.dispatchEvent(new Event("track")));
+        expect(stop).toHaveBeenCalledOnce();
+        expect(screen.getByRole("status").textContent).toBe("Camera is on");
+        warn.mockRestore();
     });
 });

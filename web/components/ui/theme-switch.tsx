@@ -1,26 +1,18 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Button } from "@/components/ui/button";
-import { currentTheme, revealTheme, subscribeTheme, type Theme } from "@/lib/theme";
-
-const themes: Theme[] = ["system", "light", "dark"];
+import { Choice } from "@/components/ui/choice";
+import { currentTheme, revealTheme, subscribeTheme } from "@/lib/theme";
 
 export function ThemeSwitch() {
-    const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => "system");
+    // The server does not know the theme of the device.
+    const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => null);
     return (
-        <div role="group" aria-label="Theme" className="flex gap-2">
-            {themes.map((name) => (
-                <Button
-                    key={name}
-                    variant={theme === name ? "chosen" : "outline"}
-                    aria-pressed={theme === name}
-                    className="min-h-target capitalize"
-                    onClick={(event) => revealTheme(name, event.currentTarget)}
-                >
-                    {name}
-                </Button>
-            ))}
-        </div>
+        <Choice
+            label="Theme"
+            options={{ light: "Light", dark: "Dark" }}
+            value={theme}
+            onChoose={revealTheme}
+        />
     );
 }

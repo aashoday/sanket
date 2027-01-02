@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CameraStatus } from "@/components/camera-status";
 import { InfoSection } from "@/components/info-page";
 import { PageHeading } from "@/components/page-heading";
-import { SoundStatus, SoundSwitch } from "@/components/sound-switch";
+import { IfVibrates, SoundStatus, SoundSwitch, VibrationSwitch } from "@/components/sound-switch";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
 
@@ -12,18 +12,18 @@ export const metadata: Metadata = { title: "Settings | Sanket" };
 export default function Settings() {
     return (
         <>
-            <PageHeading>Settings</PageHeading>
-            <p className="mt-3 mb-8 text-lg md:text-xl">
-                Your choices are saved only in this browser.
-            </p>
-            <InfoSection title="Sound and vibration">
+            <div className="mb-8">
+                <PageHeading>Settings</PageHeading>
+            </div>
+            <InfoSection title="Sound">
                 <SoundSwitch />
                 <SoundStatus />
-                <p>
-                    You can learn everything without sound. Vibration shows only on a device that
-                    can vibrate.
-                </p>
             </InfoSection>
+            <IfVibrates>
+                <InfoSection title="Vibration">
+                    <VibrationSwitch />
+                </InfoSection>
+            </IfVibrates>
             <InfoSection title="Theme">
                 <ThemeSwitch />
             </InfoSection>
@@ -31,11 +31,7 @@ export default function Settings() {
                 <CameraStatus />
             </InfoSection>
             <InfoSection title="Sanket team">
-                <p>Only the team can sign in. You do not need an account to learn.</p>
-                <Link
-                    href="/maintainer"
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
+                <Link href="/maintainer" className={buttonVariants({ variant: "outline" })}>
                     Maintainer area
                 </Link>
             </InfoSection>

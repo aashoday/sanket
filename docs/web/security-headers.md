@@ -87,7 +87,7 @@ Check these:
 - [ ] `/`, "Show me a sign", and the other pages of the menu and the footer
 - [ ] A lesson: the avatar plays, and an answer can be checked
 - [ ] `/practice/hello`: the camera starts, and Sanket gives a result
-- [ ] The themes: System, Light and Dark, also after a reload
+- [ ] The themes: Light and Dark, also after a reload, and the theme of the device before a choice
 - [ ] `/progress`: save a copy and load it
 - [ ] `/maintainer`: sign in, open a sign, sign out
 
