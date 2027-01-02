@@ -70,6 +70,8 @@ the files, but we may not be able to stop others who give no credit.
 
 ## Where the files are
 
+> **Changed:** the site serves the avatar models listed in `web/lib/avatar/avatar-files.json`, not the copies in Supabase. To change a model, see `deploy.md`, section 9.
+
 - **For the site:** in the public `avatar` bucket of Supabase (`supabase.md`, section 7).
 - **Not in Git.** They are large files that a program makes, and the hook `block-data-files` refuses
   everything in `data/`.

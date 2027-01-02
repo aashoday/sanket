@@ -103,6 +103,8 @@ Rules that hold for everyone:
 
 ## 7. Avatar files
 
+> **Changed:** the site serves the avatar models listed in `web/lib/avatar/avatar-files.json`, not the copies in Supabase. To change a model, see `deploy.md`, section 9.
+
 The `avatar` bucket is public: anyone can download a file by its address. The limit is 5 MB.
 
 - Clips: `clips/<slug>.glb`. The database requires `clip_file` to be `<slug>.glb`.

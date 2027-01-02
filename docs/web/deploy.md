@@ -123,6 +123,9 @@ size and the SHA-256 of each file, is `web/lib/practice/checker-files.json`.
 
 **Avatar models:** 5 files from the release `avatars-1` (`lib/avatar/avatar-files.json`).
 
+**A new avatar model:** attach the file to a new release (`avatars-2`), change `from`,
+`bytes` and `sha256` in `avatar-files.json`, and deploy. Never replace a file in an old release.
+
 **A new sign model:** make the ONNX file (`onnx.md`), attach it to a new release (`web-files-2`),
 and change `from`, `bytes` and `sha256` in the list. Never replace a file in an old release.
 

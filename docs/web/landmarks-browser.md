@@ -1,5 +1,7 @@
 # Landmark extraction in the browser
 
+> **Changed:** the loaders use versioned folders. For the files in `web/lib/practice/checker-files.json`, run `npm run checker-files` in `web/` instead of copying them by hand. Other files keep their paths. For a locally exported sign model, use the folder given by `web/lib/practice/address.mjs`.
+
 Spike for issue #146. Test page: `web/app/spike/landmarks`, at `/spike/landmarks`.
 
 ## Setup
