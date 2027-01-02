@@ -135,8 +135,8 @@ SHA-256 values.
 address, fixed window, 600 requests in 600 seconds, answer 429. Vercel counts each region
 separately. It limits requests, not bytes.
 
-**Weekly check (project owner):** the usage pages of Vercel and Supabase. Usage alerts in Vercel
-need Pro, and Supabase writes only after a limit is passed.
+**Weekly check (project owner):** the usage pages of Vercel and Supabase. Vercel sends usage
+notices by itself (only Pro can change when), and Supabase writes only after a limit is passed.
 
 - At 50% of a monthly limit: find the cause, and decide about a paid plan.
 - At 80%: tighten the rate limit. If it is an attack, use Attack Mode.
