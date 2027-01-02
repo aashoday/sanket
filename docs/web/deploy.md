@@ -121,6 +121,8 @@ size and the SHA-256 of each file, is `web/lib/practice/checker-files.json`.
 - On your computer, `npm run checker-files` gets the same files. A build there does not need them:
   without them, Practice says that the camera check is not ready.
 
+**Avatar models:** 5 files from the release `avatars-1` (`lib/avatar/avatar-files.json`).
+
 **A new sign model:** make the ONNX file (`onnx.md`), attach it to a new release (`web-files-2`),
 and change `from`, `bytes` and `sha256` in the list. Never replace a file in an old release.
 
@@ -129,17 +131,17 @@ SHA-256 values.
 
 ## 10. Usage limits
 
-The project owner does these. Each week, check the usage pages of Vercel and Supabase, and turn
-on usage emails if they exist.
+**Rate limit:** the Firewall rule "Limit large files". Path `^/(models|wasm|ort)/`, each IP
+address, fixed window, 600 requests in 600 seconds, answer 429. Vercel counts each region
+separately. It limits requests, not bytes.
 
-| Usage of any limit | What to do                                                            |
-| ------------------ | --------------------------------------------------------------------- |
-| 50%                | Find the cause in the dashboard. Do not promote the site further.     |
-| 80%                | Tighten the rate limit. If the traffic is an attack, use Attack Mode. |
+**Weekly check (project owner):** the usage pages of Vercel and Supabase. Usage alerts in Vercel
+need Pro, and Supabase writes only after a limit is passed.
 
-**Rate limit (not set up yet):** one Firewall rule per IP address for `/models`, `/wasm` and
-`/ort`. Start at 1,000 requests in 10 minutes, so that a class on one connection can work. It
-limits requests, not bytes.
+- At 50% of a monthly limit: find the cause, and decide about a paid plan.
+- At 80%: tighten the rate limit. If it is an attack, use Attack Mode.
 
-**Attack Mode:** in the Vercel project, open Firewall, then the ⋯ menu, then Enable Attack Mode.
-Choose 1, 6 or 24 hours. It turns off by itself. Visitors must pass a check while it is on.
+**Paid plan:** not now. Decide again at 50%, or before a large promotion.
+
+**Attack Mode:** Vercel project, Firewall, ⋯ menu, Enable Attack Mode. Visitors must pass a
+check while it is on.

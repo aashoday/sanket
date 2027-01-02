@@ -58,9 +58,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         console.log("Usage: node scripts/checker-files.mjs [--build]");
     } else if (!args.includes("--build") || process.env.VERCEL) {
         const web = fileURLToPath(new URL("../", import.meta.url));
-        const list = join(web, "lib/practice/checker-files.json");
         try {
-            await getFiles(JSON.parse(readFileSync(list, "utf8")), web);
+            for (const list of ["lib/practice/checker-files.json", "lib/avatar/avatar-files.json"]) {
+                await getFiles(JSON.parse(readFileSync(join(web, list), "utf8")), web);
+            }
         } catch (error) {
             console.error(`The files of the sign checker are not complete: ${error.message}`);
             process.exitCode = 1;

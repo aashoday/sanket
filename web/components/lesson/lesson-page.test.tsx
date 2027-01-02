@@ -43,7 +43,7 @@ afterEach(() => {
 
 it("runs the lesson when every sign has its clip", async () => {
     const props = runner(await open());
-    expect(props?.model).toContain("/avatar/model/noor.glb");
+    expect(props?.model).toMatch(/\/models\/avatar\/[0-9a-f]+\/noor\.glb$/);
     expect(Object.keys(props?.models ?? {})).toEqual(["noor", "maya", "dev", "kiran", "ayaan"]);
     expect(props?.hello?.clip).toContain("/avatar/clips/hello.glb");
     expect(props?.hello?.reviewed).toBe(false);

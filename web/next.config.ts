@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
                 development: process.env.NODE_ENV === "development",
             }),
         },
+        {
+            source: "/models/avatar/:version([0-9a-f]{8,})/:file",
+            headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+        },
         { source: "/maintainer/:path*", headers: [NOT_LISTED] },
         {
             // Only versioned folders. A hex version keeps other subfolders out.
